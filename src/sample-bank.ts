@@ -1,3 +1,4 @@
+import { scheduleCurve, sourceSeconds } from './curves.js';
 import { decodeClip } from './decode.js';
 import type { CompiledSong, ScheduledVoice } from './sequencer.js';
 
@@ -7,6 +8,7 @@ export interface Zone {
   min: number;
   offset?: number;
   loop?: [number, number];
+  /** Signed tuning correction. Positive values raise playback pitch. */
   cents?: number;
 }
 export type InstrumentMap = Record<
@@ -34,6 +36,12 @@ export function sampleZone(map: InstrumentMap, name: string, midi: number, veloc
     offset: zone.offset ?? 0,
     instrument: { attack: def.attack, release: def.release, loop: zone.loop },
   };
+}
+
+export function zoneRate(zone: Pick<Zone, 'root' | 'cents'>, midi: number) {
+  const cents = zone.cents ?? 0;
+  if (!Number.isFinite(cents)) throw Error('Invalid zone cents');
+  return 2 ** ((midi - zone.root + cents / 100) / 12);
 }
 
 export class SampleBank {
@@ -85,18 +93,16 @@ export class SampleBank {
       if (!name) continue;
       const z = this.zone(name, note.midi, note.velocity, note.take);
       const fx = note.effects;
-      const speed =
-        2 **
-        ((note.midi -
-          z.root +
-          (Math.max(0, fx?.slideCents ?? 0, fx?.bendCents ?? 0) + (fx?.vibratoCents ?? 0)) / 100) /
-          12);
+      const maxCents =
+        note.curves?.pitch?.reduce((max, [, v]) => Math.max(max, v), 0) ??
+        Math.max(0, fx?.slideCents ?? 0, fx?.bendCents ?? 0);
+      const speed = zoneRate(z, note.midi) * 2 ** ((maxCents + (fx?.vibratoCents ?? 0)) / 1200);
       const duration =
         (note.durationSeconds + (note.holdSeconds ?? 0) + (note.releaseSeconds ?? z.instrument.release)) *
         speed;
       const need = z.loop
         ? z.loop[1] + 0.02
-        : duration + Math.max(z.offset, (fx?.legatoMs ?? 0) / 1000) + 0.05;
+        : duration + Math.max(z.offset, (fx?.legatoMs ?? (note.bowJoin ? 110 : 0)) / 1000) + 0.05;
       if (need > (this.lengths.get(z.file) ?? 0)) {
         this.lengths.set(z.file, need);
         const cached = this.decoded.get(z.file);
@@ -145,12 +151,8 @@ export class SampleBank {
     sources: Set<AudioScheduledSourceNode>,
   ): number {
     const { note, start, duration, velocity } = voice;
-    const { instrument, root, file, offset } = this.zone(
-      voice.channel.sample!,
-      note.midi,
-      note.velocity,
-      note.take,
-    );
+    const selected = this.zone(voice.channel.sample!, note.midi, note.velocity, note.take);
+    const { instrument, file, offset } = selected;
     const buffer = this.decoded.get(file);
     if (!buffer) {
       this.dropped++;
@@ -189,7 +191,7 @@ export class SampleBank {
     } else trim.connect(output);
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.playbackRate.value = 2 ** ((note.midi - root) / 12);
+    source.playbackRate.value = zoneRate(selected, note.midi);
     if (instrument.loop) {
       source.loop = true;
       [source.loopStart, source.loopEnd] = instrument.loop;
@@ -201,10 +203,23 @@ export class SampleBank {
     this.peakVoices = Math.max(this.peakVoices, this.voices.length);
     const gain = context.createGain();
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(
-      velocity,
-      start + Math.min(duration / 2, voice.resumed ? 0.22 : note.bowJoin ? 0.085 : instrument.attack),
-    );
+    const elapsed = voice.elapsed ?? 0;
+    const attack = note.bowJoin ? 0.085 : instrument.attack;
+    if (voice.resumed && note.curves) {
+      // Fade the seek in briefly at the level the existing envelope has reached.
+      const full = duration + elapsed;
+      const rise = Math.min(note.durationSeconds / 2, attack);
+      const fade = Math.min(0.008, duration / 2);
+      const age = elapsed + fade;
+      const level =
+        age < rise ? age / rise : 1 + (((note.effects?.endVolume ?? 1) - 1) * (age - rise)) / (full - rise);
+      gain.gain.linearRampToValueAtTime(velocity * level, start + fade);
+      if (age < rise) gain.gain.linearRampToValueAtTime(velocity, start + rise - elapsed);
+    } else
+      gain.gain.linearRampToValueAtTime(
+        velocity,
+        start + Math.min(duration / 2, voice.resumed ? 0.22 : attack),
+      );
     gain.gain.linearRampToValueAtTime(velocity * (note.effects?.endVolume ?? 1), end);
     // Approximate a curved release without stepping on the next automation point.
     for (let i = 1; i <= 8; i++) {
@@ -224,7 +239,7 @@ export class SampleBank {
       if (noise) {
         const off = context.createBufferSource();
         off.buffer = noise;
-        off.playbackRate.value = 2 ** ((note.midi - zone.root) / 12);
+        off.playbackRate.value = zoneRate(zone, note.midi);
         const felt = context.createGain();
         felt.gain.value = velocity * 0.042;
         off.connect(felt).connect(trim);
@@ -233,29 +248,40 @@ export class SampleBank {
         off.onended = () => sources.delete(off);
       }
     }
-    source.detune.setValueAtTime(note.effects?.bendCents ?? 0, start);
-    if (note.effects?.bendCents)
-      source.detune.linearRampToValueAtTime(0, start + Math.min(0.33, duration * 0.43));
-    source.detune.linearRampToValueAtTime(note.effects?.slideCents ?? 0, end);
+    if (note.curves?.pitch) scheduleCurve(source.detune, note.curves.pitch, start, elapsed);
+    else {
+      source.detune.setValueAtTime(note.effects?.bendCents ?? 0, start);
+      if (note.effects?.bendCents)
+        source.detune.linearRampToValueAtTime(0, start + Math.min(0.33, duration * 0.43));
+      source.detune.linearRampToValueAtTime(note.effects?.slideCents ?? 0, end);
+    }
     if (note.effects?.vibratoCents) {
       const lfo = context.createOscillator();
       const depth = context.createGain();
       lfo.frequency.value = 5;
-      const onset = start + Math.min(duration, note.effects.vibratoDelay ?? 0);
-      depth.gain.setValueAtTime(0, onset);
-      depth.gain.linearRampToValueAtTime(note.effects.vibratoCents, onset + Math.min(0.34, duration * 0.32));
+      const delay = Math.min(note.durationSeconds, note.effects.vibratoDelay ?? 0);
+      const onset = start + Math.max(0, delay - elapsed);
+      const rise = Math.min(0.34, note.durationSeconds * 0.32);
+      const progress = Math.min(1, Math.max(0, (elapsed - delay) / rise));
+      depth.gain.setValueAtTime(note.effects.vibratoCents * progress, onset);
+      depth.gain.linearRampToValueAtTime(note.effects.vibratoCents, onset + rise * (1 - progress));
       lfo.connect(depth).connect(source.detune);
       lfo.start(start);
       lfo.stop(stop);
       sources.add(lfo);
       lfo.onended = () => sources.delete(lfo);
     }
-    source.connect(gain).connect(trim);
+    source.connect(gain);
+    if (note.curves?.gain) {
+      const expression = context.createGain();
+      scheduleCurve(expression.gain, note.curves.gain, start, elapsed);
+      gain.connect(expression).connect(trim);
+    } else gain.connect(trim);
     sources.add(source);
     source.onended = () => sources.delete(source);
     let seek =
       Math.max(offset, (note.effects?.legatoMs ?? (note.bowJoin ? 110 : 0)) / 1000) +
-      (voice.elapsed ?? 0) * source.playbackRate.value;
+      (note.curves?.pitch ? sourceSeconds(note.curves.pitch, elapsed) : elapsed) * source.playbackRate.value;
     if (instrument.loop && seek >= source.loopEnd)
       seek = source.loopStart + ((seek - source.loopStart) % (source.loopEnd - source.loopStart));
     source.start(start, Math.min(seek, buffer.duration));

@@ -1,3 +1,4 @@
+import { noteCurves } from './curves.js';
 import type { SongChannel, SongNote } from './types.js';
 import { decibelsToGain, mergeInstrument, PATCHES } from './patches.js';
 
@@ -76,6 +77,7 @@ export interface CompiledNote {
   readonly releaseSeconds?: number;
   readonly bowJoin?: boolean;
   readonly effects?: RowEffects | undefined;
+  readonly curves?: ReturnType<typeof noteCurves>;
   readonly channel: number;
   readonly step: number;
   readonly lengthSteps: number;
@@ -115,7 +117,8 @@ function validateEffects(effects: RowEffects): void {
     endVolume: [0, 2],
   } as const;
   for (const [key, value] of Object.entries(effects)) {
-    const range = bounds[key as keyof RowEffects];
+    if (key === 'gainCurve' || key === 'pitchCurve') continue;
+    const range = bounds[key as keyof typeof bounds];
     if (
       !Object.hasOwn(bounds, key) ||
       !Number.isFinite(value) ||
@@ -398,6 +401,8 @@ export function compileSong(
             (effects.grace || effects.legatoMs || effects.vibratoCents || effects.vibratoDelay)
           )
             throw Error('Grace, sample legato and per-note vibrato require a sample');
+          if (!channel.sample && (effects.pitchCurve !== undefined || effects.gainCurve !== undefined))
+            throw Error('pitchCurve and gainCurve require a sample');
           validateEffects(effects);
         }
         if (
@@ -419,6 +424,9 @@ export function compileSong(
         for (let hit = 0; hit < count; hit++) {
           const position = absolute + delay + hit * span;
           notes.push({
+            ...(effects && (effects.pitchCurve !== undefined || effects.gainCurve !== undefined)
+              ? { curves: noteCurves(effects, position, span, song.tempo, timing) }
+              : {}),
             take: 1 + take++,
             channel: channelIndex,
             step: absolute,

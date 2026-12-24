@@ -129,6 +129,10 @@ export interface RowEffects {
   /** Skip the pick transient when the left hand carries the phrase. */
   readonly legatoMs?: number;
   readonly slideCents?: number;
+  /** Signed cents relative to the corrected sample. Offsets are local steps. */
+  readonly pitchCurve?: readonly (readonly [offsetSteps: number, signedCents: number])[];
+  /** Per-voice multiplier after the normal envelope. */
+  readonly gainCurve?: readonly (readonly [offsetSteps: number, multiplier: number])[];
   readonly vibratoCents?: number;
   /** Gain multiplier at note off. */
   readonly endVolume?: number;

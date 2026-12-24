@@ -12,7 +12,7 @@ Use locked on rhythm parts. Deterministic humanization follows the song's humani
 
 ## Instrument and mix
 
-The instrument file maps each sample name to attack and release seconds and zones. A zone contains file, root as a MIDI number, min as a velocity threshold, and optional offset and loop endpoints in seconds. Equal root and threshold entries cycle as alternate takes. Use `python tools/measure.py bank/riff-*.mp3` to inspect candidate edges and loops. Audition before adopting them. The bundled sustains have crossfades baked in. Key releases are separate recordings on grand.
+The instrument file maps each sample name to attack and release seconds and zones. A zone contains file, root as a MIDI number, min as a velocity threshold, and optional offset and loop endpoints in seconds. An optional zone `cents` corrects tuning after selection. Positive values raise playback pitch. For a sample recorded 15 cents sharp, use −15. Aliases inherit the correction from the selected recording. Loop points stay in source seconds. Equal root and threshold entries cycle as alternate takes. Use `python tools/measure.py bank/riff-*.mp3` to inspect candidate edges and loops. Audition before adopting them. The bundled sustains have crossfades baked in. Key releases are separate recordings on grand.
 
 Omit sample for synthesis. The patches include subtractive, wavetable and fm. Inside instrument, oscillators can carry a table of frames with harmonic amplitudes beginning at the fundamental, a scanHz, or an fm ratio, index and decay. The amplitude envelope has attack, decay, sustain and release. Filter motion combines envOctaves, envDecay and an optional lfo with rateHz, cents and wave.
 
@@ -35,3 +35,14 @@ For a change of zone, preload a second idle Player on the same context. Call `cu
 Director applies the first matching snapshot rule. Reusing a player changes intensity. Switching players starts the incoming score at the next bar while the outgoing one fades. An unmatched state leads to silence. Call update on state changes. The player schedules sources on the context clock and checks upcoming repeats every 250 ms with two seconds of lead time. The note sequencer uses a 1.5 second window. Explicit suspension pauses musical time. A browser that freezes script longer than the scheduling window can still interrupt playback.
 
 The default Player budget is 96 MiB of decoded PCM. Loading fails if the decoded assets exceed it. It excludes transient decoder memory, Web Audio node storage and the studio's separate reference buffer. The independent note renderer has no such cap. Release unused samples with bank.retain and call dispose on transports after use.
+
+## Per-note expression
+
+On a sampled channel, add `pitchCurve` or `gainCurve` to a note's effects. Each curve is a nonempty list of pairs. The first number in each pair is an offset in steps from the attack, including fractional steps. The second is the target value. Offsets must increase strictly from zero or later and fit the sounding length of each retrigger after delay. Curves restart at each retrigger. They interpolate in step space through tempo changes, then hold the final value through pedal sustain and release.
+
+- `pitchCurve` takes signed cents from −1200 through +1200 relative to the selected zone's corrected pitch. The initial value defaults to zero. Do not combine this control with bendCents or slideCents. Vibrato adds to the result.
+- `gainCurve` takes nonnegative linear multipliers. The initial value defaults to one. A value of 0.5 lowers that voice by about 6 dB. The attack, endVolume and release envelope still apply, independently of every other note on the channel.
+
+Seeking evaluates both curves at the elapsed time. The source cursor accounts for zone tuning, pitch history and loop wrap. A brief fade protects the resumed attack. Vibrato depth resumes at the elapsed point. Its oscillator phase restarts, and the seek does not reconstruct modulation history or effect tails.
+
+Run `node tools/voice-test.mjs` after building to measure a short loop from the bundled sample bank in offline and real-time Chromium. The test reports signed cent shifts, a swept pitch, seek behaviour, gain changes, timing in frames and the change in a simultaneous held voice.

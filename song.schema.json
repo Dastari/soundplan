@@ -1100,6 +1100,51 @@
         "slideCents": {
           "type": "number"
         },
+        "pitchCurve": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": [
+              {
+                "type": "number",
+                "title": "offsetSteps",
+                "minimum": 0
+              },
+              {
+                "type": "number",
+                "title": "signedCents",
+                "minimum": -1200,
+                "maximum": 1200
+              }
+            ],
+            "maxItems": 2
+          },
+          "description": "Signed cents relative to the corrected sample. Offsets are local steps.",
+          "minItems": 1
+        },
+        "gainCurve": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": [
+              {
+                "type": "number",
+                "title": "offsetSteps",
+                "minimum": 0
+              },
+              {
+                "type": "number",
+                "title": "multiplier",
+                "minimum": 0
+              }
+            ],
+            "maxItems": 2
+          },
+          "description": "Per-voice multiplier after the normal envelope.",
+          "minItems": 1
+        },
         "vibratoCents": {
           "type": "number"
         },
@@ -1109,7 +1154,23 @@
         }
       },
       "additionalProperties": false,
-      "description": "`[step, note, lengthInSteps, velocity?]`; velocity is 0–1 and defaults to 0.8."
+      "description": "`[step, note, lengthInSteps, velocity?]`; velocity is 0–1 and defaults to 0.8.",
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "pitchCurve",
+              "bendCents"
+            ]
+          },
+          {
+            "required": [
+              "pitchCurve",
+              "slideCents"
+            ]
+          }
+        ]
+      }
     },
     "SongFx": {
       "type": "object",
