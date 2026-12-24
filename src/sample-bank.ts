@@ -7,6 +7,7 @@ export interface Zone {
   min: number;
   offset?: number;
   loop?: [number, number];
+  /** Signed tuning correction. Positive values raise playback pitch. */
   cents?: number;
 }
 export type InstrumentMap = Record<
@@ -34,6 +35,12 @@ export function sampleZone(map: InstrumentMap, name: string, midi: number, veloc
     offset: zone.offset ?? 0,
     instrument: { attack: def.attack, release: def.release, loop: zone.loop },
   };
+}
+
+export function zoneRate(zone: Pick<Zone, 'root' | 'cents'>, midi: number) {
+  const cents = zone.cents ?? 0;
+  if (!Number.isFinite(cents)) throw Error('Invalid zone cents');
+  return 2 ** ((midi - zone.root + cents / 100) / 12);
 }
 
 export class SampleBank {
@@ -85,18 +92,14 @@ export class SampleBank {
       if (!name) continue;
       const z = this.zone(name, note.midi, note.velocity, note.take);
       const fx = note.effects;
-      const speed =
-        2 **
-        ((note.midi -
-          z.root +
-          (Math.max(0, fx?.slideCents ?? 0, fx?.bendCents ?? 0) + (fx?.vibratoCents ?? 0)) / 100) /
-          12);
+      const maxCents = Math.max(0, fx?.slideCents ?? 0, fx?.bendCents ?? 0);
+      const speed = zoneRate(z, note.midi) * 2 ** ((maxCents + (fx?.vibratoCents ?? 0)) / 1200);
       const duration =
         (note.durationSeconds + (note.holdSeconds ?? 0) + (note.releaseSeconds ?? z.instrument.release)) *
         speed;
       const need = z.loop
         ? z.loop[1] + 0.02
-        : duration + Math.max(z.offset, (fx?.legatoMs ?? 0) / 1000) + 0.05;
+        : duration + Math.max(z.offset, (fx?.legatoMs ?? (note.bowJoin ? 110 : 0)) / 1000) + 0.05;
       if (need > (this.lengths.get(z.file) ?? 0)) {
         this.lengths.set(z.file, need);
         const cached = this.decoded.get(z.file);
@@ -145,12 +148,13 @@ export class SampleBank {
     sources: Set<AudioScheduledSourceNode>,
   ): number {
     const { note, start, duration, velocity } = voice;
-    const { instrument, root, file, offset } = this.zone(
+    const selected = this.zone(
       voice.channel.sample!,
       note.midi,
       note.velocity,
       note.take,
     );
+    const { instrument, file, offset } = selected;
     const buffer = this.decoded.get(file);
     if (!buffer) {
       this.dropped++;
@@ -189,7 +193,7 @@ export class SampleBank {
     } else trim.connect(output);
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.playbackRate.value = 2 ** ((note.midi - root) / 12);
+    source.playbackRate.value = zoneRate(selected, note.midi);
     if (instrument.loop) {
       source.loop = true;
       [source.loopStart, source.loopEnd] = instrument.loop;
@@ -224,7 +228,7 @@ export class SampleBank {
       if (noise) {
         const off = context.createBufferSource();
         off.buffer = noise;
-        off.playbackRate.value = 2 ** ((note.midi - zone.root) / 12);
+        off.playbackRate.value = zoneRate(zone, note.midi);
         const felt = context.createGain();
         felt.gain.value = velocity * 0.042;
         off.connect(felt).connect(trim);

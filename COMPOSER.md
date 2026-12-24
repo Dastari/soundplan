@@ -12,7 +12,7 @@ Use locked on rhythm parts. Deterministic humanization follows the song's humani
 
 ## Instrument and mix
 
-The instrument file maps each sample name to attack and release seconds and zones. A zone contains file, root as a MIDI number, min as a velocity threshold, and optional offset and loop endpoints in seconds. Equal root and threshold entries cycle as alternate takes. Use `python tools/measure.py bank/riff-*.mp3` to inspect candidate edges and loops. Audition before adopting them. The bundled sustains have crossfades baked in. Key releases are separate recordings on grand.
+The instrument file maps each sample name to attack and release seconds and zones. A zone contains file, root as a MIDI number, min as a velocity threshold, and optional offset and loop endpoints in seconds. An optional zone `cents` corrects tuning after selection. Positive values raise playback pitch. For a sample recorded 15 cents sharp, use −15. Aliases inherit the correction from the selected recording. Loop points stay in source seconds. Equal root and threshold entries cycle as alternate takes. Use `python tools/measure.py bank/riff-*.mp3` to inspect candidate edges and loops. Audition before adopting them. The bundled sustains have crossfades baked in. Key releases are separate recordings on grand.
 
 Omit sample for synthesis. The patches include subtractive, wavetable and fm. Inside instrument, oscillators can carry a table of frames with harmonic amplitudes beginning at the fundamental, a scanHz, or an fm ratio, index and decay. The amplitude envelope has attack, decay, sustain and release. Filter motion combines envOctaves, envDecay and an optional lfo with rateHz, cents and wave.
 
