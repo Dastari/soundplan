@@ -40,13 +40,15 @@ def metrics(data):
 
 
 def loudness(data):
+    # Read the final integrated R128 value, even on short passages with a quiet tail.
     log = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-f", "f32le", "-ar", str(RATE), "-ac", "2",
-         "-i", "-", "-af", "loudnorm=I=-18:TP=-1:print_format=json", "-f", "null", "-"],
-        input=data.astype("<f4").tobytes(), stderr=subprocess.PIPE, check=True
-    ).stderr.decode()
-    stats = json.loads(log[log.rindex("{"):log.rindex("}") + 1])
-    return float(stats["input_i"]), float(stats["input_tp"])
+        ["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "2",
+         "-i", "-", "-af", "ebur128=metadata=1:peak=true,ametadata=print:file=-",
+         "-f", "null", "-"],
+        input=data.astype("<f4").tobytes(), stdout=subprocess.PIPE, check=True
+    ).stdout.decode()
+    stats = dict(line.split("=", 1) for line in log.splitlines() if line.startswith("lavfi.r128."))
+    return float(stats["lavfi.r128.I"]), 20 * np.log10(float(stats["lavfi.r128.true_peak"]) + 0.0005)
 
 
 def compare(name, versions, start, end):
@@ -59,7 +61,12 @@ def compare(name, versions, start, end):
         print(f"{name:14} {key:10}", *[f"{x:7.2f}" for x in metrics(clip)])
         if args.listen:
             gain = 10 ** ((target - levels[key][0]) / 20)
-            sf.write(out / f"{name}-{key}.flac", clip * gain, RATE, subtype="PCM_24")
+            path = out / f"{name}-{key}.flac"
+            sf.write(path, clip * gain, RATE, subtype="PCM_24")
+            level, peak = loudness(read(path))
+            if abs(level - target) > 0.02 or peak > -0.95:
+                raise ValueError(f"Check listening level for {path}, {level:.3f} LUFS, {peak:.2f} dBTP")
+            print(f"  {level:.3f} LUFS, {peak:.2f} dBTP")
 
 
 print("Trial          Source        Rise Presence Treble (dB)")
