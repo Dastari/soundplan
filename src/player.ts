@@ -237,6 +237,10 @@ export class Player {
     } else gate.connect(level);
     return { input, tap, level: level.gain, low, high, def, params, gate: gate.gain };
   }
+  /** Connect an external source before a playing layer's inserts and intensity envelope. */
+  layerInput(index: number) {
+    return this.layers[index]!.input;
+  }
   tap(index: number) {
     return this.layers[index]!.tap;
   }

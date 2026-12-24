@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Feed live audio into a playing layer with `Player.layerInput(index)`. External sources follow the layer's effects, intensity changes, ducking and transitions.
+- Supply a compressed sample reader as the third argument to `SampleBank` and check decoded availability with `ready(file)`. Existing readers and scores need no changes.
+
 ## 0.4.0
 
 - Choose a flat master on MusicMixer or pass `--flat` to the note renderer to preserve the dynamics and tone of calibrated samples. Existing mixes keep their usual processing. No migration is needed.

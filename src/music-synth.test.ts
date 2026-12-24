@@ -333,3 +333,31 @@ it('exposes one automatable stereo width control and rejects invalid values', as
   expect(params.get('0.width')?.value).toBe(0.65);
   for (const v of [-1, 4.1, NaN, Infinity]) expect(() => build(v)).toThrow(/width/);
 });
+
+it('routes external audio through layer gain before the post-intensity tap', async () => {
+  const { Player } = await import('./player.js');
+  const ctx = new FakeContext();
+  const player = new Player(
+    ctx as unknown as BaseAudioContext,
+    new FakeNode() as unknown as AudioNode,
+    (f) => f,
+  );
+  await player.load({
+    ...everyPatchSong(),
+    channels: [],
+    patterns: {},
+    recording: [
+      { name: 'external', clips: [], gain: 0.4, quantize: 'beat', floor: 1, ceiling: 0, fadeBeats: 1 },
+    ],
+  });
+  player.play({ at: 0, offlineSeconds: 1, intensity: 0 });
+  const input = player.layerInput(0) as unknown as FakeNode;
+  const gain = input.connections[0] as FakeNode & { gain: FakeParam };
+  expect(gain.gain.value).toBe(0.4);
+  const next = (node: FakeNode) => node.connections[0] as FakeNode;
+  const level = next(next(next(gain))) as FakeNode & { gain: FakeParam };
+  player.setState('combat');
+  expect(level.gain.events.at(-1)?.value).toBe(0);
+  expect(next(level)).toBe(player.tap(0));
+  player.dispose();
+});

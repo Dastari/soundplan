@@ -58,3 +58,9 @@ The insert works on channels, shared buses and recorded layers. On channels and 
 The default mixer rolls off low bass, softens the top end, compresses and applies makeup gain. For calibrated samples or a game with its own mastering chain, use `new MusicMixer(context, output.input, bank, undefined, 'flat')`. This routes the sum of the dry signal and effect returns directly to the destination. All decks on that mixer share the setting. Channel inserts, sends, fades, bus gains and score levels still apply. Leave headroom and use `protectOutput` on the destination to catch peaks.
 
 Render with `--flat` to use the same path for notes and stems in Chromium. Output protection stays enabled. The option applies only to the note mixer.
+
+## Rolling playback
+
+After calling `player.play()`, connect a custom source to `player.layerInput(index)` to share its effects, gain, pan and intensity envelope. The layer can have an empty clips array. Keep the player and your source on the same context and start time. Stop and disconnect your sources when stopping the player. A new play creates new inputs.
+
+An optional third constructor argument to `SampleBank` takes the original file key and returns a promise for a fresh ArrayBuffer of encoded audio. It replaces the URL fetch. A decoder can detach its input, so return a copy when retaining compressed data. Resolve the reader only once the bytes are available. Call `prepare` ahead of the audio clock and `retain` with the active and upcoming notes. `ready(file)` reports whether the bank still has the decoded sample. If an attack misses its deadline, keep the synchronized recording audible until the missing note and its release have ended. The application owns this switching policy.

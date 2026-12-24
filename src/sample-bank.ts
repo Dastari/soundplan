@@ -64,9 +64,13 @@ export class SampleBank {
   constructor(
     readonly map: InstrumentMap = {},
     readonly resolve: (file: string) => string = (file) => file,
+    private readonly read?: (file: string) => Promise<ArrayBuffer>,
   ) {}
   zone(name: string, midi: number, velocity: number, take = 1) {
     return sampleZone(this.map, name, midi, velocity, take);
+  }
+  ready(file: string) {
+    return this.decoded.has(file);
   }
   get decodedBytes() {
     let total = 0;
@@ -121,13 +125,16 @@ export class SampleBank {
       }),
     );
   }
+  private async fetchFile(file: string) {
+    const response = await fetch(this.resolve(file), { signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw Error('Missing sample ' + file);
+    return response.arrayBuffer();
+  }
   private async load(context: BaseAudioContext, file: string) {
     if (this.running >= 2) await new Promise<void>((resolve) => this.waiting.push(resolve));
     else this.running++;
     try {
-      const response = await fetch(this.resolve(file), { signal: AbortSignal.timeout(20000) });
-      if (!response.ok) throw Error('Missing sample ' + file);
-      const raw = await decodeClip(context, await response.arrayBuffer());
+      const raw = await decodeClip(context, this.read ? await this.read(file) : await this.fetchFile(file));
       const frames = Math.ceil((this.lengths.get(file) ?? Infinity) * raw.sampleRate);
       if (frames < raw.length) {
         const trimmed = context.createBuffer(raw.numberOfChannels, frames, raw.sampleRate);
