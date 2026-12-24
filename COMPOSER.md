@@ -52,3 +52,9 @@ Run `node tools/voice-test.mjs` after building to measure a short loop from the 
 A `width` insert changes the level of the left-minus-right signal. Use `{"type":"width","width":1}` for an unchanged image. Zero folds the signal down to its centre. Two doubles the side level, about 6 dB wider. Values range from 0 to 4. Mono sources stay centred. Listen for excessive peaks or cancellation on wide settings, especially before further effects. Leave headroom at the output.
 
 The insert works on channels, shared buses and recorded layers. On channels and layers, automate the parameter by insert index, such as `0.width`. Use a shared bus when the whole group should narrow or widen together after panning. This control preserves the sum of the left and right channels at the insert output.
+
+## Mastering
+
+The default mixer rolls off low bass, softens the top end, compresses and applies makeup gain. For calibrated samples or a game with its own mastering chain, use `new MusicMixer(context, output.input, bank, undefined, 'flat')`. This routes the sum of the dry signal and effect returns directly to the destination. All decks on that mixer share the setting. Channel inserts, sends, fades, bus gains and score levels still apply. Leave headroom and use `protectOutput` on the destination to catch peaks.
+
+Render with `--flat` to use the same path for notes and stems in Chromium. Output protection stays enabled. The option applies only to the note mixer.

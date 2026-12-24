@@ -32,7 +32,7 @@ async function openScore(context, bus, score, assetURL) {
 
 ## Offline rendering
 
-Run `npm run render -- examples/01-theme-piano.song.json mix.wav` for tracker notes. Add `--phrases` for the recorded performance. Use `--demo` on Pulse to render the 90-second state change. Add `--stems` for isolated passes through the master or `--level=0` through `--level=3` to override intensity. Output is stereo 48 kHz 24-bit PCM. The reported peaks are sample peaks. Nonlinear master processing means isolated passes need not sum to the mix.
+Run `npm run render -- examples/01-theme-piano.song.json mix.wav` for tracker notes. Add `--phrases` for the recorded performance. Use `--demo` on Pulse to render the 90-second state change. Add `--stems` for isolated passes through the master or `--level=0` through `--level=3` to override intensity. Add `--flat` to a note render to bypass master tone shaping, compression and makeup gain. Peak protection stays on. Output is stereo 48 kHz 24-bit PCM. The reported peaks are sample peaks. Nonlinear master processing means isolated passes need not sum to the mix.
 
 Try `npm run render -- examples/19-riff-combat.song.json encounter.wav --demo` for the station transition or replace `--demo` with `--ship` for the quiet variant. Run `node tools/route.mjs route.wav` to hear a charge, travel loop and arrival at another score. Use a fresh output name.
 
