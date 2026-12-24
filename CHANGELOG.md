@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Set attack and release times on individual sample zones. Mark a custom string channel as bowed for legato joins, pitch-dependent releases and sustained notes on seek.
+- Render Opus instrument samples from a local bank. Compare three unchanged scores with optional nylon, driven lead, muted guitar and alternating bow recipes in the checkout.
+
 ## 0.5.0
 
 - Feed live audio into a playing layer with `Player.layerInput(index)`. External sources follow the layer's effects, intensity changes, ducking and transitions.

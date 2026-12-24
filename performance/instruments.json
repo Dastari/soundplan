@@ -1,0 +1,693 @@
+{
+  "fingerNylon": {
+    "attack": 0.001,
+    "release": 0.4,
+    "zones": [
+      {
+        "file": "nylon-low-0.opus",
+        "root": 45,
+        "min": 0,
+        "cents": 0,
+        "release": 0.87
+      },
+      {
+        "file": "nylon-low-1.opus",
+        "root": 45,
+        "min": 0,
+        "cents": 0,
+        "release": 0.87
+      },
+      {
+        "file": "nylon-low-4.opus",
+        "root": 47,
+        "min": 0,
+        "cents": -1,
+        "release": 0.87
+      },
+      {
+        "file": "nylon-low-5.opus",
+        "root": 47,
+        "min": 0,
+        "cents": -1,
+        "release": 0.87
+      },
+      {
+        "file": "nylon-low-6.opus",
+        "root": 48,
+        "min": 0,
+        "cents": -4,
+        "release": 0.87
+      },
+      {
+        "file": "nylon-low-7.opus",
+        "root": 50,
+        "min": 0,
+        "cents": -4,
+        "release": 0.87
+      },
+      {
+        "file": "nylon-warm-0.opus",
+        "root": 53,
+        "min": 0,
+        "cents": 0,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-warm-1.opus",
+        "root": 53,
+        "min": 0,
+        "cents": 0,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-0.opus",
+        "root": 53,
+        "min": 0.58,
+        "cents": 2,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-2.opus",
+        "root": 55,
+        "min": 0,
+        "cents": -1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-warm-3.opus",
+        "root": 55,
+        "min": 0,
+        "cents": -1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-1.opus",
+        "root": 55,
+        "min": 0.58,
+        "cents": 3,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-4.opus",
+        "root": 57,
+        "min": 0,
+        "cents": -1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-2.opus",
+        "root": 57,
+        "min": 0.58,
+        "cents": 5,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-soft-3.opus",
+        "root": 59,
+        "min": 0,
+        "cents": 5,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-5.opus",
+        "root": 60,
+        "min": 0,
+        "cents": 1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-warm-9.opus",
+        "root": 60,
+        "min": 0,
+        "cents": 1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-4.opus",
+        "root": 60,
+        "min": 0.58,
+        "cents": 3,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-soft-14.opus",
+        "root": 60,
+        "min": 0.58,
+        "cents": 3,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-6.opus",
+        "root": 62,
+        "min": 0,
+        "cents": -1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-5.opus",
+        "root": 62,
+        "min": 0.58,
+        "cents": -6,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-soft-15.opus",
+        "root": 62,
+        "min": 0.58,
+        "cents": -6,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-7.opus",
+        "root": 64,
+        "min": 0,
+        "cents": -2,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-upper-0.opus",
+        "root": 64,
+        "min": 0,
+        "cents": 3,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-6.opus",
+        "root": 64,
+        "min": 0.58,
+        "cents": -4,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-soft-16.opus",
+        "root": 64,
+        "min": 0.58,
+        "cents": -5,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-8.opus",
+        "root": 65,
+        "min": 0,
+        "cents": -2,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-upper-1.opus",
+        "root": 65,
+        "min": 0,
+        "cents": 2,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-upper-4.opus",
+        "root": 65,
+        "min": 0,
+        "cents": 2,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-7.opus",
+        "root": 65,
+        "min": 0.58,
+        "cents": -5,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-12.opus",
+        "root": 67,
+        "min": 0,
+        "cents": -3,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-upper-2.opus",
+        "root": 67,
+        "min": 0,
+        "cents": 1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-8.opus",
+        "root": 67,
+        "min": 0.58,
+        "cents": -1,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-soft-17.opus",
+        "root": 67,
+        "min": 0.58,
+        "cents": -1,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-13.opus",
+        "root": 69,
+        "min": 0,
+        "cents": -3,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-upper-3.opus",
+        "root": 69,
+        "min": 0,
+        "cents": 0,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-9.opus",
+        "root": 69,
+        "min": 0.58,
+        "cents": -1,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-soft-18.opus",
+        "root": 69,
+        "min": 0.58,
+        "cents": -1,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-14.opus",
+        "root": 71,
+        "min": 0,
+        "cents": -3,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-upper-5.opus",
+        "root": 71,
+        "min": 0,
+        "cents": -1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-10.opus",
+        "root": 71,
+        "min": 0.58,
+        "cents": 2,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-soft-13.opus",
+        "root": 71,
+        "min": 0.58,
+        "cents": 2,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-15.opus",
+        "root": 72,
+        "min": 0,
+        "cents": -3,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-upper-6.opus",
+        "root": 72,
+        "min": 0,
+        "cents": 1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-11.opus",
+        "root": 72,
+        "min": 0.58,
+        "cents": 4,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-soft-19.opus",
+        "root": 72,
+        "min": 0.58,
+        "cents": 4,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-16.opus",
+        "root": 74,
+        "min": 0,
+        "cents": -2,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-upper-7.opus",
+        "root": 74,
+        "min": 0,
+        "cents": 1,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-soft-12.opus",
+        "root": 74,
+        "min": 0.58,
+        "cents": -2,
+        "release": 0.5
+      },
+      {
+        "file": "nylon-warm-17.opus",
+        "root": 76,
+        "min": 0,
+        "cents": -2,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-warm-18.opus",
+        "root": 77,
+        "min": 0,
+        "cents": -2,
+        "release": 1.12
+      },
+      {
+        "file": "nylon-warm-19.opus",
+        "root": 77,
+        "min": 0,
+        "cents": -2,
+        "release": 1.12
+      }
+    ]
+  },
+  "palmMute": {
+    "attack": 0.001,
+    "release": 0.4,
+    "zones": [
+      {
+        "file": "palm-0.opus",
+        "root": 41,
+        "min": 0,
+        "cents": 1,
+        "release": 0.075
+      },
+      {
+        "file": "palm-1.opus",
+        "root": 41,
+        "min": 0,
+        "cents": 0,
+        "release": 0.075
+      },
+      {
+        "file": "palm-2.opus",
+        "root": 43,
+        "min": 0,
+        "cents": 8,
+        "release": 0.075
+      },
+      {
+        "file": "palm-3.opus",
+        "root": 43,
+        "min": 0,
+        "cents": 8,
+        "release": 0.075
+      },
+      {
+        "file": "palm-5.opus",
+        "root": 45,
+        "min": 0,
+        "cents": 11,
+        "release": 0.075
+      },
+      {
+        "file": "palm-6.opus",
+        "root": 46,
+        "min": 0,
+        "cents": 9,
+        "release": 0.075
+      },
+      {
+        "file": "palm-7.opus",
+        "root": 46,
+        "min": 0,
+        "cents": 6,
+        "release": 0.075
+      },
+      {
+        "file": "palm-8.opus",
+        "root": 48,
+        "min": 0,
+        "cents": 9,
+        "release": 0.075
+      },
+      {
+        "file": "palm-9.opus",
+        "root": 48,
+        "min": 0,
+        "cents": 9,
+        "release": 0.075
+      },
+      {
+        "file": "palm-12.opus",
+        "root": 49,
+        "min": 0,
+        "cents": 7,
+        "release": 0.075
+      },
+      {
+        "file": "palm-13.opus",
+        "root": 49,
+        "min": 0,
+        "cents": 6,
+        "release": 0.075
+      },
+      {
+        "file": "palm-14.opus",
+        "root": 50,
+        "min": 0,
+        "cents": 7,
+        "release": 0.075
+      },
+      {
+        "file": "palm-15.opus",
+        "root": 50,
+        "min": 0,
+        "cents": 5,
+        "release": 0.075
+      },
+      {
+        "file": "palm-16.opus",
+        "root": 53,
+        "min": 0,
+        "cents": 0,
+        "release": 0.075
+      },
+      {
+        "file": "palm-17.opus",
+        "root": 53,
+        "min": 0,
+        "cents": 0,
+        "release": 0.075
+      },
+      {
+        "file": "palm-20.opus",
+        "root": 60,
+        "min": 0,
+        "cents": 0,
+        "release": 0.075
+      },
+      {
+        "file": "palm-21.opus",
+        "root": 60,
+        "min": 0,
+        "cents": 0,
+        "release": 0.075
+      },
+      {
+        "file": "palm-22.opus",
+        "root": 61,
+        "min": 0,
+        "cents": 8,
+        "release": 0.075
+      },
+      {
+        "file": "palm-23.opus",
+        "root": 61,
+        "min": 0,
+        "cents": 8,
+        "release": 0.075
+      }
+    ]
+  },
+  "drivenLead": {
+    "attack": 0.001,
+    "release": 0.4,
+    "zones": [
+      {
+        "file": "driven-0.opus",
+        "root": 55,
+        "min": 0,
+        "cents": 2,
+        "loop": [
+          0.1625,
+          0.32095833333333335
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-1.opus",
+        "root": 55,
+        "min": 0,
+        "cents": 3,
+        "loop": [
+          0.1625,
+          0.32104166666666667
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-2.opus",
+        "root": 57,
+        "min": 0,
+        "cents": -3,
+        "loop": [
+          0.1625,
+          0.321375
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-3.opus",
+        "root": 59,
+        "min": 0,
+        "cents": 0,
+        "loop": [
+          0.1625,
+          0.3245
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-7.opus",
+        "root": 59,
+        "min": 0,
+        "cents": 0,
+        "loop": [
+          0.1625,
+          0.3245
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-4.opus",
+        "root": 60,
+        "min": 0,
+        "cents": -1,
+        "loop": [
+          0.1625,
+          0.3230208333333333
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-5.opus",
+        "root": 60,
+        "min": 0,
+        "cents": -2,
+        "loop": [
+          0.1625,
+          0.322875
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-6.opus",
+        "root": 62,
+        "min": 0,
+        "cents": -3,
+        "loop": [
+          0.1625,
+          0.32227083333333334
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-8.opus",
+        "root": 64,
+        "min": 0,
+        "cents": -2,
+        "loop": [
+          0.1625,
+          0.323125
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-10.opus",
+        "root": 65,
+        "min": 0,
+        "cents": -3,
+        "loop": [
+          0.1625,
+          0.32258333333333333
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-12.opus",
+        "root": 67,
+        "min": 0,
+        "cents": -1,
+        "loop": [
+          0.1625,
+          0.323125
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-13.opus",
+        "root": 69,
+        "min": 0,
+        "cents": 0,
+        "loop": [
+          0.1625,
+          0.32158333333333333
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-14.opus",
+        "root": 72,
+        "min": 0,
+        "cents": 0,
+        "loop": [
+          0.1625,
+          0.3211875
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-15.opus",
+        "root": 74,
+        "min": 0,
+        "cents": -4,
+        "loop": [
+          0.1625,
+          0.3221875
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-16.opus",
+        "root": 76,
+        "min": 0,
+        "cents": -3,
+        "loop": [
+          0.1625,
+          0.3215625
+        ],
+        "release": 0.39
+      },
+      {
+        "file": "driven-17.opus",
+        "root": 77,
+        "min": 0,
+        "cents": -4,
+        "loop": [
+          0.1625,
+          0.3210208333333333
+        ],
+        "release": 0.39
+      }
+    ]
+  }
+}

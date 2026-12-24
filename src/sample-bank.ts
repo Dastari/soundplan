@@ -7,6 +7,9 @@ export interface Zone {
   root: number;
   min: number;
   offset?: number;
+  /** Per-take envelope times in seconds. The zone overrides instrument defaults. */
+  attack?: number;
+  release?: number;
   loop?: [number, number];
   /** Signed tuning correction. Positive values raise playback pitch. */
   cents?: number;
@@ -31,10 +34,16 @@ export function sampleZone(map: InstrumentMap, name: string, midi: number, veloc
   );
   const takes = roots.filter((z) => z.min === layer);
   const zone = takes[(take - 1) % takes.length]!;
+  for (const time of [zone.attack, zone.release])
+    if (time !== undefined && (!Number.isFinite(time) || time < 0)) throw Error('Invalid zone envelope');
   return {
     ...zone,
     offset: zone.offset ?? 0,
-    instrument: { attack: def.attack, release: def.release, loop: zone.loop },
+    instrument: {
+      attack: zone.attack ?? def.attack,
+      release: zone.release ?? def.release,
+      loop: zone.loop,
+    },
   };
 }
 
@@ -101,9 +110,8 @@ export class SampleBank {
         note.curves?.pitch?.reduce((max, [, v]) => Math.max(max, v), 0) ??
         Math.max(0, fx?.slideCents ?? 0, fx?.bendCents ?? 0);
       const speed = zoneRate(z, note.midi) * 2 ** ((maxCents + (fx?.vibratoCents ?? 0)) / 1200);
-      const duration =
-        (note.durationSeconds + (note.holdSeconds ?? 0) + (note.releaseSeconds ?? z.instrument.release)) *
-        speed;
+      const release = z.release ?? note.releaseSeconds ?? z.instrument.release;
+      const duration = (note.durationSeconds + (note.holdSeconds ?? 0) + release) * speed;
       const need = z.loop
         ? z.loop[1] + 0.02
         : duration + Math.max(z.offset, (fx?.legatoMs ?? (note.bowJoin ? 110 : 0)) / 1000) + 0.05;
@@ -204,7 +212,7 @@ export class SampleBank {
       [source.loopStart, source.loopEnd] = instrument.loop;
     }
     const end = start + duration + (voice.resumed ? 0 : (note.holdSeconds ?? 0));
-    const release = note.releaseSeconds ?? instrument.release;
+    const release = selected.release ?? note.releaseSeconds ?? instrument.release;
     const stop = end + release;
     this.voices.push({ group, owner: sources, end, stop, peak: velocity * voice.channel.level, trim });
     this.peakVoices = Math.max(this.peakVoices, this.voices.length);

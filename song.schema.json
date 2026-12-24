@@ -614,9 +614,10 @@
           "type": "string",
           "enum": [
             "short",
-            "oneShot"
+            "oneShot",
+            "bowed"
           ],
-          "description": "One-shot and staccato recordings should decay even when a pattern leaves a long gate."
+          "description": "Short and oneShot skip held notes on seek. Bowed applies string joins and releases to custom banks."
         },
         "chokeGroup": {
           "type": "number"

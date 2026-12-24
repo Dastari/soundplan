@@ -254,11 +254,13 @@ function articulate(
   const lastBow = new Map<number, number>();
   return notes.map((note, index) => {
     const name = song.channels[note.channel]!.sample;
-    if (!name || (!pianos.has(name) && !bows.has(name))) return note;
+    if (!name) return note;
+    const bowed = bows.has(name) || song.channels[note.channel]!.articulation === 'bowed';
+    if (!pianos.has(name) && !bowed) return note;
     const force = song.intensity?.findLast(([step]) => step <= note.step)?.[1] ?? (dramatic ? 2 : 0);
     const soft = song.articulation ? song.articulation === 'flowing' : force < 2;
     const end = note.startSeconds + note.durationSeconds;
-    if (bows.has(name)) {
+    if (bowed) {
       const join = soft && Math.abs((lastBow.get(note.channel) ?? -1) - note.startSeconds) < 0.16;
       lastBow.set(note.channel, end);
       const release = Math.max(0.85, Math.min(1.8, 1.33 + (60 - note.midi) * 0.016));
@@ -342,7 +344,7 @@ export function compileSong(
   const piano = song.sharedPulse ? song.channels.find((c) => c.sample && pianos.has(c.sample)) : undefined;
   song.channels.forEach((channel, channelIndex) => {
     const atPiano = piano && channel.sample && pianos.has(channel.sample);
-    if (channel.articulation !== undefined && !['short', 'oneShot'].includes(channel.articulation)) {
+    if (channel.articulation !== undefined && !['short', 'oneShot', 'bowed'].includes(channel.articulation)) {
       throw new Error('Invalid channel articulation');
     }
     const base = PATCHES[channel.patch];
@@ -659,7 +661,11 @@ export class Sequencer {
     for (const note of song.notes) {
       if (note.startSeconds >= fromSeconds) break;
       const channel = song.source.channels[note.channel]!;
-      if (channel.articulation || (!channel.sample && song.channels[note.channel]!.instrument.oneShot))
+      if (
+        channel.articulation === 'short' ||
+        channel.articulation === 'oneShot' ||
+        (!channel.sample && song.channels[note.channel]!.instrument.oneShot)
+      )
         continue;
       const remaining = note.startSeconds + note.durationSeconds + (note.holdSeconds ?? 0) - fromSeconds;
       if (remaining < RESUME_MINIMUM_SECONDS) continue;

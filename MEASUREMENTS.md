@@ -72,3 +72,22 @@ The note render of the long opening loses width. Violin and synth lose treble. B
 The 60-second station transition uses 65.9 MiB of decoded data. The quieter ship version uses 87.9 MiB, sharing the station recording. Both introduce percussion at 11.25 seconds and the guitar at 12 seconds, releasing at 40.5 seconds. Stereo level changes across 200 ms windows at the measured boundaries stayed below 9 dB.
 
 The 90-second route loads three players with a combined 70.3 MiB of stereo PCM. Charge starts at 12 seconds, travel at 28.8 seconds and the arrival at 67.2 seconds. The new zone reaches full gain at 73.2 seconds. At the repeat and arrival boundary the adjacent-sample change peaked at 0.0225 and the 200 ms level change was 3.19 dB.
+
+## 0.6.0 performance recipes
+
+The [reproduction commands](COMPOSER.md#performance-recipes) use three existing public example transcriptions. The stock and recipe runs have identical pitch, velocity, attack time and duration lists. Both use the flat master and output protection. Each row compares a single measurement in dB with the corresponding performance. These values include sample choice, channel processing and the original transcription errors.
+
+| Passage | Measurement | Reference | Stock | Recipe | Absolute gap |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 06 B, 52.8–58.8 s | Rise | 2.88 | 4.67 | 4.07 | 1.19 |
+| 06 B, 52.8–105.6 s | Rise | 3.32 | 4.29 | 2.87 | 0.45 |
+| 18, first 6 s | Presence | −16.14 | −4.69 | −15.24 | 0.90 |
+| 18, first 19 s | Presence | −20.34 | −6.46 | −21.87 | 1.53 |
+| 03, 18–24 s | Treble | −48.36 | −43.36 | −48.71 | 0.35 |
+| 06 B, complete | Rise | 4.35 | 5.46 | 4.91 | 0.56 |
+| 06 B, complete | Presence | −11.55 | −12.38 | −12.36 | 0.81 |
+| 06 B, complete | Treble | −25.95 | −26.95 | −26.57 | 0.62 |
+
+The solo lead and band-only passes each had 96,000 silent stereo frames before entry. The full arrangement has a piano introduction there. In order of 06 B, 18 and 03, Chromium used 31, 9 and 20 peak simultaneous voices and 74,679,972, 25,940,032 and 95,628,860 decoded bytes. No steals, drops or clipped samples occurred. The three scores have 24, 10 and 3 notes shifted more than four semitones.
+
+The guitar still sounds more detached than the reference. In the first six seconds of 18 the rise is 8.17 dB against 2.78 dB, despite the closer presence. In 03 the bowed texture differs and the presence gap is 3.36 dB. A full listening match would require further work on the transcriptions and isolated takes. The public examples cannot establish how a separate project's private scores sound.

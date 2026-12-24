@@ -37,7 +37,7 @@ try {
     if (path.startsWith('phrases/') || path === 'dist/peak.js') return route.continue();
     if (path === '') return route.fulfill({ body: '<!doctype html>', contentType: 'text/html' });
     if (/^dist\/[a-z-]+\.js$/.test(path)) return route.fulfill({ path, contentType: 'text/javascript' });
-    if (/^[a-zA-Z0-9_.-]+\.(wav|mp3|flac)$/.test(path) && files.has(path))
+    if (/^[a-zA-Z0-9_.-]+\.(wav|mp3|flac|opus)$/.test(path) && files.has(path))
       return route.fulfill({ path: resolve(root, path) });
     return route.abort();
   });
