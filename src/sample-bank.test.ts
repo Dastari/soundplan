@@ -185,21 +185,49 @@ it('preserves the old eighth as the new quarter in triple meter on the live cloc
 it('tunes the selected alias, including the rate used to resume inside a loop', async () => {
   const { zoneRate } = await import('./sample-bank.js');
   const bank = new SampleBank({
-    pickedGuitar:{alias:'riff',attack:0.01,release:0.5},
-    riff:{attack:0.1,release:1,zones:[{file:'one',root:71,min:0,cents:-15,loop:[0.2,0.6]}]},
+    pickedGuitar: { alias: 'riff', attack: 0.01, release: 0.5 },
+    riff: {
+      attack: 0.1,
+      release: 1,
+      zones: [{ file: 'one', root: 71, min: 0, cents: -15, loop: [0.2, 0.6] }],
+    },
   });
-  const zone=bank.zone('pickedGuitar',71,0.6);
-  expect(zoneRate(zone,71)).toBeCloseTo(2**(-15/1200),12);
-  expect(zoneRate({...zone,cents:15},71)).toBeCloseTo(2**(15/1200),12);
-  expect(zoneRate({...zone,cents:undefined},71)).toBe(1);
-  const song=compileSong({...source,channels:[{...source.channels[0]!,sample:'pickedGuitar'}],
-    patterns:{a:{steps:8,notes:[[0,'B4',8,0.6]]}}});
-  const param=()=>({value:0,setValueAtTime:vi.fn(),linearRampToValueAtTime:vi.fn()});
-  const src={playbackRate:param(),detune:param(),start:vi.fn(),stop:vi.fn(),connect:vi.fn((node)=>node)};
-  const ctx={createBufferSource:()=>src,createGain:()=>({gain:param(),connect:vi.fn((node)=>node)})};
-  bank['decoded'].set('one',{duration:1} as AudioBuffer);
-  bank.play(ctx as unknown as BaseAudioContext,{note:song.notes[0]!,channel:song.channels[0]!,
-    start:2,duration:1,elapsed:1,resumed:true,velocity:0.6},{} as AudioNode,new Set());
-  expect(src.playbackRate.value).toBe(zoneRate(zone,71));
-  expect(src.start.mock.calls[0]![1]).toBeCloseTo(zoneRate(zone,71)-0.4,6);
+  const zone = bank.zone('pickedGuitar', 71, 0.6);
+  expect(zoneRate(zone, 71)).toBeCloseTo(2 ** (-15 / 1200), 12);
+  expect(zoneRate({ ...zone, cents: 15 }, 71)).toBeCloseTo(2 ** (15 / 1200), 12);
+  expect(zoneRate({ ...zone, cents: undefined }, 71)).toBe(1);
+  const song = compileSong({
+    ...source,
+    channels: [{ ...source.channels[0]!, sample: 'pickedGuitar' }],
+    patterns: { a: { steps: 8, notes: [[0, 'B4', 8, 0.6]] } },
+  });
+  const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() });
+  const src = {
+    playbackRate: param(),
+    detune: param(),
+    start: vi.fn(),
+    stop: vi.fn(),
+    connect: vi.fn((node) => node),
+  };
+  const ctx = {
+    createBufferSource: () => src,
+    createGain: () => ({ gain: param(), connect: vi.fn((node) => node) }),
+  };
+  bank['decoded'].set('one', { duration: 1 } as AudioBuffer);
+  bank.play(
+    ctx as unknown as BaseAudioContext,
+    {
+      note: song.notes[0]!,
+      channel: song.channels[0]!,
+      start: 2,
+      duration: 1,
+      elapsed: 1,
+      resumed: true,
+      velocity: 0.6,
+    },
+    {} as AudioNode,
+    new Set(),
+  );
+  expect(src.playbackRate.value).toBe(zoneRate(zone, 71));
+  expect(src.start.mock.calls[0]![1]).toBeCloseTo(zoneRate(zone, 71) - 0.4, 6);
 });
