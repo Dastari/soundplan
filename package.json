@@ -1,0 +1,42 @@
+{
+  "name": "soundplan",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sample-based Web Audio tracker for games",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bank/*": "./bank/*",
+    "./song.schema.json": "./song.schema.json"
+  },
+  "files": [
+    "dist",
+    "bank",
+    "song.schema.json",
+    "COMPOSER.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "check": "npm run build && npm test",
+    "validate": "node tools/check.mjs",
+    "render": "node tools/render.mjs",
+    "listen": "node tools/listen.mjs",
+    "schema": "node tools/schema.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "ajv": "^8.20.0",
+    "playwright": "1.66.1",
+    "prettier": "3.8.3",
+    "ts-json-schema-generator": "^2.4.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.9"
+  },
+  "overrides": {
+    "glob": "15.0.10"
+  }
+}

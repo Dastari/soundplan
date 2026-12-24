@@ -1,0 +1,82 @@
+import {chromium} from 'playwright'
+import {readFile,open} from 'node:fs/promises'
+import {resolve} from 'node:path'
+import {compileSong,SampleBank} from '../dist/index.js'
+import {performance} from 'node:perf_hooks'
+
+const [input,output,...flags]=process.argv.slice(2)
+if(!input||!output)throw Error('Usage: npm run render -- song.json mix.wav [--level=0..3] [--stems] [--bank=bank]')
+const option=name=>flags.find(x=>x.startsWith('--'+name+'='))?.split('=')[1]
+const level=option('level')===undefined?null:Number(option('level'))
+if(level!==null&&![0,1,2,3].includes(level))throw Error('Invalid --level')
+const root=resolve(option('bank')??'bank')
+const map=JSON.parse(await readFile(root+'/instruments.json','utf8'))
+const score=JSON.parse(await readFile(input,'utf8'))
+const song=compileSong(score)
+const files=new SampleBank(map).files(song)
+const browser=await chromium.launch()
+try{
+ const page=await browser.newPage()
+ await page.route('**/*',async route=>{
+  const path=new URL(route.request().url()).pathname.slice(1)
+  if(path==='')return route.fulfill({body:'<!doctype html>',contentType:'text/html'})
+  if(/^dist\/[a-z-]+\.js$/.test(path))return route.fulfill({path,contentType:'text/javascript'})
+  if(/^[a-zA-Z0-9_.-]+\.(wav|mp3|flac)$/.test(path)&&files.has(path))return route.fulfill({path:resolve(root,path)})
+  return route.abort()
+ })
+ await page.goto('https://soundplan.invalid/')
+ let fd
+ await page.exposeFunction('writeFrames',async bytes=>{await fd.writeFile(Buffer.from(bytes,'base64'))})
+ const stems=flags.includes('--stems')?song.channels.map((_,i)=>i):[]
+ for(const solo of [-1,...stems]){
+  const path=solo<0?output:output.replace(/\.wav$/i,'')+'.'+solo+'.wav'
+  const started=performance.now()
+  fd=await open(path,'w')
+  try{
+   const stats=await page.evaluate(async ({score,map,level,solo})=>{
+    const {SampleBank,MusicMixer,Sequencer,compileSong}=await import('/dist/index.js')
+    const song=compileSong(score)
+    const rate=48000,frames=Math.ceil((song.lengthSeconds+4)*rate)
+    const context=new OfflineAudioContext(2,frames,rate)
+    const bank=new SampleBank(map)
+    await bank.prepare(context,song)
+    const mixer=new MusicMixer(context,context.destination,bank)
+    const deck=mixer.createDeck(song)
+    deck.fadeTo(1,.003,0,0)
+    if(level!==null)deck.setIntensity(level,0,.005)
+    const seq=new Sequencer({currentTime:()=>0,playVoice:v=>{if(solo<0||v.note.channel===solo)deck.playVoice(v)},setIntensity:(...args)=>{if(level===null)deck.setIntensity(...args)},setInterval:()=>null,clearInterval:()=>{}})
+    seq.start(song,{at:0,loop:false})
+    seq.tick(song.lengthSeconds)
+    const start=performance.now()
+    const buffer=await context.startRendering()
+    const renderMs=performance.now()-start
+    const channels=[buffer.getChannelData(0),buffer.getChannelData(1)]
+    const send=async array=>{
+      let text=''
+      for(let i=0;i<array.length;i+=16384)text+=String.fromCharCode(...array.subarray(i,i+16384))
+      await window.writeFrames(btoa(text))
+    }
+    // 24-bit interleaved PCM, little endian.
+    const header=new Uint8Array(44), view=new DataView(header.buffer)
+    for(const [at,label] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])header.set(new TextEncoder().encode(label),at)
+    for(const [at,n] of [[4,36+6*frames],[16,16],[24,rate],[28,rate*6],[40,6*frames]])view.setUint32(at,n,true)
+    for(const [at,n] of [[20,1],[22,2],[32,6],[34,24]])view.setUint16(at,n,true)
+    await send(header)
+    let peak=0,sum=0,clipped=0
+    for(let first=0;first<frames;first+=65536){
+      const end=Math.min(frames,first+65536),chunk=new Uint8Array((end-first)*6)
+      let j=0
+      for(let i=first;i<end;i++)for(const ch of channels){
+        const x=ch[i];peak=Math.max(peak,Math.abs(x));sum+=x*x;if(Math.abs(x)>1)clipped++
+        const v=Math.round(Math.max(-1,Math.min(1,x))*8388607)
+        chunk[j++]=v;chunk[j++]=v>>8;chunk[j++]=v>>16
+      }
+      await send(chunk)
+    }
+    deck.dispose();mixer.dispose()
+    return {duration:frames/rate,renderMs,peakDb:20*Math.log10(peak),rmsDb:10*Math.log10(sum/(frames*2)),clipped,decodedBytes:bank.decodedBytes,voices:bank.peakVoices,steals:bank.steals,dropped:bank.dropped}
+   },{score,map,level,solo})
+   console.log(JSON.stringify({path,...stats,wallMs:performance.now()-started}))
+  }finally{await fd.close()}
+ }
+}finally{await browser.close()}

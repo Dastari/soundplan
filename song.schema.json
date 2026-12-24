@@ -1,0 +1,858 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/SongSource",
+  "definitions": {
+    "SongSource": {
+      "type": "object",
+      "properties": {
+        "buses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "gain": {
+                "type": "number"
+              },
+              "inserts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Insert"
+                }
+              },
+              "duckBy": {
+                "type": "number"
+              },
+              "depth": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "gain"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Notes sharing a row share one timing gesture. Piano hands also share a seat and sends."
+        },
+        "sharedPulse": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "theme",
+            "piece",
+            "combat",
+            "sting"
+          ]
+        },
+        "pedal": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": [
+              {
+                "type": "number",
+                "title": "step"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "down",
+                  "half",
+                  "up"
+                ],
+                "title": "depth"
+              }
+            ],
+            "maxItems": 2
+          },
+          "description": "Repedal at each event even if the depth repeats. Default is one pedal per quiet bar."
+        },
+        "articulation": {
+          "type": "string",
+          "enum": [
+            "flowing",
+            "tight"
+          ]
+        },
+        "markers": {
+          "$ref": "#/definitions/CueMarkers"
+        },
+        "fragment": {
+          "type": "object",
+          "properties": {
+            "zone": {
+              "type": "string"
+            },
+            "affinity": {
+              "type": "string"
+            },
+            "reply": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "zone",
+            "affinity"
+          ],
+          "additionalProperties": false
+        },
+        "character": {
+          "type": "string",
+          "enum": [
+            "dark",
+            "boss",
+            "combat"
+          ]
+        },
+        "tempo": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": [
+              {
+                "type": "number",
+                "title": "step"
+              },
+              {
+                "type": "number",
+                "title": "bpm"
+              },
+              {
+                "type": "string",
+                "const": "linear",
+                "title": "curve"
+              }
+            ],
+            "maxItems": 3
+          },
+          "description": "Optional 'linear' interpolates BPM in score space from the previous point."
+        },
+        "meter": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "items": [
+              {
+                "type": "number",
+                "title": "bar"
+              },
+              {
+                "type": "number",
+                "title": "beats"
+              },
+              {
+                "type": "number",
+                "title": "unit"
+              }
+            ],
+            "maxItems": 3
+          },
+          "description": "Zero-based bar, numerator and denominator. BPM always counts quarters."
+        },
+        "intensity": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": [
+              {
+                "type": "number",
+                "title": "step"
+              },
+              {
+                "type": "number",
+                "title": "level"
+              }
+            ],
+            "maxItems": 2
+          },
+          "description": "Optional conductor track for auditions. Live games can drive the same deck gains."
+        },
+        "name": {
+          "type": "string"
+        },
+        "bpm": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 400
+        },
+        "swing": {
+          "type": "number"
+        },
+        "stepsPerBeat": {
+          "type": "number"
+        },
+        "beatsPerBar": {
+          "type": "number"
+        },
+        "loopBars": {
+          "type": "number"
+        },
+        "masterGainDb": {
+          "type": "number"
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SongChannel"
+          }
+        },
+        "patterns": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/SongPattern"
+          }
+        },
+        "humanize": {
+          "type": "number",
+          "description": "Multiplies every patch's humanisation (0 = machine-tight, default 1)."
+        },
+        "fx": {
+          "$ref": "#/definitions/SongFx"
+        }
+      },
+      "required": [
+        "name",
+        "bpm",
+        "swing",
+        "stepsPerBeat",
+        "beatsPerBar",
+        "loopBars",
+        "masterGainDb",
+        "channels",
+        "patterns"
+      ],
+      "additionalProperties": false
+    },
+    "Insert": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "eq"
+            },
+            "hz": {
+              "type": "number"
+            },
+            "db": {
+              "type": "number"
+            },
+            "q": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "hz",
+            "db"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "filter"
+            },
+            "hz": {
+              "type": "number"
+            },
+            "q": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "rate": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "hz"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "saturation",
+                "amp"
+              ]
+            },
+            "drive": {
+              "type": "number"
+            },
+            "tone": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "drive"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "compressor"
+            },
+            "threshold": {
+              "type": "number"
+            },
+            "ratio": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "threshold",
+            "ratio"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "tremolo"
+            },
+            "rate": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "rate",
+            "depth"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CueMarkers": {
+      "type": "object",
+      "properties": {
+        "tonic": {
+          "type": "number",
+          "description": "MIDI pitch class."
+        },
+        "minor": {
+          "type": "boolean"
+        },
+        "entryBar": {
+          "type": "number"
+        },
+        "phraseBars": {
+          "type": "number"
+        },
+        "exit": {
+          "$ref": "#/definitions/ExitKind"
+        },
+        "closingStep": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "tonic",
+        "minor",
+        "entryBar",
+        "phraseBars",
+        "exit"
+      ],
+      "additionalProperties": false
+    },
+    "ExitKind": {
+      "type": "string",
+      "enum": [
+        "calm",
+        "door",
+        "travel",
+        "combat",
+        "death"
+      ]
+    },
+    "SongChannel": {
+      "type": "object",
+      "properties": {
+        "articulation": {
+          "type": "string",
+          "enum": [
+            "short",
+            "oneShot"
+          ],
+          "description": "One-shot and staccato recordings should decay even when a pattern leaves a long gate."
+        },
+        "chokeGroup": {
+          "type": "number"
+        },
+        "optional": {
+          "type": "boolean",
+          "description": "Second microphone, doubled guitar, ornamental parts, etc."
+        },
+        "sample": {
+          "$ref": "#/definitions/SampleName"
+        },
+        "layer": {
+          "type": "number",
+          "description": "Minimum intensity for this layer. Zero is always on."
+        },
+        "patch": {
+          "$ref": "#/definitions/PatchName"
+        },
+        "vol": {
+          "type": "number"
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "transpose": {
+                    "type": "number"
+                  },
+                  "velocity": {
+                    "type": "number"
+                  },
+                  "when": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "inserts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Insert"
+          }
+        },
+        "bus": {
+          "type": "string"
+        },
+        "automation": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "items": [
+                {
+                  "type": "number",
+                  "title": "step"
+                },
+                {
+                  "type": "number",
+                  "title": "value"
+                }
+              ],
+              "maxItems": 2
+            }
+          }
+        },
+        "pan": {
+          "type": "number",
+          "description": "Stereo position -1 … 1; defaults to the patch pan."
+        },
+        "sends": {
+          "type": "object",
+          "properties": {
+            "reverb": {
+              "type": "number",
+              "description": "Level sent to the shared hall reverb."
+            },
+            "chorus": {
+              "type": "number",
+              "description": "Level sent to the stereo chorus (width and shimmer)."
+            },
+            "delay": {
+              "type": "number",
+              "description": "Level sent to the tempo-synced ping-pong echo."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Per-channel send levels; default to the patch sends."
+        },
+        "instrument": {
+          "$ref": "#/definitions/InstrumentOverrides",
+          "description": "Per-channel tweaks to the patch sound."
+        }
+      },
+      "required": [
+        "patch",
+        "vol",
+        "patterns"
+      ],
+      "additionalProperties": false
+    },
+    "SampleName": {
+      "type": "string"
+    },
+    "PatchName": {
+      "type": "string",
+      "enum": [
+        "flute",
+        "pluck",
+        "strings"
+      ]
+    },
+    "InstrumentOverrides": {
+      "type": "object",
+      "properties": {
+        "oscillators": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/InstrumentOscillator"
+          }
+        },
+        "noise": {
+          "type": "object",
+          "properties": {
+            "gain": {
+              "type": "number",
+              "description": "Linear level of the filtered-noise layer (breath, rosin, rattle)."
+            },
+            "filterHz": {
+              "type": "number",
+              "description": "Band-pass centre frequency of the noise."
+            },
+            "q": {
+              "type": "number"
+            },
+            "decay": {
+              "type": "number",
+              "description": "Seconds for the noise burst to fade; 0 = follow the amplitude envelope (breathy sustain)."
+            }
+          },
+          "additionalProperties": false
+        },
+        "amp": {
+          "type": "object",
+          "properties": {
+            "attack": {
+              "type": "number",
+              "description": "Seconds from silence to the velocity peak."
+            },
+            "decay": {
+              "type": "number",
+              "description": "Time constant (seconds, roughly 95% settled) from peak to the sustain level."
+            },
+            "sustain": {
+              "type": "number",
+              "description": "Sustain level as a fraction of the peak (0 = percussive)."
+            },
+            "release": {
+              "type": "number",
+              "description": "Seconds for the note to die away after its length ends."
+            }
+          },
+          "additionalProperties": false
+        },
+        "filter": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "lowpass",
+                "bandpass",
+                "highpass"
+              ]
+            },
+            "cutoffHz": {
+              "type": "number",
+              "description": "Resting cutoff for a middle-C note at full velocity."
+            },
+            "q": {
+              "type": "number",
+              "description": "Resonance (Q). 0.5–1 is smooth; above 4 becomes whistly."
+            },
+            "envOctaves": {
+              "type": "number",
+              "description": "Octaves the cutoff opens above `cutoffHz` at the note start (the \"brightness pluck\")."
+            },
+            "envDecay": {
+              "type": "number",
+              "description": "Time constant (seconds) for the filter envelope to settle back to `cutoffHz`."
+            },
+            "keyTrack": {
+              "type": "number",
+              "description": "0 = fixed cutoff, 1 = cutoff follows pitch fully (keeps high notes as bright as low ones)."
+            },
+            "velocityOctaves": {
+              "type": "number",
+              "description": "Octaves the cutoff closes at velocity 0 (soft notes are darker, like real instruments)."
+            }
+          },
+          "additionalProperties": false
+        },
+        "vibrato": {
+          "type": "object",
+          "properties": {
+            "rateHz": {
+              "type": "number"
+            },
+            "depthCents": {
+              "type": "number"
+            },
+            "delay": {
+              "type": "number",
+              "description": "Seconds after note start before vibrato fades in (natural players wait before vibrating)."
+            }
+          },
+          "additionalProperties": false
+        },
+        "pitchDrop": {
+          "type": "object",
+          "properties": {
+            "cents": {
+              "type": "number"
+            },
+            "seconds": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "cents",
+            "seconds"
+          ],
+          "additionalProperties": false
+        },
+        "velocity": {
+          "type": "number"
+        },
+        "gain": {
+          "type": "number"
+        },
+        "pan": {
+          "type": "number"
+        },
+        "sends": {
+          "type": "object",
+          "properties": {
+            "reverb": {
+              "type": "number",
+              "description": "Level sent to the shared hall reverb."
+            },
+            "chorus": {
+              "type": "number",
+              "description": "Level sent to the stereo chorus (width and shimmer)."
+            },
+            "delay": {
+              "type": "number",
+              "description": "Level sent to the tempo-synced ping-pong echo."
+            }
+          },
+          "additionalProperties": false
+        },
+        "oneShot": {
+          "type": "boolean"
+        },
+        "humanize": {
+          "type": "object",
+          "properties": {
+            "timingMs": {
+              "type": "number"
+            },
+            "velocity": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "Additive per-channel overrides: nested objects merge shallowly; `oscillators` replaces the list."
+    },
+    "InstrumentOscillator": {
+      "type": "object",
+      "properties": {
+        "wave": {
+          "$ref": "#/definitions/InstrumentWave"
+        },
+        "ratio": {
+          "type": "number",
+          "description": "Frequency multiple of the played note: 1 = unison, 2 = octave up, 2.76 = bell partial."
+        },
+        "detuneCents": {
+          "type": "number",
+          "description": "Fixed detune in cents; pairs of ±cents make a chorused, \"analogue\" layer."
+        },
+        "gain": {
+          "type": "number",
+          "description": "Linear mix level of this layer before the voice filter (default 1)."
+        },
+        "decay": {
+          "type": "number",
+          "description": "When set, this layer fades out on its own over `decay` seconds (bell/tine partials)."
+        },
+        "pan": {
+          "type": "number",
+          "description": "Stereo position of this layer, -1 (left) … 1 (right); used to spread pads."
+        }
+      },
+      "required": [
+        "wave"
+      ],
+      "additionalProperties": false,
+      "description": "One oscillator layer of an instrument voice."
+    },
+    "InstrumentWave": {
+      "type": "string",
+      "enum": [
+        "sine",
+        "triangle",
+        "sawtooth",
+        "square"
+      ],
+      "description": "Oscillator waveforms available to instruments (custom PeriodicWaves are not authored)."
+    },
+    "SongPattern": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SongNote"
+          }
+        }
+      },
+      "required": [
+        "steps",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "SongNote": {
+      "type": "array",
+      "minItems": 3,
+      "items": [
+        {
+          "type": "integer",
+          "title": "step",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "title": "note",
+          "pattern": "^[A-G][#b]?-?[0-9]$"
+        },
+        {
+          "type": "integer",
+          "title": "length",
+          "minimum": 1
+        },
+        {
+          "type": "number",
+          "title": "velocity",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "$ref": "#/definitions/RowEffects",
+          "title": "effects"
+        }
+      ],
+      "maxItems": 5
+    },
+    "RowEffects": {
+      "type": "object",
+      "properties": {
+        "grace": {
+          "type": "number",
+          "const": 1,
+          "description": "Deliberate pickup or rolled chord that may brush a neighbouring row."
+        },
+        "delay": {
+          "type": "number",
+          "description": "Fractions of one step, then number of evenly spaced attacks."
+        },
+        "retrigger": {
+          "type": "number"
+        },
+        "bendCents": {
+          "type": "number",
+          "description": "Start below/above the target, reach it over the first part of the note."
+        },
+        "vibratoDelay": {
+          "type": "number"
+        },
+        "legatoMs": {
+          "type": "number",
+          "description": "Skip the pick transient when the left hand carries the phrase."
+        },
+        "slideCents": {
+          "type": "number"
+        },
+        "vibratoCents": {
+          "type": "number"
+        },
+        "endVolume": {
+          "type": "number",
+          "description": "Gain multiplier at note off."
+        }
+      },
+      "additionalProperties": false,
+      "description": "`[step, note, lengthInSteps, velocity?]`; velocity is 0–1 and defaults to 0.8."
+    },
+    "SongFx": {
+      "type": "object",
+      "properties": {
+        "reverb": {
+          "type": "number",
+          "description": "Reverb return level (default 0.9)."
+        },
+        "delayBeats": {
+          "type": "number",
+          "description": "Echo time in beats (default 0.75 = dotted eighth)."
+        },
+        "delayFeedback": {
+          "type": "number",
+          "description": "Echo feedback 0–0.7 (default 0.32)."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Song-wide effect settings. All optional."
+    }
+  }
+}
