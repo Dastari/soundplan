@@ -231,3 +231,22 @@ it('tunes the selected alias, including the rate used to resume inside a loop', 
   expect(src.playbackRate.value).toBe(zoneRate(zone, 71));
   expect(src.start.mock.calls[0]![1]).toBeCloseTo(zoneRate(zone, 71) - 0.4, 6);
 });
+
+it('reads compressed bytes on demand and reports readiness after eviction', async () => {
+  const song = compileSong(source);
+  const bytes = new ArrayBuffer(100);
+  const read = vi.fn(async () => bytes.slice(0));
+  const ctx = { decodeAudioData: vi.fn(async () => ({ length: 8, numberOfChannels: 2, sampleRate: 48000 })) };
+  const bank = new SampleBank(
+    { upright: { attack: 0, release: 0.1, zones: [{ file: 'take', min: 0, root: 60 }] } },
+    undefined,
+    read,
+  );
+  expect(bank.ready('take')).toBe(false);
+  await bank.prepare(ctx as unknown as BaseAudioContext, song);
+  expect(read).toHaveBeenCalledExactlyOnceWith('take');
+  expect(bank.ready('take')).toBe(true);
+  bank.retain([]);
+  expect(bank.ready('take')).toBe(false);
+  expect(bank.decodedBytes).toBe(0);
+});
