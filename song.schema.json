@@ -372,6 +372,25 @@
           "properties": {
             "type": {
               "type": "string",
+              "const": "width"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "type",
+            "width"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
               "const": "eq"
             },
             "hz": {

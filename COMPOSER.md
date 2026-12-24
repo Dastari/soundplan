@@ -46,3 +46,9 @@ On a sampled channel, add `pitchCurve` or `gainCurve` to a note's effects. Each 
 Seeking evaluates both curves at the elapsed time. The source cursor accounts for zone tuning, pitch history and loop wrap. A brief fade protects the resumed attack. Vibrato depth resumes at the elapsed point. Its oscillator phase restarts, and the seek does not reconstruct modulation history or effect tails.
 
 Run `node tools/voice-test.mjs` after building to measure a short loop from the bundled sample bank in offline and real-time Chromium. The test reports signed cent shifts, a swept pitch, seek behaviour, gain changes, timing in frames and the change in a simultaneous held voice.
+
+## Stereo width
+
+A `width` insert changes the level of the left-minus-right signal. Use `{"type":"width","width":1}` for an unchanged image. Zero folds the signal down to its centre. Two doubles the side level, about 6 dB wider. Values range from 0 to 4. Mono sources stay centred. Listen for excessive peaks or cancellation on wide settings, especially before further effects. Leave headroom at the output.
+
+The insert works on channels, shared buses and recorded layers. On channels and layers, automate the parameter by insert index, such as `0.width`. Use a shared bus when the whole group should narrow or widen together after panning. This control preserves the sum of the left and right channels at the insert output.

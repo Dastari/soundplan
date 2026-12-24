@@ -296,3 +296,21 @@ describe('music synth graph', () => {
     expect(created.map((source) => source.stoppedAt)).toEqual(scheduledStops);
   });
 });
+
+it('exposes one automatable stereo width control and rejects invalid values', async () => {
+  const { inserts } = await import('./inserts.js');
+  const c = new FakeContext();
+  const input = c.createGain();
+  const params = new Map<string, AudioParam>();
+  const build = (width: number) =>
+    inserts(
+      c as unknown as BaseAudioContext,
+      input as unknown as AudioNode,
+      [{ type: 'width', width }],
+      params,
+      new Set(),
+    );
+  build(0.65);
+  expect(params.get('0.width')?.value).toBe(0.65);
+  for (const v of [-1, 4.1, NaN, Infinity]) expect(() => build(v)).toThrow(/width/);
+});

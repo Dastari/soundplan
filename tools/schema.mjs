@@ -26,4 +26,6 @@ for (const key of ['gainCurve', 'pitchCurve']) {
 d.RowEffects.not = {
   anyOf: [{ required: ['pitchCurve', 'bendCents'] }, { required: ['pitchCurve', 'slideCents'] }],
 };
+const width = d.Insert.anyOf.find((item) => item.properties.width);
+Object.assign(width.properties.width, { minimum: 0, maximum: 4 });
 writeFileSync('song.schema.json', JSON.stringify(schema, null, 2) + '\n');

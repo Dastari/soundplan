@@ -15,6 +15,41 @@ try {
     return route.abort();
   });
   await page.goto('http://127.0.0.1/');
+  await page.evaluate(async () => {
+    const { inserts } = await import('/dist/inserts.js');
+    // Check the actual left and right samples, including a mono input.
+    const raw = await (await fetch('/probe')).arrayBuffer();
+    for (const channels of [1, 2]) {
+      const ctx = new OfflineAudioContext(2, 4800, 48000);
+      const take = await ctx.decodeAudioData(raw.slice(0));
+      const src = ctx.createBufferSource(),
+        clip = ctx.createBuffer(channels, 4800, 48000);
+      for (let c = 0; c < channels; c++)
+        clip.copyToChannel(take.getChannelData(0).subarray(14000 + c * 30, 18800 + c * 30), c);
+      src.buffer = clip;
+      const params = new Map();
+      inserts(ctx, src, [{ type: 'width', width: 0 }], params, new Set()).connect(ctx.destination);
+      const width = params.get('0.width');
+      width.setValueAtTime(1, 0.025);
+      width.setValueAtTime(2, 0.05);
+      src.start();
+      const result = await ctx.startRendering();
+      let peak = 0;
+      for (let i = 0; i < 4800; i++) {
+        const left = clip.getChannelData(0)[i],
+          right = clip.getChannelData(channels - 1)[i];
+        const mid = (left + right) / 2,
+          side = ((left - right) / 2) * (i < 1200 ? 0 : i < 2400 ? 1 : 2);
+        if (i >= 2400) peak = Math.max(peak, Math.abs(side));
+        if (
+          Math.abs(result.getChannelData(0)[i] - mid - side) > 1e-6 ||
+          Math.abs(result.getChannelData(1)[i] - mid + side) > 1e-6
+        )
+          throw Error('Width mismatch at frame ' + i);
+      }
+      if (channels === 2 && peak < 0.001) throw Error('Expected a stereo test signal');
+    }
+  });
   for (const live of [false, true])
     console.log(
       await page.evaluate(async (live) => {

@@ -232,6 +232,7 @@ export interface SongSource {
 }
 
 export type Insert =
+  | { type: 'width'; width: number }
   | { type: 'eq'; hz: number; db: number; q?: number }
   | { type: 'filter'; hz: number; q?: number; depth?: number; rate?: number }
   | { type: 'saturation' | 'amp'; drive: number; tone?: number }
