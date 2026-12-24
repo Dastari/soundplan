@@ -1,3 +1,4 @@
+import { inserts } from './inserts.js';
 import type { CompiledChannel, CompiledSong, ScheduledVoice } from './sequencer.js';
 import { SampleBank } from './sample-bank.js';
 import type { Instrument } from './types.js';
@@ -29,7 +30,14 @@ export function createReverbImpulse(context: BaseAudioContext, seconds = 2.8, se
   const length = Math.max(1, Math.floor(rate * seconds));
   const buffer = context.createBuffer(2, length, rate);
   const preDelay = Math.floor(rate * 0.018);
-  const early = [[0.007, 0.5], [0.011, 0.42], [0.017, 0.36], [0.023, 0.3], [0.031, 0.24], [0.041, 0.18]] as const;
+  const early = [
+    [0.007, 0.5],
+    [0.011, 0.42],
+    [0.017, 0.36],
+    [0.023, 0.3],
+    [0.031, 0.24],
+    [0.041, 0.18],
+  ] as const;
   for (let channel = 0; channel < 2; channel += 1) {
     const samples = buffer.getChannelData(channel);
     const random = seededNoise(seed + channel * 0x9e3779b9);
@@ -68,7 +76,6 @@ export interface MusicMixerInputs {
 }
 
 export class MusicMixer {
-  
   readonly inputs: MusicMixerInputs;
   readonly noise: AudioBuffer;
   private readonly reverbReturn: GainNode;
@@ -77,14 +84,20 @@ export class MusicMixer {
   private readonly delayFeedback: GainNode;
   private readonly modulators: OscillatorNode[] = [];
 
-  constructor(readonly context: BaseAudioContext, destination: AudioNode, readonly samples=new SampleBank(), roomSeconds=2.8) {
+  constructor(
+    readonly context: BaseAudioContext,
+    destination: AudioNode,
+    readonly samples = new SampleBank(),
+    roomSeconds: number | AudioBuffer = 2.8,
+  ) {
     const bus = context.createGain();
     const dry = context.createGain();
     dry.connect(bus);
 
     const reverbIn = context.createGain();
     const convolver = context.createConvolver();
-    convolver.buffer = createReverbImpulse(context,roomSeconds);
+    convolver.buffer =
+      typeof roomSeconds === 'number' ? createReverbImpulse(context, roomSeconds) : roomSeconds;
     this.reverbReturn = context.createGain();
     this.reverbReturn.gain.value = DEFAULT_REVERB_RETURN;
     const warmth = context.createBiquadFilter();
@@ -96,7 +109,10 @@ export class MusicMixer {
     const chorusIn = context.createGain();
     const chorusReturn = context.createGain();
     chorusReturn.gain.value = 0.7;
-    for (const [base, rate, depth, pan] of [[0.012, 0.23, 0.0025, -1], [0.019, 0.31, 0.003, 1]] as const) {
+    for (const [base, rate, depth, pan] of [
+      [0.012, 0.23, 0.0025, -1],
+      [0.019, 0.31, 0.003, 1],
+    ] as const) {
       const delay = context.createDelay(0.05);
       delay.delayTime.value = base;
       const lfo = context.createOscillator();
@@ -173,8 +189,16 @@ export class MusicMixer {
     const now = this.context.currentTime;
     this.delayLeft.delayTime.setTargetAtTime(delaySeconds, now, 0.05);
     this.delayRight.delayTime.setTargetAtTime(delaySeconds, now, 0.05);
-    this.delayFeedback.gain.setTargetAtTime(Math.max(0, Math.min(0.7, fx?.delayFeedback ?? DEFAULT_DELAY_FEEDBACK)), now, 0.05);
-    this.reverbReturn.gain.setTargetAtTime(Math.max(0, Math.min(1.5, fx?.reverb ?? DEFAULT_REVERB_RETURN)), now, 0.05);
+    this.delayFeedback.gain.setTargetAtTime(
+      Math.max(0, Math.min(0.7, fx?.delayFeedback ?? DEFAULT_DELAY_FEEDBACK)),
+      now,
+      0.05,
+    );
+    this.reverbReturn.gain.setTargetAtTime(
+      Math.max(0, Math.min(1.5, fx?.reverb ?? DEFAULT_REVERB_RETURN)),
+      now,
+      0.05,
+    );
   }
 
   createDeck(song: CompiledSong): MusicDeck {
@@ -184,12 +208,18 @@ export class MusicMixer {
 
   dispose(): void {
     for (const modulator of this.modulators) {
-      try { modulator.stop(); } catch { /* Already stopped. */ }
+      try {
+        modulator.stop();
+      } catch {
+        /* Already stopped. */
+      }
     }
   }
 }
 
 interface ChannelStrip {
+  readonly monitor: GainNode;
+  readonly params: Map<string, AudioParam>;
   readonly input: GainNode;
   readonly lfo: OscillatorNode | null;
 }
@@ -200,8 +230,12 @@ export class MusicDeck {
   private readonly strips: readonly ChannelStrip[];
   private readonly sources = new Set<AudioScheduledSourceNode>();
   private disposed = false;
+  private readonly ducks: { gain: AudioParam; trigger: number; depth: number }[] = [];
 
-  constructor(private readonly mixer: MusicMixer, readonly song: CompiledSong) {
+  constructor(
+    private readonly mixer: MusicMixer,
+    readonly song: CompiledSong,
+  ) {
     const context = mixer.context;
     const { dry, reverb, chorus, delay } = mixer.inputs;
     const fades = [dry, reverb, chorus, delay].map((destination) => {
@@ -212,17 +246,44 @@ export class MusicDeck {
     });
     this.fades = fades;
     const [dryFade, reverbFade, chorusFade, delayFade] = fades as [GainNode, GainNode, GainNode, GainNode];
+    const buses = new Map<string, GainNode>();
+    for (const [name, def] of Object.entries(song.source.buses ?? {})) {
+      const input = context.createGain(),
+        gate = context.createGain();
+      input.gain.value = def.gain;
+      inserts(context, input, def.inserts, undefined, this.sources).connect(gate).connect(dryFade);
+      if (def.duckBy !== undefined)
+        this.ducks.push({ gain: gate.gain, trigger: def.duckBy, depth: def.depth ?? 0.4 });
+      buses.set(name, input);
+    }
     this.strips = song.channels.map((channel, index) => {
       const input = context.createGain();
       input.gain.value = song.source.channels[index]?.layer ? 0 : channel.level;
       const panner = context.createStereoPanner();
       panner.pan.value = channel.pan;
-      input.connect(panner).connect(dryFade);
-      for (const [amount, fade] of [[channel.sends.reverb, reverbFade], [channel.sends.chorus, chorusFade], [channel.sends.delay, delayFade]] as const) {
-        if (amount <= 0) continue;
+      const def = song.source.channels[index]!;
+      const monitor = context.createGain(),
+        volume = context.createGain();
+      const params = new Map([
+        ['volume', volume.gain],
+        ['pan', panner.pan],
+      ]);
+      inserts(context, input, def.inserts, params, this.sources)
+        .connect(volume)
+        .connect(monitor)
+        .connect(panner)
+        .connect(buses.get(def.bus ?? '') ?? dryFade);
+      for (const [amount, fade] of [
+        [channel.sends.reverb, reverbFade],
+        [channel.sends.chorus, chorusFade],
+        [channel.sends.delay, delayFade],
+      ] as const) {
+        const key = fade === reverbFade ? 'reverb' : fade === chorusFade ? 'chorus' : 'delay';
+        if (amount <= 0 && !def.automation?.[key]) continue;
         const send = context.createGain();
         const dry = channel.sample && ['drum', 'timpani', 'shortBasses', 'spiccato'].includes(channel.sample);
         send.gain.value = fade === reverbFade && dry ? amount * 0.35 : amount;
+        params.set(key, send.gain);
         panner.connect(send).connect(fade);
       }
       let lfo: OscillatorNode | null = null;
@@ -231,7 +292,34 @@ export class MusicDeck {
         lfo.frequency.value = channel.instrument.vibrato.rateHz;
         lfo.start();
       }
-      return { input, lfo };
+      return { input, lfo, monitor, params };
+    });
+  }
+
+  /** Post-insert pre-pan tap for a meter. */
+  tap(index: number) {
+    return this.strips[index]!.monitor;
+  }
+  audible(index: number, enabled: boolean) {
+    this.tap(index).gain.setTargetAtTime(enabled ? 1 : 0, this.mixer.context.currentTime, 0.006);
+  }
+  automate(at: number, fromStep = 0) {
+    this.strips.forEach(({ params }, i) => {
+      for (const [name, points] of Object.entries(this.song.source.channels[i]!.automation ?? {})) {
+        const param = params.get(name);
+        if (!param) throw Error('Unknown automation ' + name + ' on channel ' + i);
+        const start = this.song.secondsAt(fromStep);
+        const prior = points.findLast(([step]) => step <= fromStep);
+        const next = points.find(([step]) => step > fromStep);
+        let value = prior?.[1] ?? param.value;
+        if (prior && next)
+          value +=
+            ((next[1] - prior[1]) * (start - this.song.secondsAt(prior[0]))) /
+            (this.song.secondsAt(next[0]) - this.song.secondsAt(prior[0]));
+        param.setValueAtTime(value, at);
+        for (const [step, v] of points)
+          if (step > fromStep) param.linearRampToValueAtTime(v, at + this.song.secondsAt(step) - start);
+      }
     });
   }
 
@@ -250,7 +338,11 @@ export class MusicDeck {
       const threshold = this.song.source.channels[index]!.layer;
       if (!threshold) return;
       if (replace) input.gain.cancelScheduledValues(at);
-      input.gain.setTargetAtTime(level >= threshold ? this.song.channels[index]!.level : 0, at, beatSeconds / 5);
+      input.gain.setTargetAtTime(
+        level >= threshold ? this.song.channels[index]!.level : 0,
+        at,
+        beatSeconds / 5,
+      );
     });
   }
 
@@ -259,6 +351,11 @@ export class MusicDeck {
     const index = this.song.channels.indexOf(voice.channel);
     const strip = this.strips[index];
     if (!strip) return;
+    for (const d of this.ducks)
+      if (d.trigger === index) {
+        d.gain.setTargetAtTime(Math.max(0, 1 - d.depth * voice.velocity), voice.start, 0.005);
+        d.gain.setTargetAtTime(1, voice.start + 0.055, 0.09);
+      }
     if (voice.channel.sample) {
       this.mixer.samples.play(this.mixer.context, voice, strip.input, this.sources);
       return;
@@ -271,11 +368,22 @@ export class MusicDeck {
     if (this.disposed) return;
     this.disposed = true;
     for (const source of this.sources) {
-      try { source.stop(); } catch { /* Already ended. */ }
+      try {
+        source.stop();
+      } catch {
+        /* Already ended. */
+      }
     }
-    this.mixer.samples.release(this.sources);this.sources.clear();
+    this.mixer.samples.release(this.sources);
+    this.sources.clear();
     for (const strip of this.strips) {
-      if (strip.lfo) { try { strip.lfo.stop(); } catch { /* Already stopped. */ } }
+      if (strip.lfo) {
+        try {
+          strip.lfo.stop();
+        } catch {
+          /* Already stopped. */
+        }
+      }
       strip.input.disconnect();
     }
     for (const fade of this.fades) fade.disconnect();
@@ -310,21 +418,31 @@ export function playInstrumentVoice(
   const output = context.createGain();
   output.gain.setValueAtTime(0, start);
   output.gain.linearRampToValueAtTime(attackPeak, attackEnd);
-  if (heldUntil > attackEnd) output.gain.setTargetAtTime(peak * amp.sustain, attackEnd, Math.max(0.001, amp.decay / 4));
+  if (heldUntil > attackEnd)
+    output.gain.setTargetAtTime(peak * amp.sustain, attackEnd, Math.max(0.001, amp.decay / 4));
   output.gain.setTargetAtTime(0, heldUntil, Math.max(0.001, amp.release / 4));
-  output.connect(strip.input);
+  const fx = voice.note.effects;
+  if (fx?.endVolume !== undefined) {
+    const expression = context.createGain();
+    expression.gain.setValueAtTime(1, start);
+    expression.gain.linearRampToValueAtTime(fx.endVolume, heldUntil);
+    output.connect(expression).connect(strip.input);
+  } else output.connect(strip.input);
 
   const filter = context.createBiquadFilter();
   filter.type = filterSpec.type;
   filter.Q.value = filterSpec.q;
   const nyquistSafe = context.sampleRate * 0.45;
   const restingCutoff = clamp(
-    filterSpec.cutoffHz * 2 ** (filterSpec.keyTrack * Math.log2(frequency / MIDDLE_C_HZ)) * 2 ** (-filterSpec.velocityOctaves * (1 - velocity)),
+    filterSpec.cutoffHz *
+      2 ** (filterSpec.keyTrack * Math.log2(frequency / MIDDLE_C_HZ)) *
+      2 ** (-filterSpec.velocityOctaves * (1 - velocity)),
     40,
     nyquistSafe,
   );
   filter.frequency.setValueAtTime(clamp(restingCutoff * 2 ** filterSpec.envOctaves, 40, nyquistSafe), start);
-  if (filterSpec.envOctaves !== 0) filter.frequency.setTargetAtTime(restingCutoff, start, Math.max(0.001, filterSpec.envDecay / 3));
+  if (filterSpec.envOctaves !== 0)
+    filter.frequency.setTargetAtTime(restingCutoff, start, Math.max(0.001, filterSpec.envDecay / 3));
   filter.connect(output);
 
   let vibrato: GainNode | null = null;
@@ -340,32 +458,78 @@ export function playInstrumentVoice(
   const layers = instrument.oscillators;
   const totalGain = layers.reduce((sum, layer) => sum + (layer.gain ?? 1), 0) || 1;
   const voiceSources: AudioScheduledSourceNode[] = [];
+  if (filterSpec.lfo) {
+    const lfo = context.createOscillator(),
+      amount = context.createGain();
+    lfo.type = filterSpec.lfo.wave ?? 'sine';
+    lfo.frequency.value = filterSpec.lfo.rateHz;
+    amount.gain.value = filterSpec.lfo.cents;
+    lfo.connect(amount).connect(filter.detune);
+    lfo.start(start);
+    voiceSources.push(lfo);
+  }
   for (const layer of layers) {
-    const oscillator = context.createOscillator();
-    oscillator.type = layer.wave;
-    const layerFrequency = clamp(frequency * (layer.ratio ?? 1), 1, nyquistSafe);
-    if (instrument.pitchDrop && !voice.resumed) {
-      oscillator.frequency.setValueAtTime(clamp(layerFrequency * 2 ** (instrument.pitchDrop.cents / 1200), 1, nyquistSafe), start);
-      oscillator.frequency.exponentialRampToValueAtTime(layerFrequency, start + Math.max(0.001, instrument.pitchDrop.seconds));
-    } else {
-      oscillator.frequency.setValueAtTime(layerFrequency, start);
+    const frames = layer.table ?? [null];
+    for (const [frame, harmonics] of frames.entries()) {
+      const oscillator = context.createOscillator();
+      if (harmonics) {
+        const imag = Float32Array.of(0, ...harmonics);
+        oscillator.setPeriodicWave(context.createPeriodicWave(new Float32Array(imag.length), imag));
+      } else oscillator.type = layer.wave;
+      const layerFrequency = clamp(frequency * (layer.ratio ?? 1), 1, nyquistSafe);
+      if (instrument.pitchDrop && !voice.resumed) {
+        oscillator.frequency.setValueAtTime(
+          clamp(layerFrequency * 2 ** (instrument.pitchDrop.cents / 1200), 1, nyquistSafe),
+          start,
+        );
+        oscillator.frequency.exponentialRampToValueAtTime(
+          layerFrequency,
+          start + Math.max(0.001, instrument.pitchDrop.seconds),
+        );
+      } else {
+        oscillator.frequency.setValueAtTime(layerFrequency, start);
+      }
+      const tuning = layer.detuneCents ?? 0;
+      oscillator.detune.setValueAtTime(tuning + (fx?.bendCents ?? 0), start);
+      if (fx?.bendCents)
+        oscillator.detune.linearRampToValueAtTime(tuning, start + Math.min(0.33, voice.duration * 0.43));
+      if (fx?.slideCents) oscillator.detune.linearRampToValueAtTime(tuning + fx.slideCents, heldUntil);
+      if (vibrato) vibrato.connect(oscillator.detune);
+      const gain = context.createGain();
+      const level = (layer.gain ?? 1) / totalGain;
+      gain.gain.setValueAtTime(level, start);
+      if (layer.decay !== undefined) gain.gain.setTargetAtTime(0, start, Math.max(0.001, layer.decay / 4));
+      if (layer.fm) {
+        const mod = context.createOscillator(),
+          index = context.createGain();
+        const modHz = Math.min(nyquistSafe, layerFrequency * layer.fm.ratio);
+        mod.frequency.value = modHz;
+        index.gain.setValueAtTime(layer.fm.index * modHz * velocity, start);
+        index.gain.setTargetAtTime(0, start, layer.fm.decay / 3);
+        mod.connect(index).connect(oscillator.frequency);
+        mod.start(start);
+        voiceSources.push(mod);
+      }
+      if (frames.length > 1) {
+        const scan = context.createGain();
+        const n = frames.length,
+          rate = clamp(layer.scanHz ?? 0.25, 0.01, 10);
+        const step = 1 / (rate * n);
+        scan.gain.setValueAtTime(frame === 0 ? 1 : 0, start);
+        for (let k = 1; k <= Math.ceil((stopAt - start) / step); k++)
+          scan.gain.linearRampToValueAtTime(k % n === frame ? 1 : 0, start + k * step);
+        oscillator.connect(scan).connect(gain);
+      } else oscillator.connect(gain);
+      if (layer.pan !== undefined && layer.pan !== 0) {
+        const panner = context.createStereoPanner();
+        panner.pan.value = clamp(layer.pan, -1, 1);
+        gain.connect(panner).connect(filter);
+      } else {
+        gain.connect(filter);
+      }
+      oscillator.start(start);
+      voiceSources.push(oscillator);
     }
-    oscillator.detune.value = layer.detuneCents ?? 0;
-    if (vibrato) vibrato.connect(oscillator.detune);
-    const gain = context.createGain();
-    const level = (layer.gain ?? 1) / totalGain;
-    gain.gain.setValueAtTime(level, start);
-    if (layer.decay !== undefined) gain.gain.setTargetAtTime(0, start, Math.max(0.001, layer.decay / 4));
-    oscillator.connect(gain);
-    if (layer.pan !== undefined && layer.pan !== 0) {
-      const panner = context.createStereoPanner();
-      panner.pan.value = clamp(layer.pan, -1, 1);
-      gain.connect(panner).connect(filter);
-    } else {
-      gain.connect(filter);
-    }
-    oscillator.start(start);
-    voiceSources.push(oscillator);
   }
 
   if (instrument.noise && instrument.noise.gain > 0) {
@@ -381,7 +545,8 @@ export function playInstrumentVoice(
     if (instrument.noise.decay > 0) noiseGain.gain.setTargetAtTime(0, start, instrument.noise.decay / 4);
     source.connect(band).connect(noiseGain).connect(filter);
     // Deterministic read offset so repeated notes do not share an identical noise grain.
-    const offset = ((voice.note.step * 0.137 + voice.note.midi * 0.071) % 1) * Math.max(0, noise.duration - 0.5);
+    const offset =
+      ((voice.note.step * 0.137 + voice.note.midi * 0.071) % 1) * Math.max(0, noise.duration - 0.5);
     source.start(start, offset);
     voiceSources.push(source);
   }
@@ -390,11 +555,21 @@ export function playInstrumentVoice(
     source.stop(stopAt);
     sources.add(source);
   }
-  const last = voiceSources[0];
+  const last = voiceSources.at(-1);
   if (!last) return;
-  last.addEventListener('ended', () => {
-    for (const source of voiceSources) sources.delete(source);
-    if (vibrato && strip.lfo) { try { strip.lfo.disconnect(vibrato); } catch { /* Already disconnected. */ } }
-    output.disconnect();
-  }, { once: true });
+  last.addEventListener(
+    'ended',
+    () => {
+      for (const source of voiceSources) sources.delete(source);
+      if (vibrato && strip.lfo) {
+        try {
+          strip.lfo.disconnect(vibrato);
+        } catch {
+          /* Already disconnected. */
+        }
+      }
+      output.disconnect();
+    },
+    { once: true },
+  );
 }

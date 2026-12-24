@@ -1,0 +1,1086 @@
+{
+  "model": "OpenAI Sound",
+  "date": "2026-12-25",
+  "origin": "generated",
+  "rate": 48000,
+  "files": [
+    {
+      "file": "01-mix-0.flac",
+      "source": "01",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "bfdcaae50c00b97078a873d471e0cf2b333b6d26f1473ac7a4986b7cc6ad026f"
+    },
+    {
+      "file": "01-mix-2.flac",
+      "source": "01",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "f6f3f2d799a12f33f4029d9322fb96eb9f1e56810fdcc1633ba26c815dd7aff0"
+    },
+    {
+      "file": "01-mix-4.flac",
+      "source": "01",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "b0fb1d9d5b3717ca049db5a122b81aca9fc223f173e8cb61b52a8a18b2a5cbce"
+    },
+    {
+      "file": "01-mix-6.flac",
+      "source": "01",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "ef248282fc8cc3bdd261a655659e070842d9bcd219744abfc8d3a6e601b6d7a0"
+    },
+    {
+      "file": "01-mix-8.flac",
+      "source": "01",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "fcbd6c1ea02a5ca1ec3dcff9d27065f528e0daaa01d6590416ffb29e0b6ebab7"
+    },
+    {
+      "file": "01-mix-10.flac",
+      "source": "01",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "67144a04826602947abea90b6aeeced509bb7af2a2e97c72ad496fc151e7e220"
+    },
+    {
+      "file": "02-mix-0.flac",
+      "source": "02",
+      "frames": 265846,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "47ebaa3428dc6abbd29e2766eb554a68d60708ee999a9cce4f31224f0c732676"
+    },
+    {
+      "file": "02-mix-2.flac",
+      "source": "02",
+      "frames": 265846,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "ca4a67a553da3bb9a9a82001dc8c8832b2627236f3a14daab8a06945f36fbec7"
+    },
+    {
+      "file": "02-mix-4.flac",
+      "source": "02",
+      "frames": 265846,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "e5483fd4416ea80bc6ff9b3dbb54cd32f0683e3a52b81b1c4719d1594213f9a3"
+    },
+    {
+      "file": "02-mix-6.flac",
+      "source": "02",
+      "frames": 265847,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "9a4a446071129fecee3016ca80618e7c29ae05c40b60a4c960d853772a02eb01"
+    },
+    {
+      "file": "02-mix-8.flac",
+      "source": "02",
+      "frames": 265846,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "0a49b1a2ab99599a0b5a8953b9b51757c02c33297f4a6d56b022ffc246caac48"
+    },
+    {
+      "file": "02-mix-10.flac",
+      "source": "02",
+      "frames": 265846,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "c4fd50fe141b6f4f9533d90ba905308a9fbef2e0601df8904104ddece503d895"
+    },
+    {
+      "file": "02-mix-12.flac",
+      "source": "02",
+      "frames": 132923,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "263db6a578348ac8109c1925d9c5c02fcea1db3355da66de2d5cbaa9f0c2121a"
+    },
+    {
+      "file": "03-mix-0.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "9c25e96db03903e31f7bf2896e5eb8c0c907ac72f8d37df2074563e24e4129b4"
+    },
+    {
+      "file": "03-mix-2.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "3aee775c2ed1c99f9dad2542d9885d2b897e619a39ec5e74c0a9af7c2c9a43ed"
+    },
+    {
+      "file": "03-mix-4.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "1e156fd4d9452fe8b887f359153626514792c4ee3b78cc6c29ab6e35b74d0920"
+    },
+    {
+      "file": "03-mix-6.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "1c090596de1bd487dc4aa7aff035f682454206b4c2506ab3b2e8d3e1416c09d4"
+    },
+    {
+      "file": "03-mix-8.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "fdaf011915ab13753ef89fb0527dfe72c78813562c109a91ba3fc8ce47ad90cc"
+    },
+    {
+      "file": "03-mix-10.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "ede132ba7756f4296145d73982d9b398e99ae6075706bee9352b29369053117a"
+    },
+    {
+      "file": "03-mix-12.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "10c53e1acdb6d494a703db00dca547f598669e6f222c2ed5ed063af6eb0235bd"
+    },
+    {
+      "file": "03-mix-14.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "340be280fa50bc757934b3951c2b00f56eeacc8278b1c7a4efdc4a7127d05f38"
+    },
+    {
+      "file": "03-mix-16.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "8702cfb5e013222cf3bf55e3ae80be22cd9a50fe96350332781557bbcf460bba"
+    },
+    {
+      "file": "03-mix-18.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "bc9f0a33c509c27bb458f4a5d54941385e0c086573c4c6fe6610b7df93299eb5"
+    },
+    {
+      "file": "03-mix-20.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "6a97de6b26dc4bcdc0ec3c686ec9c0b65ba7a4a3a6a6184f33554c9aea0c9e3d"
+    },
+    {
+      "file": "03-mix-22.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "30630e27998fd04cc7e6ab36764c59767b80c900238fca022c07183d4853c015"
+    },
+    {
+      "file": "03-mix-24.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "28147354d73b4fd98ea0cb2c7ad77c1f5d3de3025a4d4d338aeab80c1f6cdfdd"
+    },
+    {
+      "file": "03-mix-26.flac",
+      "source": "03",
+      "frames": 288000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "b6a6877e3372d6a815f6fa4712fe668b798f1e6abdc473848947b997d2b901f2"
+    },
+    {
+      "file": "04-mix-0.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "edde768a4dafd4cbfcd9995f6a9c03024f91fce1d1d5222a34f9c5dbe8cba469"
+    },
+    {
+      "file": "04-mix-1.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "e764b339f646e135358105e8881c492f2a3ee347c20a84198b01f1e96529aff9"
+    },
+    {
+      "file": "04-mix-2.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "d3c4a0f25722926b75d43cd753a038fe54d19b6ab10d5244359fff284bbf7df2"
+    },
+    {
+      "file": "04-mix-3.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "eb0a470ef61e7c08617c51a00e0d5fae2602ff6a854d34cfae3363370e07405d"
+    },
+    {
+      "file": "04-mix-4.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "5da7f9c2915d8b15ac1115ea21552f8c478e0d3d46d16d88041cdb098c695c28"
+    },
+    {
+      "file": "04-mix-5.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "0cf450ec9c65625a02a05ea9e7a8aa18bd233f2030500119a88bf42b87537d52"
+    },
+    {
+      "file": "04-mix-6.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "34188eaeddafbe5f928aaa45929add874d31c22fdc12f05410a852992682f353"
+    },
+    {
+      "file": "04-mix-7.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "55ed3f25c0f3191796db4f39b9c4a3a78596f2b23c6edfabf91130304b0e67f5"
+    },
+    {
+      "file": "04-mix-8.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "78c6a6200018852a97d6ee07e56b2f016bee4adda3d14993882c61f2c39022af"
+    },
+    {
+      "file": "04-mix-9.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "6e4a0edeb1dc131865e3469c5379b59b93b655758a94a59d82995dc57e40939e"
+    },
+    {
+      "file": "04-mix-10.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "20dc680d5f15a03549ee388a5ced9f24244375d5d19ee6dfe76cabcd35c035f8"
+    },
+    {
+      "file": "04-mix-11.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "9c9484d083ea35e4f36047be7da7d2efff7500c930735b29817c60c427fa128b"
+    },
+    {
+      "file": "04-mix-12.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "30fab36aac1b7879ba6df827958e89b8f3c66af828e0575845c48f79a1eeaeae"
+    },
+    {
+      "file": "04-mix-13.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "229ca1124ba8bd3efdc7cf56dbf01a93f60cd9af419606895520db79dcba211f"
+    },
+    {
+      "file": "04-mix-14.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "caa75070bf0600235f53b0e7415b1c190593104736cf8169c7ed31ed14172b07"
+    },
+    {
+      "file": "04-mix-15.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "3fa5d8bf736cd57566172fea6bbdaebdba792e511edefaee0f18e33afe1e0550"
+    },
+    {
+      "file": "04-mix-16.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "87e31af10f393aa45feb7f315596c308f915a6b052f6a6cfdaea081f53bd1284"
+    },
+    {
+      "file": "04-mix-17.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "8b41df4bc748f57fe126be21f0ca903d41e78ab4fd5c9c94d357aa7f8c8a56b6"
+    },
+    {
+      "file": "04-mix-18.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "e223c974f898aa9e6c1ec1b9ff9e59ffd3ef1704059cc076646e4e1a6f7a3acf"
+    },
+    {
+      "file": "04-mix-19.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "7ce0442170012f5b26eb7ccde77b0be04d1e22c5d7c72aea45efe1a078602587"
+    },
+    {
+      "file": "04-mix-20.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "3281a0d3e739266e116d0f14af00460ef9692d7cd7e6c0b7009a685a5effcd9f"
+    },
+    {
+      "file": "04-mix-21.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "fc22faecfd9c9abb6076595b2fa1e0548624cbf654b068ce9cb080907afef896"
+    },
+    {
+      "file": "04-mix-22.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "8778baba720efac5cd147f90445d8e98470be6985e93e2df9ad9da04cae3ab89"
+    },
+    {
+      "file": "04-mix-23.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "bf3f6b852e1bae3a00744aa32cbee6aacc1c56a75a2d1905e1e814b1646e2488"
+    },
+    {
+      "file": "04-mix-24.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "ba39ad94d492dea8e0cc3cf17159514e07e0aa3da831154dcbae321ebff8b3ab"
+    },
+    {
+      "file": "04-mix-25.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "4bbf2024664388bbcb5f25b5d1bea7ee301a8828bc55968771d7064641fae9c0"
+    },
+    {
+      "file": "04-mix-26.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "1107b1af0f8b74f02e464c897df2d3e2fb54e1bea3dbaee90e559bbfd544f601"
+    },
+    {
+      "file": "04-mix-27.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "ac87b79472e9922b79458a4c1d88516e177b88db06612843f0f2d5f59b78ca74"
+    },
+    {
+      "file": "04-mix-28.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "dc2a251502df0ac4ad3901a2ed38e5871d04c5c452b1a85651aaa74305959ca7"
+    },
+    {
+      "file": "04-mix-29.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "211f41ed89180b1b910b1042a8aaedf9cc290834c79e88d5e17f0050b4697ec8"
+    },
+    {
+      "file": "04-mix-30.flac",
+      "source": "04",
+      "frames": 192000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "be47837d54084acf1cc2507adf1eba8b097bcf973d6023b7d7838385ceed0832"
+    },
+    {
+      "file": "05-mix-0.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "6e90a5532c01bbf7ddcbda2b1cd83c5f3773910f208b9a8ce2cd367a9a7bc495"
+    },
+    {
+      "file": "05-mix-3.flac",
+      "source": "05",
+      "frames": 239095,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "422138e7b23aa67816c7de0d8e740841c87b315269b42316f8a4a6b5b1eefa4f"
+    },
+    {
+      "file": "05-mix-6.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "aa4e76a5b5d4f0ec93cd1f19868f08d710bb38b9931edbfdf9b009aea28b464f"
+    },
+    {
+      "file": "05-mix-9.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "52ee793c6b995d9d3855b8367bdfe9640f2c77e4744c3b2655731aba567e4f7a"
+    },
+    {
+      "file": "05-mix-12.flac",
+      "source": "05",
+      "frames": 239095,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "df1b2d645ea7a1302423346181c31f687fc4fec5ab9bc274976d3fd3dc4e6974"
+    },
+    {
+      "file": "05-mix-15.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "86f68dd39b2d976d6c1287620ef5fd988bbab532123f4ed62e98da0fcf8feca1"
+    },
+    {
+      "file": "05-mix-18.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "d46535ce78643d76744ad76d6926842f7602da0291f1c3f57012fa201d6b23c1"
+    },
+    {
+      "file": "05-mix-21.flac",
+      "source": "05",
+      "frames": 239095,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "131b38f2aeaae5a03a953a5c8d61836d74b14e5476d92c76ec4440c8f2b0ef1a"
+    },
+    {
+      "file": "05-mix-24.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "c8502c41ff46208e3317fd9516f7cffd434c95f1f968dd85eb82eb4e143faeae"
+    },
+    {
+      "file": "05-mix-27.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "ec9198b40f4e3124d53bd903bdbfb1c358056c077f0df2d8294864fc1cb83546"
+    },
+    {
+      "file": "05-mix-30.flac",
+      "source": "05",
+      "frames": 239095,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "aaa39719598c5cc009c8c04e518f3f4238c45217f56b2e9adc655aa1173247ed"
+    },
+    {
+      "file": "05-mix-33.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "eba13c51cba55c5b4d3a16433c1b83770cdf9cbf520db5d491b2258f7758d2ea"
+    },
+    {
+      "file": "05-mix-36.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "485718ba9af2eb9be15556932306ad9a6b2c1c44bf173880b2980a19d4c95f56"
+    },
+    {
+      "file": "05-mix-39.flac",
+      "source": "05",
+      "frames": 239095,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "9426499bc7671978670f37d635e85e3a02e8fcbdd54639cd9640fa578796641e"
+    },
+    {
+      "file": "05-mix-42.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "c4ff8a29ebd581e918d705e24a299fd9edb8af2370c64c534f070cb44c5b4b12"
+    },
+    {
+      "file": "05-mix-45.flac",
+      "source": "05",
+      "frames": 239094,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "028cd881ba0d11127e8f44ca878e49662efb8301bc8c54f924a7c965c2286472"
+    },
+    {
+      "file": "05-mix-48.flac",
+      "source": "05",
+      "frames": 239095,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "c4ef8b0d301fe931e9d341cf48a971f04b6ac478581d281ed2fb973344995178"
+    },
+    {
+      "file": "05-mix-51.flac",
+      "source": "05",
+      "frames": 159396,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "8fd2c7de2a88ba5453bed0646372900920e6200b6a87683349830a4f40252c07"
+    },
+    {
+      "file": "06-mix-0.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "9a2bba9381ae480e753713ff59006afc18a1d6ae705cd2a74863a5111329fd1c"
+    },
+    {
+      "file": "06-mix-2.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "2e3eca1fe17018172a968d2d093edac4f89ed657667977743cce903c767a5595"
+    },
+    {
+      "file": "06-mix-4.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "fe49512f894475690db42cb9f23ed70cbf0c74d14dfd186e3a1d064776440624"
+    },
+    {
+      "file": "06-mix-6.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "109993bcb2da83b1281873b056748bb0227a8f7dfddf7e8aea9718a87f3d3e45"
+    },
+    {
+      "file": "06-mix-8.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "f37c1b3a483be30e072f6d39b988680a5e889e7f43cfb94fca56fb7a21fe72ee"
+    },
+    {
+      "file": "06-mix-10.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "af04f3ff333ad54c8e6a311f9f9c511ec553ca0b731853aca5bbb0821d708b46"
+    },
+    {
+      "file": "06-mix-12.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "94130e369b3d1c21740e8f3064cf65a2e4f281e917ef7b5e9535e43066718fc0"
+    },
+    {
+      "file": "06-mix-14.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "18e8dfe20e5f04342472e4a37b53290a9289f415ddb5d53a19e6db18c457f36a"
+    },
+    {
+      "file": "06-mix-16.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "cd758ced29bab19110e4c28d24b5f08b66e22bb4c6fef66cf05ca8e1492959d1"
+    },
+    {
+      "file": "06-mix-18.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "6188a5bf6ff3644a19365cdb3b7f49964fe1b784b620c2304720ea576cbd83eb"
+    },
+    {
+      "file": "06-mix-20.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "b4f3340337c8f26a0c6abf6c3b6c6eb20f5fc0e8e43e80804bf11180054a87a9"
+    },
+    {
+      "file": "06-mix-22.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "00818091f750eb97ec1ae1a83eede07ea0b5795625eaf04dee904a014e00bee3"
+    },
+    {
+      "file": "06-mix-24.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "9e916d9ec02ac67dfa76ea26fcec9731abe5ffc857fe29fc583229ae02cffe73"
+    },
+    {
+      "file": "06-mix-26.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "e39b2d6684603dab4cf0c3534ca47bfc982cb7e41f45c72572aa7bb55ab80fd4"
+    },
+    {
+      "file": "06-mix-28.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "6781948aa8b74357d3a5619e6602482e14504ac5e06f818475195893f95b6383"
+    },
+    {
+      "file": "06-mix-30.flac",
+      "source": "06",
+      "frames": 234000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "8683d107888f9c524e4416e60d7673c2e1a2a16f388b2ee07bf185b46e5bb875"
+    },
+    {
+      "file": "10-mix-0.flac",
+      "source": "10",
+      "frames": 282353,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "1ba2688e95f0042e6e03b267e61bfa3dc70650c1ba539d088dbd0ff6250f1352"
+    },
+    {
+      "file": "10-mix-2.flac",
+      "source": "10",
+      "frames": 282353,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "fac3d4b5d57c18568672f1036a30ac4e6a3e0b734243bd924f143e7a2b1de6fc"
+    },
+    {
+      "file": "10-mix-4.flac",
+      "source": "10",
+      "frames": 282353,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "4150475f7e3ddf546e0c49d0619446098e5fae9f1ecee5fbc1a180004aa6b73d"
+    },
+    {
+      "file": "10-mix-6.flac",
+      "source": "10",
+      "frames": 282353,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "2c18969f398bf512967890741f5753ca1f26b0d534d962e119db574d8958b588"
+    },
+    {
+      "file": "10-mix-8.flac",
+      "source": "10",
+      "frames": 282353,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "94ca403f1a5974ee58f143eca3f3aadd70459922d2b03bc689756ceb12e87f2c"
+    },
+    {
+      "file": "10-mix-10.flac",
+      "source": "10",
+      "frames": 282353,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "726ee4899f38a562eac968a3e7dde9f2b1f07411c3ed550146496217fff9b567"
+    },
+    {
+      "file": "10-mix-12.flac",
+      "source": "10",
+      "frames": 282353,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "b7b84a2717b09fe783cdeca2e2c2a8728a143a61dcf3b9bb56f51d94c61f8a9b"
+    },
+    {
+      "file": "10-mix-14.flac",
+      "source": "10",
+      "frames": 282353,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "8c5864366a63f6f7fc215591ff5310243d6183e82b2bc38f08793d36354c5a24"
+    },
+    {
+      "file": "10-mix-16.flac",
+      "source": "10",
+      "frames": 141176,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "22278db85ca970e723cf1b96accbc74c94a8d5adf150d9690e8bdd8f8be8a8cc"
+    },
+    {
+      "file": "11-accent.flac",
+      "source": "11",
+      "frames": 18240,
+      "changes": "Isolate existing drum accent",
+      "sha256": "38557ee7370ef0037321980d90d04e9f8a58afdbb79e179598c0bff3a36e1ff8"
+    },
+    {
+      "file": "11-pad-0.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "517ee06b4595bb3fa893b64a342274befafd2b44e129aed2bd7aadf0238fdbde"
+    },
+    {
+      "file": "11-pad-3.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "e850ba908d9e5859c990971115a868d862cee964d164550a2f4aeffdaba43f61"
+    },
+    {
+      "file": "11-pad-6.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "5daadcf15738b196e8027ff14795a95c6d04cb19aa64f8ae29e3b5d7a1dc131a"
+    },
+    {
+      "file": "11-pad-9.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "b927882f7922ef94cf676a2fc2cf6e9be9fbfe17ae0f5442e3b60ffa45923b8c"
+    },
+    {
+      "file": "11-pad-12.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "2f9f0bbcb99811064a916ba190c722822a76ef1965524acb4bd32a6ef721c544"
+    },
+    {
+      "file": "11-pad-15.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "f7e6caae6681001d514f7a2d5722b005063ef2c9323bbaa972d2b9d6e9b53621"
+    },
+    {
+      "file": "11-pad-18.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "87c3f3ff2d6e1756fbe4454ea6d9058e0730b57bf9e78fa9a284541e19770180"
+    },
+    {
+      "file": "11-pad-21.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "73206e4dfd892beba4a77f101272062a8fd009cdfd5871ac834275321f7af6e1"
+    },
+    {
+      "file": "11-pad-24.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "487328b4c92c00f4e62f976dd81ba8b04b232f18ebda637d5476d16994c89ca5"
+    },
+    {
+      "file": "11-pad-27.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "eb32d1f5ec06359f4dd39de8b227c2f72819251c20cfd4b6e62b860fa2861ddb"
+    },
+    {
+      "file": "11-bass-0.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "ff5ca792677283ce8b58656c1cec177b544f266094b86d7010bc91469bbb79b7"
+    },
+    {
+      "file": "11-bass-3.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "a737f68b82bceb2dd198050052f6af9b5ab35dce79bc4205f451c83b3a738eb6"
+    },
+    {
+      "file": "11-bass-6.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "d54f8f190c0ad454a72b8b232214127e2026e6f4a07ee035b74f40283446f600"
+    },
+    {
+      "file": "11-bass-9.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "9c1a56b092ed64df67ca4ca84adc816adbcc0cda2f53d0add12dea839a5ee39b"
+    },
+    {
+      "file": "11-bass-12.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "a020c96c7a41cb1d82645457022713e73ef578167659f777c604aef697357ddf"
+    },
+    {
+      "file": "11-bass-15.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "7e3e6bd76107c9b1f96367dc20d20609a8354285c2b91256cd83e3b199169efa"
+    },
+    {
+      "file": "11-bass-18.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "21917710d95b07d39dfc9278a4edc8ca1dd2e1e450edf19f8cc0f58e6cb66c34"
+    },
+    {
+      "file": "11-bass-21.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "9ee7182b9a54d07232a5daa67e15961bdb97cc002b9f868fc0e8307c555af6f3"
+    },
+    {
+      "file": "11-bass-24.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "5f725c1659f31d92526e15dbc5724106624e657abe8d20a3b012470c2600bcde"
+    },
+    {
+      "file": "11-bass-27.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "b9116880c8d22d1c64d522d51580e8696d69623bc775a4e1e5bca17fbfc1ed4f"
+    },
+    {
+      "file": "11-pulse-0.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "22469e9704189ef7eee57bd95fef624b09173a4b519f4cdb15ab8cf6a8d932a3"
+    },
+    {
+      "file": "11-pulse-3.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "a4b90e9ffcd48d11a823564eb97790a3dea192e43f4535146d03891102caa372"
+    },
+    {
+      "file": "11-pulse-6.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "c08c8b7469338d732869860b021399346e5a8d7c8dff5552b92135a54ac82d8b"
+    },
+    {
+      "file": "11-pulse-9.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "d4b84cf9594ede2fc39e3e841b1a35c1a2a3e7d95d74c6ab5c4eb50ecc71d122"
+    },
+    {
+      "file": "11-pulse-12.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "305062e8262ade2b1061f133101e332243ca53172e965470622ea05d0d630908"
+    },
+    {
+      "file": "11-pulse-15.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "682629bbb6c93a78a5b0a01d4be1c9b9ee07a3699740aa11e3859d87b0a9e29b"
+    },
+    {
+      "file": "11-pulse-18.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "b018acfd9aae04dae8a12e9de4534ef6afa0db1c7559ab4b3adbdf55c06e824a"
+    },
+    {
+      "file": "11-pulse-21.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "71687438ba965df5ef32dc67f4bb212daae3aa64c70dc0523589ced85c136b7d"
+    },
+    {
+      "file": "11-pulse-24.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "3d73a190a5ae58b0b3f331e81211be587e9efef42cc16d18e1e1d8ab484ba569"
+    },
+    {
+      "file": "11-pulse-27.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "48edaa1f17fd7e3ff71a8a5ca4940afc55b29d80c93adb7411a8c989d5dc84c5"
+    },
+    {
+      "file": "11-percussion-0.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "22ad131ec425f70a066a6018f5f9c358449d7a1d60c2fa906de62f6bd6584a88"
+    },
+    {
+      "file": "11-percussion-3.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "bf1d53aa2c18b67d6b9fe048c443a26529ac3d0832e3d88e6250835dacb05239"
+    },
+    {
+      "file": "11-percussion-6.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "e229b705cc61fb24016ae718b5f8d99ec7ce5c5743ffa482289d604cd431febc"
+    },
+    {
+      "file": "11-percussion-9.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "aed95ef189786cc733e57435e0eac9cd652a9a4e4a0ebc7b17b03defe92c0fc8"
+    },
+    {
+      "file": "11-percussion-12.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "bed9ec3a6aacc3abbe31cb6c68ff6cace02062e95639859789486263aa5525e0"
+    },
+    {
+      "file": "11-percussion-15.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "3a8a71380da5badad0b481603bdce95fcbce602c6dbaf3070023d3bcb92fe61e"
+    },
+    {
+      "file": "11-percussion-18.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "beabc1e203f6522675ec16e30a5a2dda4890c923f19960e7d39398eb964abe47"
+    },
+    {
+      "file": "11-percussion-21.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "9d50c5e27adbad48b9af2e0be6060a16330d3c11faa5006323694630b1ee9661"
+    },
+    {
+      "file": "11-percussion-24.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "00eeec3b1ef6b336294985d93cf3ea076805f287205ac6c619a3e707431a2274"
+    },
+    {
+      "file": "11-percussion-27.flac",
+      "source": "11",
+      "frames": 240000,
+      "changes": "Drum and bass separation, complementary spectral split of remainder, bar slice, lossless PCM16",
+      "sha256": "04cfdc471d49ff5eb3903f1f92aae8398c11382330230e1d705ed706a58a66b8"
+    },
+    {
+      "file": "12-mix-0.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "db6d0fb03a5a9edddb398e0590ca2821e2511d8a851260a075944ac133d01696"
+    },
+    {
+      "file": "12-mix-1.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "de525627a4f5081b066ecdf0b6bdf6ae0c0c845542b3fd33b11fcea389c15ae6"
+    },
+    {
+      "file": "12-mix-2.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "6e81a77d4e2cd3093700bd06b04b2103263b0f315aa7b8d734edb932601a64cf"
+    },
+    {
+      "file": "12-mix-3.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "fb413bed72330971a968981952ce0b525e11f73015370b7de42e4dfedeee3e90"
+    },
+    {
+      "file": "12-mix-4.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "404d0ff4c65087af3ddab67193620fa42b72d5ae1c09a122c63f26bf6f15d8c6"
+    },
+    {
+      "file": "12-mix-5.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "8edd12fba54f5cff1b5e222d0187a96208ddd051ae398028489262ca02341863"
+    },
+    {
+      "file": "12-mix-6.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "a64edbb4b794b0589b0137e0a7a075e4976c2f862676cf99f16286d51a32cd00"
+    },
+    {
+      "file": "12-mix-7.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "45c7237852b8a2197dd338eea6dddade4c5a980b4f441ccdaf018fabb4f3ce83"
+    },
+    {
+      "file": "12-mix-8.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "c450ebe49bce83363eb7ad1ff4340d16cae15faff859f2a023a62e2688f64c66"
+    },
+    {
+      "file": "12-mix-9.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "46f71cecaea76ed70fc1b3ff4bf3446d1c691c349c8a8fd7e486dddebb291c10"
+    },
+    {
+      "file": "12-mix-10.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "f004b057eb631ac62b2a86c44bcc95e576bfb73d43957f7a24004cc4d38795b9"
+    },
+    {
+      "file": "12-mix-11.flac",
+      "source": "12",
+      "frames": 200000,
+      "changes": "bar slice, lossless PCM16",
+      "sha256": "9fa59ec9311bad09d4a6fff13835108fe5e3869db4ba543510f6b6111a36b036"
+    }
+  ]
+}

@@ -26,8 +26,20 @@ function song(overrides: Partial<SongSource> = {}): SongSource {
       { patch: 'pluck', vol: 0.5, patterns: ['B'] },
     ],
     patterns: {
-      A: { steps: 16, notes: [[0, 'C3', 8], [8, 'G2', 8, 0.5]] },
-      B: { steps: 16, notes: [[3, 'E5', 2], [12, 'G5', 4]] },
+      A: {
+        steps: 16,
+        notes: [
+          [0, 'C3', 8],
+          [8, 'G2', 8, 0.5],
+        ],
+      },
+      B: {
+        steps: 16,
+        notes: [
+          [3, 'E5', 2],
+          [12, 'G5', 4],
+        ],
+      },
     },
     ...overrides,
   };
@@ -38,11 +50,23 @@ class FakeHost implements SequencerHost {
   readonly voices: ScheduledVoice[] = [];
   private readonly timers = new Map<number, () => void>();
   private nextTimer = 1;
-  currentTime(): number { return this.time; }
-  playVoice(voice: ScheduledVoice): void { this.voices.push(voice); }
-  setInterval(callback: () => void): unknown { const id = this.nextTimer++; this.timers.set(id, callback); return id; }
-  clearInterval(handle: unknown): void { this.timers.delete(handle as number); }
-  get timerCount(): number { return this.timers.size; }
+  currentTime(): number {
+    return this.time;
+  }
+  playVoice(voice: ScheduledVoice): void {
+    this.voices.push(voice);
+  }
+  setInterval(callback: () => void): unknown {
+    const id = this.nextTimer++;
+    this.timers.set(id, callback);
+    return id;
+  }
+  clearInterval(handle: unknown): void {
+    this.timers.delete(handle as number);
+  }
+  get timerCount(): number {
+    return this.timers.size;
+  }
   advance(seconds: number, stepSeconds = 0.25): void {
     const end = this.time + seconds;
     while (this.time < end - 1e-9) {
@@ -64,13 +88,26 @@ describe('tracker song compilation', () => {
     expect(compiled.notes.find((note) => note.step === 8)!.velocity).toBe(0.5);
     expect(compiled.channels[0]!.level).toBeCloseTo(0.501, 2);
     expect(compiled.channels[1]!.pan).toBe(PATCHES.pluck.pan);
-    expect(compiled.notes.map((note) => note.startSeconds)).toEqual([...compiled.notes.map((note) => note.startSeconds)].sort((a, b) => a - b));
+    expect(compiled.notes.map((note) => note.startSeconds)).toEqual(
+      [...compiled.notes.map((note) => note.startSeconds)].sort((a, b) => a - b),
+    );
   });
 
   it('applies additive channel overrides without mutating the closed patch set', () => {
-    const compiled = compileSong(song({
-      channels: [{ patch: 'strings', vol: 1, patterns: ['A'], pan: -0.4, sends: { reverb: 0.5 }, instrument: { amp: { release: 2 }, filter: { cutoffHz: 400 } } }],
-    }));
+    const compiled = compileSong(
+      song({
+        channels: [
+          {
+            patch: 'strings',
+            vol: 1,
+            patterns: ['A'],
+            pan: -0.4,
+            sends: { reverb: 0.5 },
+            instrument: { amp: { release: 2 }, filter: { cutoffHz: 400 } },
+          },
+        ],
+      }),
+    );
     const channel = compiled.channels[0]!;
     expect(channel.pan).toBe(-0.4);
     expect(channel.sends).toEqual({ ...PATCHES.strings.sends, reverb: 0.5 });
@@ -95,9 +132,11 @@ describe('tracker song compilation', () => {
       }
     }
     const tight = compileSong(song({ humanize: 0 }));
-    expect(humanizeNote(tight, tight.notes[0]!, 0)).toEqual({ offsetSeconds: 0, velocity: tight.notes[0]!.velocity });
+    expect(humanizeNote(tight, tight.notes[0]!, 0)).toEqual({
+      offsetSeconds: 0,
+      velocity: tight.notes[0]!.velocity,
+    });
   });
-
 });
 
 describe('look-ahead sequencer', () => {
@@ -121,7 +160,13 @@ describe('look-ahead sequencer', () => {
     const host = new FakeHost();
     let ended = 0;
     const sequencer = new Sequencer(host, 1, 250);
-    sequencer.start(compileSong(song()), { at: 0, loop: false, onEnded: () => { ended += 1; } });
+    sequencer.start(compileSong(song()), {
+      at: 0,
+      loop: false,
+      onEnded: () => {
+        ended += 1;
+      },
+    });
     expect(sequencer.remainingSeconds()).toBe(4);
     host.advance(3.5);
     expect(ended).toBe(0);
@@ -145,7 +190,11 @@ describe('look-ahead sequencer', () => {
     host.time = 13;
     expect(sequencer.positionSteps()).toBeCloseTo(4);
     const counts = new Map<string, number>();
-    for (const voice of host.voices) counts.set(`${voice.note.step}@${Math.round(voice.start)}`, (counts.get(`${voice.note.step}@${Math.round(voice.start)}`) ?? 0) + 1);
+    for (const voice of host.voices)
+      counts.set(
+        `${voice.note.step}@${Math.round(voice.start)}`,
+        (counts.get(`${voice.note.step}@${Math.round(voice.start)}`) ?? 0) + 1,
+      );
     expect([...counts.values()].every((count) => count === 1)).toBe(true);
   });
 

@@ -1,0 +1,208 @@
+[
+  {
+    "file": "01-theme-piano-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 36,
+    "prompt": "A raw solo piano performance, a dry close stereo studio take of the first 36 seconds of an original cinematic science fiction theme for a human crew seeing a beautiful vast sky for the first time. Acoustic concert grand only. A deeply memorable lyrical opening with a distinctive small rising question and a tender descending answer, a slower independent counter melody below, a recurring warm bittersweet harmonic progression that opens out into hope. Spacious and intimate, clear bass notes, expressive legato, breath between gestures, restrained pedal, moderate slow flowing pulse around 76 bpm. Clear rounded attacks and natural resonance. A continuing performance, moving forwards at the cut. No other instruments, no singing, no ambience.",
+    "edit": "320 kb/s MP3",
+    "sha256": "1c48cff205f23870929dc41588f698524dab4b6c750986f018435341efa5be8b"
+  },
+  {
+    "file": "02-theme-piano-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 36,
+    "prompt": "An unaccompanied close miked concert grand piano performance in a quiet studio. The first 36 seconds of an original space exploration game overture. A clear restrained melody, wistful yet adventurous, recognizable after one hearing, a lilting heartbeat in the bass and a recurring progression of spacious luminous harmonies, with a flowing answer in the inner voice. Soft felted warmth in the middle register, subtle rubato over a pulse of about 84 bpm, a gentle lift as if a small spaceship were leaving its home station, still in motion at the cut. Very clear natural playing, a little pedal, no accompaniment or voices.",
+    "edit": "320 kb/s MP3",
+    "sha256": "2fb01ed038fe1dece9604d78c54f864d0f47686795814992549ff59973a5e41c"
+  },
+  {
+    "file": "03-theme-development-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 84,
+    "reference": "theme",
+    "prompt": "Continue this piano performance of an original theme for a warm sci-fi frontier. Keep the very same unmistakable melody, repeated harmonic progression and bass pulse. Instrumental rehearsal take with clear separation, very little reverb. The piano and increasingly soaring bowed strings exchange the recurring motif and counterline. A clear electric guitar joins with a picked response. Develop into a steadily faster pulse, dynamic and hopeful. Keep voices distinct with space between phrases. Build onward without resolving at the cut, no vocals.",
+    "sections": [
+      {
+        "label": "Answer",
+        "start": 0,
+        "end": 32,
+        "description": "The solo piano gives way to warm cellos carrying the same motif while the piano answers."
+      },
+      {
+        "label": "Ascent",
+        "start": 32,
+        "end": 65,
+        "description": "Clear picked electric guitar and a singing high string line take turns returning the same theme."
+      },
+      {
+        "label": "Acceleration",
+        "start": 65,
+        "end": 84,
+        "description": "The bass pulse grows insistent and the pace quickens, rising in anticipation."
+      }
+    ],
+    "edit": "320 kb/s MP3",
+    "sha256": "fe5f5adfc5336511740793cc94dc2308dacf17fe842bb18bbda94d8f0f016c65"
+  },
+  {
+    "file": "04-deep-space-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 124,
+    "reference": "theme",
+    "prompt": "Following this piano performance, a slow deep space variation of the same recognizable melodic question and answer over the same harmony. Solo acoustic grand piano, very few notes, large gaps, breath and silence, sustained low bass notes and a warm restrained melody. Contemplative and consoling, a small crew under an enormous sky, drifting softly without a beat, natural dynamics, barely any room, no accompaniment, no speech, no effects or voices. Come to a gentle close with time for the last sonority to decay.",
+    "edit": "320 kb/s MP3",
+    "sha256": "3923aa0b504ae2107367d404cfbce96ce7d5296cec03b6f64118f46bfdd465ce"
+  },
+  {
+    "file": "05-space-combat-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 88,
+    "reference": "theme",
+    "prompt": "Continue from this theme with its urgent space combat variation, the very same recognizable melody and harmonic progression in a faster pulse. Raw instrumental rehearsal, clear separate rhythmic bass, low and high melodic voices with a distinct driving rock drum kit. Huge tightly played palm muted electric guitar attacks and a lyrical distorted guitar lead trading the motif with strings, rapid bass runs, articulate kicks and snare, a strong recurring piano response. Focus and urgency with breathing room. No singing, no effects, no dialogue. A distinct ending on an emphatic downbeat and natural release.",
+    "edit": "320 kb/s MP3",
+    "sha256": "c7e1032e3053050a6b19aefe9be478836d36eae1a8f74262443ff1ccad98d8cc"
+  },
+  {
+    "file": "06-theme-finale-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 78,
+    "reference": "development",
+    "prompt": "Finale of the preceding piano, guitar and strings science fiction overture. Carry its exact recurring motif and harmonic progression on into a huge instrumental statement with live drums, rich electric bass and articulate distorted rhythm guitars. A soaring expressive electric guitar solo answers the familiar theme above bowed strings, then a sudden quiet and the warm solo piano gently reprises the opening and resolves. Clear attacks, distinct parts, great dynamic contrast, no voices. Let the final chord ring into silence.",
+    "sections": [
+      {
+        "label": "Breakthrough",
+        "start": 0,
+        "end": 28,
+        "description": "Full band enters with powerful double kick and tight electric guitar riff supporting the melody."
+      },
+      {
+        "label": "Solo",
+        "start": 28,
+        "end": 55,
+        "description": "Singing guitar solo and a triumphant soaring string response, then the band drops out."
+      },
+      {
+        "label": "Home",
+        "start": 55,
+        "end": 78,
+        "description": "The opening theme in tender exposed piano, slowing and resolving with a long natural tail."
+      }
+    ],
+    "edit": "320 kb/s MP3",
+    "sha256": "e659a18f689d281a24e9d5ec78feef897baecbfecf842644d6af7152eafc7c13"
+  },
+  {
+    "file": "07-main-theme-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 198,
+    "prompt": "Join 01, 03 and 06 in order",
+    "edit": "320 kb/s MP3",
+    "sha256": "6e2cb8e7d28001ab404dbfc01e47026f34e771b36aef4d05628b8cf9a4071b1e"
+  },
+  {
+    "file": "10-scifi-a-vast-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 50,
+    "prompt": "Original instrumental electronic science fiction game music. A vast starfield, a handmade ship cresting a planet, the enormous ancient machine beyond. A beautiful distinctive, easily remembered short five-note synth call is the clear foreground, a rounded warm glowing analog lead, distinct sustained notes with a subtle pitch drift and long tails. Huge slow opening stereo filter sweeps, evolving glassy layered synthesizer pads, deep powerful sub bass breathing under a soft low electronic pulse around 76 BPM. Tiny distant radio interference. Modern, immersive and weighty, spacious and bittersweet. Repeat the same clear short melodic call several times against changing harmony so it becomes instantly identifiable. Pure synthesizers only, no piano, no guitars, no orchestral strings, no vocals. Rich smooth low midrange, no bright bells or plinking. Complete short excerpt, clear theme returns near the end and decays.",
+    "sections": [
+      {
+        "label": "Horizon",
+        "start": 0,
+        "end": 12,
+        "description": "Deep bass swell, spacious pads opening up, the luminous analog lead states a distinctive short melodic signal clearly."
+      },
+      {
+        "label": "Scale",
+        "start": 12,
+        "end": 36,
+        "description": "Enormous slowly changing harmonies, suspended pulse and a widening electronic halo, same clear synth call repeated prominently."
+      },
+      {
+        "label": "Signal",
+        "start": 36,
+        "end": 50,
+        "description": "The same short call one more time, very exposed over a warm held pad, with a natural three second tail."
+      }
+    ],
+    "edit": "320 kb/s MP3",
+    "sha256": "a3c6e57af43ab1a0b45b516314839ecd1a7b256c6c94f8eb3a7bd15160224274"
+  },
+  {
+    "file": "11-scifi-b-pulse-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 50,
+    "reference": "vast",
+    "prompt": "Next variation on the identical short synth melody in the preceding audio. Immediately launch into driving electronic science fiction flight music at 144 BPM. Keep the same unmistakable short synth call from the reference, the exact pitches, contour and rhythm recognizable above a newly urgent backdrop. Tight punchy electronic drum kit and rapid rippling arpeggiator locked to a rubbery syncopated analog bass sequence, wide evolving pads, subtle machine noises, rich round low end. Tension with a sense of exhilaration and velocity. The lead comes forward several times, letting the sequencer breathe in between. A distinct energetic short game cue with a decisive stop and short reverb tail. Synths and electronic drums only. No vocals, no piano, no guitars, no orchestral instruments.",
+    "sections": [
+      {
+        "label": "Ignition",
+        "start": 0,
+        "end": 12,
+        "description": "An immediate fast rhythmic sequencer and electronic kick, the same recognizable melodic call returns over them."
+      },
+      {
+        "label": "Velocity",
+        "start": 12,
+        "end": 42,
+        "description": "Punchy electronic drums, syncopated deep bass, intense fast propulsive sequences, the glowing lead clearly reprises the same melody from the preceding audio."
+      },
+      {
+        "label": "Cut",
+        "start": 42,
+        "end": 50,
+        "description": "One last energetic statement, a clean stop with a brief tail."
+      }
+    ],
+    "edit": "320 kb/s MP3",
+    "sha256": "5e4508558386ae4990df2fcf6abb73ed84578f1f215263d1e84959c8f2427ba1"
+  },
+  {
+    "file": "12-scifi-c-eerie-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 50,
+    "reference": "vast",
+    "prompt": "An eerie variation of the exact same short melodic synth call heard just before, in a profoundly dark abandoned orbital station. Slow down, leave large silences around the motif. Immediately change the texture to distant mechanical resonance and an ominous shifting low frequency electronic drone. A sparse wavering, slightly detuned analog oscillator repeats that same recognizable sequence and contour of pitches in isolation like a failing beacon. Strange metallic resonances, skittering filtered radio noise and low broken machinery move through the stereo field, with great depth. Unsettling restrained science fiction game underscore. No regular beat, no drums, no voices, no piano, guitars or orchestra. Fades into a deep quiet ending.",
+    "sections": [
+      {
+        "label": "Vacuum",
+        "start": 0,
+        "end": 13,
+        "description": "The bright sound collapses into ominous dark drones and a distant fractured signal."
+      },
+      {
+        "label": "Echo",
+        "start": 13,
+        "end": 40,
+        "description": "The exposed, uneasy electronic lead repeats the same melody as before, against decaying mechanical resonances and deep empty pauses."
+      },
+      {
+        "label": "Silence",
+        "start": 40,
+        "end": 50,
+        "description": "One last failing transmission fades into the abyss."
+      }
+    ],
+    "edit": "320 kb/s MP3",
+    "sha256": "5a9fbc80f608426500eb078533e4428430b0284765b9ed80a65dfbba4c7348d1"
+  }
+]

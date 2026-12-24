@@ -9,23 +9,22 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./bank/*": "./bank/*",
     "./song.schema.json": "./song.schema.json"
   },
   "files": [
     "dist",
-    "bank",
     "song.schema.json",
     "COMPOSER.md"
   ],
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "check": "npm run build && npm test",
+    "check": "npm run build && npm test && npm run validate -- examples/*.song.json",
     "validate": "node tools/check.mjs",
     "render": "node tools/render.mjs",
     "listen": "node tools/listen.mjs",
-    "schema": "node tools/schema.mjs"
+    "schema": "node tools/schema.mjs",
+    "review": "node tools/review.mjs && node tools/transition-test.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

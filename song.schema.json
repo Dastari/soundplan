@@ -5,6 +5,37 @@
     "SongSource": {
       "type": "object",
       "properties": {
+        "recording": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PhraseLayer"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Section"
+          }
+        },
+        "stingers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "gain": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "file",
+              "gain"
+            ],
+            "additionalProperties": false
+          }
+        },
         "buses": {
           "type": "object",
           "additionalProperties": {
@@ -231,6 +262,105 @@
       ],
       "additionalProperties": false
     },
+    "PhraseLayer": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "floor": {
+          "type": "number",
+          "description": "At intensity 0 the layer retains this fraction of its level."
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "quantize": {
+          "type": "string",
+          "enum": [
+            "beat",
+            "bar",
+            "phrase"
+          ]
+        },
+        "fadeBeats": {
+          "type": "number"
+        },
+        "cutoff": {
+          "type": "number"
+        },
+        "halfTime": {
+          "type": "boolean"
+        },
+        "pan": {
+          "type": "number"
+        },
+        "gain": {
+          "type": "number"
+        },
+        "inserts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Insert"
+          }
+        },
+        "automation": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "items": [
+                {
+                  "type": "number",
+                  "title": "step"
+                },
+                {
+                  "type": "number",
+                  "title": "value"
+                }
+              ],
+              "maxItems": 2
+            }
+          }
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "number"
+              },
+              "file": {
+                "type": "string"
+              },
+              "frames": {
+                "type": "number"
+              },
+              "offset": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "step",
+              "file",
+              "frames"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "name",
+        "floor",
+        "quantize",
+        "fadeBeats",
+        "clips"
+      ],
+      "additionalProperties": false
+    },
     "Insert": {
       "anyOf": [
         {
@@ -350,6 +480,64 @@
         }
       ]
     },
+    "Section": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "entry": {
+          "type": "number"
+        },
+        "exit": {
+          "type": "number"
+        },
+        "repeat": {
+          "type": "boolean"
+        },
+        "transition": {
+          "type": "object",
+          "properties": {
+            "leadBeats": {
+              "type": "number",
+              "description": "Start opening the layer filters this many beats before their entries, capped at one bar."
+            },
+            "accent": {
+              "type": "string"
+            },
+            "holdSeconds": {
+              "type": "number"
+            },
+            "release": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "delayBeats": {
+                    "type": "number"
+                  },
+                  "fadeBeats": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "delayBeats",
+                  "fadeBeats"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "entry",
+        "exit"
+      ],
+      "additionalProperties": false
+    },
     "CueMarkers": {
       "type": "object",
       "properties": {
@@ -395,6 +583,10 @@
     "SongChannel": {
       "type": "object",
       "properties": {
+        "alongside": {
+          "type": "boolean",
+          "description": "Include this part alongside recorded layers when using Player."
+        },
         "articulation": {
           "type": "string",
           "enum": [
@@ -456,6 +648,30 @@
         },
         "locked": {
           "type": "boolean"
+        },
+        "arp": {
+          "type": "object",
+          "properties": {
+            "every": {
+              "type": "number"
+            },
+            "gate": {
+              "type": "number"
+            },
+            "order": {
+              "type": "string",
+              "enum": [
+                "up",
+                "down",
+                "bounce"
+              ]
+            }
+          },
+          "required": [
+            "every"
+          ],
+          "additionalProperties": false,
+          "description": "Cycle through overlapping pitches from the same row."
         },
         "inserts": {
           "type": "array",
@@ -530,7 +746,10 @@
       "enum": [
         "flute",
         "pluck",
-        "strings"
+        "strings",
+        "subtractive",
+        "wavetable",
+        "fm"
       ]
     },
     "InstrumentOverrides": {
@@ -619,6 +838,25 @@
             "velocityOctaves": {
               "type": "number",
               "description": "Octaves the cutoff closes at velocity 0 (soft notes are darker, like real instruments)."
+            },
+            "lfo": {
+              "type": "object",
+              "properties": {
+                "rateHz": {
+                  "type": "number"
+                },
+                "cents": {
+                  "type": "number"
+                },
+                "wave": {
+                  "$ref": "#/definitions/InstrumentWave"
+                }
+              },
+              "required": [
+                "rateHz",
+                "cents"
+              ],
+              "additionalProperties": false
             }
           },
           "additionalProperties": false
@@ -707,6 +945,40 @@
         "wave": {
           "$ref": "#/definitions/InstrumentWave"
         },
+        "table": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "Fourier amplitudes starting at the fundamental. Adjacent frames crossfade."
+        },
+        "scanHz": {
+          "type": "number"
+        },
+        "fm": {
+          "type": "object",
+          "properties": {
+            "ratio": {
+              "type": "number"
+            },
+            "index": {
+              "type": "number"
+            },
+            "decay": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "ratio",
+            "index",
+            "decay"
+          ],
+          "additionalProperties": false,
+          "description": "Frequency modulation in multiples of the carrier."
+        },
         "ratio": {
           "type": "number",
           "description": "Frequency multiple of the played note: 1 = unison, 2 = octave up, 2.76 = bell partial."
@@ -742,7 +1014,7 @@
         "sawtooth",
         "square"
       ],
-      "description": "Oscillator waveforms available to instruments (custom PeriodicWaves are not authored)."
+      "description": "Base waveforms for voices without a wavetable."
     },
     "SongPattern": {
       "type": "object",

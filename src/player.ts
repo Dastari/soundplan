@@ -1,0 +1,516 @@
+import { MusicMixer, type MusicDeck } from './music-synth.js';
+import { SampleBank } from './sample-bank.js';
+import { Sequencer, compileSong, type CompiledSong } from './sequencer.js';
+import { decodeClip } from './decode.js';
+import { inserts } from './inserts.js';
+import type { PhraseLayer, SongSource } from './types.js';
+
+type Layer = {
+  def: PhraseLayer;
+  input: GainNode;
+  tap: GainNode;
+  level: AudioParam;
+  low?: AudioParam;
+  high?: AudioParam;
+  gate: AudioParam;
+  params: Map<string, AudioParam>;
+};
+type Repeat = { entry: number; exit: number };
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+export const PCM_BUDGET = 96 * 1024 * 1024;
+
+/** Phrase heads are on the same analytical clock as note channels. */
+export function boundary(song: CompiledSong, seconds: number, rule: PhraseLayer['quantize']) {
+  const step = song.stepAt(seconds);
+  const bar = Math.min(
+    song.barSteps.length - 2,
+    Math.max(
+      0,
+      song.barSteps.findLastIndex((v) => v <= step + 1e-7),
+    ),
+  );
+  const start = song.barSteps[bar]!,
+    beat = song.beatAt(start);
+  const next =
+    rule === 'beat'
+      ? start + (Math.floor((step - start) / beat + 1e-7) + 1) * beat
+      : song.barSteps[
+          Math.min(song.source.loopBars, rule === 'bar' ? bar + 1 : (Math.floor(bar / 2) + 1) * 2)
+        ]!;
+  return song.secondsAt(Math.min(next, song.lengthSteps));
+}
+
+/** One transport. Changes of state never replace its sources or reset the playhead. */
+export class Player {
+  private song?: CompiledSong;
+  private buffers = new Map<string, AudioBuffer>();
+  private layers: Layer[] = [];
+  private sources = new Set<AudioScheduledSourceNode>();
+  private gain: GainNode;
+  private fadeTimer?: ReturnType<typeof setTimeout>;
+  private timer?: ReturnType<typeof setInterval>;
+  private start = 0;
+  private repeat?: Repeat;
+  private pass = 0;
+  private playing = false;
+  private generation = 0;
+  private intensity = 1;
+  private holdUntil = 0;
+  private duckUntil = 0;
+  private overlay?: CompiledSong;
+  private mixer?: MusicMixer;
+  private deck?: MusicDeck;
+  private sequences: { seq: Sequencer; until: number }[] = [];
+  private pending = new Map<AudioParam, { from: number; to: number; t: number; end: number }>();
+  bytes = 0;
+  constructor(
+    private context: BaseAudioContext,
+    output: AudioNode,
+    private resolve: (file: string) => string,
+    private budget = PCM_BUDGET,
+    private bank = new SampleBank(),
+  ) {
+    this.gain = context.createGain();
+    this.gain.connect(output);
+  }
+  async load(score: SongSource) {
+    this.stop();
+    this.song = undefined;
+    this.overlay = undefined;
+    const gen = this.generation;
+    const song = compileSong(score);
+    const files = new Set<string>();
+    for (const s of score.sections ?? []) {
+      if (
+        !Number.isInteger(s.entry) ||
+        !Number.isInteger(s.exit) ||
+        s.exit <= s.entry ||
+        s.entry < 0 ||
+        s.exit > score.loopBars
+      )
+        throw Error('Invalid section ' + s.name);
+      const tr = s.transition;
+      if ((tr?.leadBeats ?? 0) < 0 || (tr?.holdSeconds ?? 0) < 0) throw Error('Invalid transition ' + s.name);
+      if (tr?.accent && !score.stingers?.[tr.accent]) throw Error('Missing accent ' + tr.accent);
+      for (const [name, d] of Object.entries(tr?.release ?? {}))
+        if (!score.recording?.some((l) => l.name === name) || !(d.delayBeats >= 0 && d.fadeBeats > 0))
+          throw Error('Invalid release ' + name);
+    }
+    if (!score.recording?.length) throw Error('Expected phrase layers');
+    for (const layer of score.recording) {
+      if (
+        !(
+          layer.floor >= 0 &&
+          layer.floor <= 1 &&
+          layer.fadeBeats > 0 &&
+          (layer.threshold ?? 0) >= 0 &&
+          (layer.threshold ?? 0) < 1
+        )
+      )
+        throw Error('Invalid dynamics for ' + layer.name);
+      for (const clip of layer.clips) {
+        if (!(clip.step >= 0 && clip.step < song.lengthSteps && clip.frames > 0 && (clip.offset ?? 0) >= 0))
+          throw Error('Invalid phrase ' + clip.file);
+        files.add(clip.file);
+      }
+    }
+    for (const clip of Object.values(score.stingers ?? {})) files.add(clip.file);
+    const queue = [...files];
+    this.buffers.clear();
+    this.bytes = 0;
+    const worker = async () => {
+      while (gen === this.generation && queue.length) {
+        const file = queue.shift()!;
+        const response = await fetch(this.resolve(file), { signal: AbortSignal.timeout(20000) });
+        if (!response.ok) throw Error('Missing phrase ' + file);
+        const buffer = await decodeClip(this.context, await response.arrayBuffer());
+        if (gen !== this.generation) return;
+        const size = buffer.length * buffer.numberOfChannels * 4;
+        if (this.bytes + size > this.budget) throw Error('Decoded phrase budget exceeded');
+        this.buffers.set(file, buffer);
+        this.bytes += size;
+      }
+    };
+    try {
+      await Promise.all([worker(), worker()]);
+      if (gen !== this.generation) return;
+      if (score.channels.some((ch) => ch.alongside)) {
+        const overlay = compileSong({ ...score, channels: score.channels.filter((ch) => ch.alongside) });
+        await this.bank.prepare(this.context, overlay);
+        if (gen !== this.generation) return;
+        if (this.bytes + this.bank.decodedBytes > this.budget) throw Error('Combined PCM budget exceeded');
+        this.overlay = overlay;
+      }
+    } catch (e) {
+      if (gen === this.generation) {
+        this.buffers.clear();
+        this.bytes = 0;
+        this.generation++;
+      }
+      throw e;
+    }
+    if (gen === this.generation) this.song = song;
+  }
+  private wire(def: PhraseLayer): Layer {
+    const c = this.context,
+      input = c.createGain(),
+      gate = c.createGain(),
+      tap = c.createGain(),
+      level = c.createGain(),
+      pan = c.createStereoPanner(),
+      gain = c.createGain();
+    gain.gain.value = def.gain ?? 1;
+    pan.pan.value = def.pan ?? 0;
+    const params = new Map([
+      ['gain', gain.gain],
+      ['pan', pan.pan],
+    ]);
+    inserts(c, input, def.inserts, params, this.sources).connect(gain).connect(pan).connect(gate);
+    level.connect(tap).connect(this.gain);
+    let low, high;
+    if (def.cutoff) {
+      const filter = c.createBiquadFilter(),
+        wet = c.createGain(),
+        dry = c.createGain();
+      filter.type = 'lowpass';
+      filter.frequency.value = def.cutoff;
+      filter.Q.value = -3;
+      gate.connect(filter).connect(wet).connect(level);
+      gate.connect(dry).connect(level);
+      low = wet.gain;
+      high = dry.gain;
+      params.set('cutoff', filter.frequency);
+    } else gate.connect(level);
+    return { input, tap, level: level.gain, low, high, def, params, gate: gate.gain };
+  }
+  tap(index: number) {
+    return this.layers[index]!.tap;
+  }
+  get position() {
+    return this.local(this.context.currentTime);
+  }
+  private local(at: number) {
+    const t = Math.max(0, at - this.start),
+      r = this.repeat;
+    return r && t >= r.exit
+      ? r.entry + ((t - r.exit) % (r.exit - r.entry))
+      : Math.min(t, this.song?.lengthSeconds ?? 0);
+  }
+  private run(
+    file: string,
+    destination: AudioNode,
+    at: number,
+    offset: number,
+    duration: number,
+    fadeIn = 0,
+    fadeOut = 0,
+    volume = 1,
+  ) {
+    const c = this.context,
+      src = c.createBufferSource(),
+      gain = c.createGain();
+    src.buffer = this.buffers.get(file)!;
+    gain.gain.setValueAtTime(fadeIn ? 0 : volume, at);
+    if (fadeIn) gain.gain.linearRampToValueAtTime(volume, at + fadeIn);
+    if (fadeOut) {
+      gain.gain.setValueAtTime(volume, at + duration - fadeOut);
+      gain.gain.linearRampToValueAtTime(0, at + duration);
+    }
+    src.connect(gain).connect(destination);
+    this.sources.add(src);
+    src.onended = () => {
+      this.sources.delete(src);
+      src.disconnect();
+      gain.disconnect();
+    };
+    src.start(at, offset, duration);
+  }
+  private schedule(origin: number, from: number, until: number) {
+    const song = this.song!,
+      r = this.repeat;
+    if (this.deck && this.overlay) {
+      const deck = this.deck;
+      const seq = new Sequencer(
+        {
+          currentTime: () => this.context.currentTime,
+          playVoice: (v) => deck.playVoice(v),
+          automate: (at, step) => deck.automate(at, step),
+          setInterval: () => null,
+          clearInterval: () => {},
+        },
+        0,
+      );
+      seq.start(this.overlay, { at: origin + from, fromStep: song.stepAt(from), loop: false });
+      this.sequences.push({ seq, until: origin + until });
+    }
+    for (const layer of this.layers) {
+      for (const clip of layer.def.clips) {
+        const t = Math.round(song.secondsAt(clip.step) * 48000) / 48000,
+          end = t + clip.frames / 48000;
+        const first = Math.max(t, from),
+          last = Math.min(end, until);
+        if (last - first < 1 / 48000) continue;
+        const cross = r && Math.abs(last - r.exit) < 1e-6 ? 0.024 : 0;
+        const inTime = r && Math.abs(first - r.entry) < 1e-6 && from === r.entry ? 0.024 : 0;
+        const tail = Math.min(cross, Math.max(0, end - last));
+        this.run(
+          clip.file,
+          layer.input,
+          origin + first,
+          (clip.offset ?? 0) + first - t,
+          last - first + tail,
+          inTime,
+          tail,
+        );
+      }
+      for (const [name, points] of Object.entries(layer.def.automation ?? {})) {
+        const param = layer.params.get(name);
+        if (!param) throw Error('Unknown phrase automation ' + name);
+        const previous = points.findLast(([step]) => song.secondsAt(step) <= from);
+        const next = points.find(([step]) => song.secondsAt(step) > from);
+        let v = previous?.[1] ?? param.value;
+        if (previous && next)
+          v +=
+            ((next[1] - v) * (from - song.secondsAt(previous[0]))) /
+            (song.secondsAt(next[0]) - song.secondsAt(previous[0]));
+        param.setValueAtTime(v, origin + from);
+        for (const [step, value] of points) {
+          const t = song.secondsAt(step);
+          if (t > from && t <= until) param.linearRampToValueAtTime(value, origin + t);
+        }
+      }
+    }
+  }
+  play(
+    options: {
+      at?: number;
+      from?: number;
+      repeat?: boolean;
+      intensity?: number;
+      offlineSeconds?: number;
+      onEnded?: () => void;
+    } = {},
+  ) {
+    if (!this.song) throw Error('Load a score first');
+    this.stop();
+    const song = this.song,
+      at = options.at ?? this.context.currentTime + 0.05,
+      from = options.from ?? 0;
+    if (!Number.isFinite(at) || at < 0 || !(from >= 0 && from < song.lengthSeconds))
+      throw Error('Invalid playback position');
+    const section = options.repeat ? song.source.sections?.find((s) => s.repeat) : undefined;
+    this.repeat = section
+      ? {
+          entry: song.secondsAt(song.barSteps[section.entry]!),
+          exit: song.secondsAt(song.barSteps[section.exit]!),
+        }
+      : undefined;
+    if (
+      this.repeat &&
+      (!(this.repeat.entry >= 0 && this.repeat.exit > this.repeat.entry) || from >= this.repeat.exit)
+    )
+      throw Error('Invalid repeat window');
+    this.start = at - from;
+    this.playing = true;
+    this.pass = 0;
+    this.intensity = clamp(options.intensity ?? 1);
+    this.gain.gain.cancelScheduledValues(this.context.currentTime);
+    this.gain.gain.setValueAtTime(1, at);
+    this.layers = song.source.recording!.map((layer) => this.wire(layer));
+    if (this.overlay) {
+      this.mixer = new MusicMixer(this.context, this.gain, this.bank);
+      this.deck = this.mixer.createDeck(this.overlay);
+      this.deck.fadeTo(1, 0.01, at, 0);
+    }
+    this.change(this.intensity, at, true);
+    this.schedule(this.start, from, this.repeat?.exit ?? song.lengthSeconds);
+
+    if (options.offlineSeconds !== undefined) this.tick(at + options.offlineSeconds);
+    else
+      this.timer = setInterval(() => {
+        if (!this.repeat && this.position >= song.lengthSeconds) {
+          this.playing = false;
+          clearInterval(this.timer);
+          options.onEnded?.();
+          return;
+        }
+        this.tick(this.context.currentTime + 2);
+      }, 250);
+    this.tick(at + 2);
+  }
+  private tick(until: number) {
+    const r = this.repeat;
+    if (r)
+      while (this.start + r.exit + this.pass * (r.exit - r.entry) < until) {
+        this.pass++;
+        this.schedule(this.start + this.pass * (r.exit - r.entry), r.entry, r.exit);
+      }
+    for (let i = this.sequences.length - 1; i >= 0; i--) {
+      const s = this.sequences[i]!;
+      s.seq.tick(Math.min(until, s.until));
+      if (s.until <= until) {
+        s.seq.stop();
+        this.sequences.splice(i, 1);
+      }
+    }
+  }
+  private ramp(param: AudioParam, target: number, at: number, duration: number) {
+    const now = this.context.currentTime,
+      old = this.pending.get(param);
+    const value = old
+      ? old.from + (old.to - old.from) * clamp((now - old.t) / (old.end - old.t))
+      : param.value;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(value, now);
+    param.setValueAtTime(value, at);
+    param.linearRampToValueAtTime(target, at + duration);
+    this.pending.set(param, { from: value, to: target, t: at, end: at + duration });
+  }
+  private transition(when: number) {
+    const song = this.song!,
+      step = song.stepAt(this.local(when));
+    return song.source.sections?.find((s) => step >= song.barSteps[s.entry]! && step < song.barSteps[s.exit]!)
+      ?.transition;
+  }
+  private change(value: number, when: number, initial = false) {
+    const song = this.song!,
+      down = value < this.intensity;
+    const local = this.local(when),
+      tr = this.transition(when);
+    const step = song.stepAt(local),
+      beat = Math.max(0.01, song.secondsAt(step + song.beatAt(step)) - local);
+    const bar = Math.max(
+      0,
+      song.barSteps.findLastIndex((v) => v <= step),
+    );
+    const barLength = (song.barSteps[bar + 1] ?? step) - song.barSteps[bar]!;
+    const lead = down || initial ? 0 : beat * Math.min(tr?.leadBeats ?? 0, barLength / song.beatAt(step));
+    this.deck?.setIntensity(
+      value * 3,
+      initial ? when : when + boundary(song, local, 'beat') - local,
+      beat,
+      true,
+    );
+    for (const { def, level, low, high, gate } of this.layers) {
+      const release = down ? tr?.release?.[def.name] : undefined;
+      const at = initial
+        ? when
+        : when + boundary(song, local, def.quantize) - local + (release?.delayBeats ?? 0) * beat;
+      const duration = Math.max(0.02, beat * (release?.fadeBeats ?? def.fadeBeats * (down ? 2 : 1)));
+      const v = clamp((value - (def.threshold ?? 0)) / (1 - (def.threshold ?? 0)));
+      const set = (param: AudioParam, target: number, filter = false) => {
+        if (initial) {
+          param.value = target;
+          param.setValueAtTime(target, at);
+        } else if (filter && lead > 0) {
+          const start = Math.max(when, at - lead);
+          this.ramp(param, target, start, Math.max(0.02, at - start));
+        } else this.ramp(param, target, at, duration);
+      };
+      set(level, def.floor + (1 - def.floor) * v);
+      if (low && high) {
+        set(low, 1 - v, true);
+        set(high, v, true);
+      }
+      if (def.halfTime && !initial) {
+        gate.cancelScheduledValues(at);
+        gate.setTargetAtTime(1, at, 0.022);
+        if (down)
+          for (let k = 1; k < 8; k += 2) {
+            gate.setTargetAtTime(0.28, at + beat * k, 0.025);
+            gate.setTargetAtTime(1, at + beat * (k + 1), 0.025);
+          }
+      }
+    }
+    this.intensity = value;
+  }
+  setIntensity(value: number, at = this.context.currentTime) {
+    if (!this.playing || !Number.isFinite(value) || !Number.isFinite(at)) return;
+    const next = clamp(value);
+    if (next === this.intensity) return;
+    const down = next < this.intensity;
+    if (!down) this.holdUntil = at + (this.transition(at)?.holdSeconds ?? 2);
+    this.change(next, down ? Math.max(at, this.holdUntil) : at);
+  }
+  setState(name: 'combat' | 'calm', at = this.context.currentTime) {
+    const accent = this.transition(at)?.accent;
+    if (name === 'combat' && this.intensity < 1 && accent) this.stinger(accent, at);
+    this.setIntensity(name === 'combat' ? 1 : 0, at);
+  }
+  stinger(name: string, at = this.context.currentTime) {
+    const clip = this.song?.source.stingers?.[name];
+    if (!this.playing || !clip) return;
+    const local = this.local(at);
+    this.run(
+      clip.file,
+      this.gain,
+      at + boundary(this.song!, local, 'beat') - local,
+      0,
+      this.buffers.get(clip.file)!.duration,
+      0.004,
+      0.04,
+      clip.gain,
+    );
+  }
+  nextBoundary(rule: PhraseLayer['quantize']) {
+    const now = this.context.currentTime,
+      local = this.local(now);
+    return this.playing ? now + boundary(this.song!, local, rule) - local : now + 0.05;
+  }
+  fadeOut(at = this.context.currentTime, seconds = 0.18) {
+    if (!this.playing) return;
+    const p = this.gain.gain;
+    p.cancelScheduledValues(at);
+    p.setValueAtTime(p.value, at);
+    p.linearRampToValueAtTime(0, at + seconds);
+    // A suspended context may take longer than wall time to finish the fade.
+    const end = () => {
+      const remaining = at + seconds - this.context.currentTime;
+      if (remaining <= 0) this.stop();
+      else this.fadeTimer = setTimeout(end, Math.max(50, remaining * 1000));
+    };
+    clearTimeout(this.fadeTimer);
+    end();
+  }
+  duck(seconds = 1, amount = 0.68) {
+    if (!this.playing || !(seconds > 0) || !Number.isFinite(amount)) return;
+    const t = this.context.currentTime,
+      p = this.gain.gain;
+    this.duckUntil = Math.max(this.duckUntil, t + seconds);
+    p.cancelScheduledValues(t);
+    p.setTargetAtTime(clamp(amount), t, 0.02);
+    p.setTargetAtTime(1, this.duckUntil, 0.19);
+  }
+  stop() {
+    this.generation++;
+    this.playing = false;
+    clearInterval(this.timer);
+    clearTimeout(this.fadeTimer);
+    const now = this.context.currentTime;
+    for (const layer of this.layers) {
+      layer.tap.gain.cancelScheduledValues(now);
+      layer.tap.gain.setTargetAtTime(0, now, 0.003);
+    }
+    for (const s of this.sources) s.stop(now + 0.024);
+    for (const s of this.sequences) s.seq.stop();
+    this.sequences = [];
+    this.deck?.dispose();
+    this.mixer?.dispose();
+    this.deck = undefined;
+    this.mixer = undefined;
+    this.sources.clear();
+    this.layers = [];
+    this.holdUntil = 0;
+    this.duckUntil = 0;
+    this.pending.clear();
+  }
+  dispose() {
+    this.stop();
+    this.song = undefined;
+    this.overlay = undefined;
+    const gain = this.gain;
+    setTimeout(() => gain.disconnect(), 40);
+    this.buffers.clear();
+    this.bytes = 0;
+  }
+}

@@ -1,10 +1,26 @@
+import type { SongChannel, SongNote } from './types.js';
 import { decibelsToGain, mergeInstrument, PATCHES } from './patches.js';
 
 import type { Instrument, InstrumentSends, RowEffects, SampleName, SongSource } from './types.js';
 
 const NOTE_NAMES: Readonly<Record<string, number>> = {
-  C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5,
-  'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11,
+  C: 0,
+  'C#': 1,
+  Db: 1,
+  D: 2,
+  'D#': 3,
+  Eb: 3,
+  E: 4,
+  F: 5,
+  'F#': 6,
+  Gb: 6,
+  G: 7,
+  'G#': 8,
+  Ab: 8,
+  A: 9,
+  'A#': 10,
+  Bb: 10,
+  B: 11,
 };
 
 export const DEFAULT_NOTE_VELOCITY = 0.8;
@@ -39,7 +55,8 @@ export function humanizeUnit(...values: readonly number[]): number {
 
 function nameSeed(name: string): number {
   let seed = 0;
-  for (let index = 0; index < name.length; index += 1) seed = (Math.imul(seed, 31) + name.charCodeAt(index)) | 0;
+  for (let index = 0; index < name.length; index += 1)
+    seed = (Math.imul(seed, 31) + name.charCodeAt(index)) | 0;
   return seed;
 }
 
@@ -86,23 +103,50 @@ export interface CompiledSong {
 }
 
 function validateEffects(effects: RowEffects): void {
-  const bounds = { grace: [1, 1], bendCents: [-1200, 1200], vibratoDelay: [0, 4], legatoMs: [0, 200],
-    delay: [0, 0.99], retrigger: [1, 8], slideCents: [-1200, 1200], vibratoCents: [0, 100], endVolume: [0, 2] } as const;
+  const bounds = {
+    grace: [1, 1],
+    bendCents: [-1200, 1200],
+    vibratoDelay: [0, 4],
+    legatoMs: [0, 200],
+    delay: [0, 0.99],
+    retrigger: [1, 8],
+    slideCents: [-1200, 1200],
+    vibratoCents: [0, 100],
+    endVolume: [0, 2],
+  } as const;
   for (const [key, value] of Object.entries(effects)) {
     const range = bounds[key as keyof RowEffects];
-    if (!Object.hasOwn(bounds, key) || !Number.isFinite(value) || value < range[0] || value > range[1]
-      || (key === 'retrigger' && !Number.isInteger(value))) throw new Error('Invalid tracker effect ' + key);
+    if (
+      !Object.hasOwn(bounds, key) ||
+      !Number.isFinite(value) ||
+      value < range[0] ||
+      value > range[1] ||
+      (key === 'retrigger' && !Number.isInteger(value))
+    )
+      throw new Error('Invalid tracker effect ' + key);
   }
 }
 
 function clock(song: SongSource) {
-  if (![song.loopBars, song.beatsPerBar, song.stepsPerBeat].every(n => Number.isSafeInteger(n) && n > 0)
-    || song.loopBars > 65536 || !(song.bpm >= 20 && song.bpm <= 400)) throw new Error('Invalid tracker grid');
+  if (
+    ![song.loopBars, song.beatsPerBar, song.stepsPerBeat].every((n) => Number.isSafeInteger(n) && n > 0) ||
+    song.loopBars > 65536 ||
+    !(song.bpm >= 20 && song.bpm <= 400)
+  )
+    throw new Error('Invalid tracker grid');
   const meters = song.meter ?? [];
   let previous = -1;
   for (const [bar, beats, unit] of meters) {
-    if (!Number.isInteger(bar) || bar <= previous || bar >= song.loopBars || !Number.isInteger(beats) || beats < 1
-      || ![2, 4, 8, 16].includes(unit) || (4 * song.stepsPerBeat) % unit !== 0) throw new Error('Invalid meter');
+    if (
+      !Number.isInteger(bar) ||
+      bar <= previous ||
+      bar >= song.loopBars ||
+      !Number.isInteger(beats) ||
+      beats < 1 ||
+      ![2, 4, 8, 16].includes(unit) ||
+      (4 * song.stepsPerBeat) % unit !== 0
+    )
+      throw new Error('Invalid meter');
     previous = bar;
   }
   const barSteps = [0];
@@ -115,7 +159,7 @@ function clock(song: SongSource) {
     const change = meters[index];
     if (change && change[0] === bar) {
       beats = change[1];
-      beat = 4 * song.stepsPerBeat / change[2];
+      beat = (4 * song.stepsPerBeat) / change[2];
       grid.push({ step: lengthSteps, beat });
       index++;
     }
@@ -123,12 +167,21 @@ function clock(song: SongSource) {
     if (lengthSteps > 65536) throw new Error('Invalid tracker grid');
     barSteps.push(lengthSteps);
   }
-  const beatAt = (step: number) => grid.findLast(g => g.step <= step)!.beat;
+  const beatAt = (step: number) => grid.findLast((g) => g.step <= step)!.beat;
   previous = -1;
   for (const [step, value] of song.intensity ?? []) {
-    const g = grid.findLast(entry => entry.step <= step);
-    if (!g || !Number.isInteger(step) || step <= previous || step >= lengthSteps || !Number.isInteger(value)
-      || value < 0 || value > 3 || (step - g.step) % g.beat !== 0) throw new Error('Invalid tracker intensity');
+    const g = grid.findLast((entry) => entry.step <= step);
+    if (
+      !g ||
+      !Number.isInteger(step) ||
+      step <= previous ||
+      step >= lengthSteps ||
+      !Number.isInteger(value) ||
+      value < 0 ||
+      value > 3 ||
+      (step - g.step) % g.beat !== 0
+    )
+      throw new Error('Invalid tracker intensity');
     previous = step;
   }
   // Integrating 60/BPM gives a logarithm for a linear BPM ramp. Its analytic
@@ -136,24 +189,37 @@ function clock(song: SongSource) {
   const scale = 60 / song.stepsPerBeat;
   const parts = [{ step: 0, seconds: 0, bpm: song.bpm, slope: 0 }];
   const secondsAt = (step: number) => {
-    const part = parts.findLast(p => p.step <= step)!;
+    const part = parts.findLast((p) => p.step <= step)!;
     const delta = step - part.step;
-    return part.seconds + scale * (part.slope === 0 ? delta / part.bpm
-      : Math.log1p(part.slope * delta / part.bpm) / part.slope);
+    return (
+      part.seconds +
+      scale * (part.slope === 0 ? delta / part.bpm : Math.log1p((part.slope * delta) / part.bpm) / part.slope)
+    );
   };
   previous = -1;
   for (const [step, bpm, curve] of song.tempo ?? []) {
-    if (!Number.isInteger(step) || step <= previous || step >= lengthSteps || !Number.isFinite(bpm)
-      || bpm < 20 || bpm > 400 || (curve !== undefined && (curve !== 'linear' || !step))) throw new Error('Invalid tracker tempo');
+    if (
+      !Number.isInteger(step) ||
+      step <= previous ||
+      step >= lengthSteps ||
+      !Number.isFinite(bpm) ||
+      bpm < 20 ||
+      bpm > 400 ||
+      (curve !== undefined && (curve !== 'linear' || !step))
+    )
+      throw new Error('Invalid tracker tempo');
     const last = parts.at(-1)!;
     if (curve) last.slope = (bpm - last.bpm) / (step - last.step);
     parts.push({ step, seconds: secondsAt(step), bpm, slope: 0 });
     previous = step;
   }
   return {
-    lengthSteps, barSteps, beatAt, secondsAt,
+    lengthSteps,
+    barSteps,
+    beatAt,
+    secondsAt,
     stepAt(seconds: number) {
-      const part = parts.findLast(p => p.seconds <= seconds)!;
+      const part = parts.findLast((p) => p.seconds <= seconds)!;
       const delta = (seconds - part.seconds) / scale;
       return part.step + part.bpm * (part.slope === 0 ? delta : Math.expm1(delta * part.slope) / part.slope);
     },
@@ -165,11 +231,20 @@ const bows = new Set(['violins', 'violas', 'cellos', 'cello', 'basses']);
 
 /** Resolve damper and bow marks against the same non-linear clock as the notes.
  * A new pedal point clears the old harmony, including repeated 'down' events. */
-function articulate(song: SongSource, notes: CompiledNote[], timing: ReturnType<typeof clock>): CompiledNote[] {
+function articulate(
+  song: SongSource,
+  notes: CompiledNote[],
+  timing: ReturnType<typeof clock>,
+): CompiledNote[] {
   let previous = -1;
   for (const [step, depth] of song.pedal ?? []) {
-    if (!Number.isInteger(step) || step <= previous || step > timing.lengthSteps ||
-      !['down', 'half', 'up'].includes(depth)) throw new Error('Invalid piano pedal');
+    if (
+      !Number.isInteger(step) ||
+      step <= previous ||
+      step > timing.lengthSteps ||
+      !['down', 'half', 'up'].includes(depth)
+    )
+      throw new Error('Invalid piano pedal');
     previous = step;
   }
   const dramatic = song.kind === 'combat' || song.character === 'combat' || song.character === 'boss';
@@ -184,14 +259,22 @@ function articulate(song: SongSource, notes: CompiledNote[], timing: ReturnType<
       const join = soft && Math.abs((lastBow.get(note.channel) ?? -1) - note.startSeconds) < 0.16;
       lastBow.set(note.channel, end);
       const release = Math.max(0.85, Math.min(1.8, 1.33 + (60 - note.midi) * 0.016));
-      const lowBow = (name === 'basses' || name === 'cellos' || name === 'cello') && note.lengthSteps >= song.stepsPerBeat;
-      return { ...note, releaseSeconds: lowBow ? Math.max(1.5, release) : soft ? release : 0.36, bowJoin: join };
+      const lowBow =
+        (name === 'basses' || name === 'cellos' || name === 'cello') && note.lengthSteps >= song.stepsPerBeat;
+      return {
+        ...note,
+        releaseSeconds: lowBow ? Math.max(1.5, release) : soft ? release : 0.36,
+        bowJoin: join,
+      };
     }
     const off = timing.stepAt(end);
     const pedal = song.pedal?.findLast(([step]) => step < off - 1e-6)?.[1] ?? (soft ? 'down' : 'up');
-    const lift = song.pedal?.find(([step]) => step >= off - 1e-6)?.[0]
-      ?? timing.barSteps.find(step => step >= off - 1e-6) ?? timing.lengthSteps;
-    let hold = Math.max(0, timing.secondsAt(lift) - end) * (pedal === 'down' ? 1 : pedal === 'half' ? 0.5 : 0);
+    const lift =
+      song.pedal?.find(([step]) => step >= off - 1e-6)?.[0] ??
+      timing.barSteps.find((step) => step >= off - 1e-6) ??
+      timing.lengthSteps;
+    let hold =
+      Math.max(0, timing.secondsAt(lift) - end) * (pedal === 'down' ? 1 : pedal === 'half' ? 0.5 : 0);
     let release = soft ? Math.max(1.1, Math.min(2.8, 1.91 + (60 - note.midi) * 0.033)) : 0.44;
     for (let i = index + 1; i < notes.length; i++) {
       const next = notes[i]!;
@@ -209,14 +292,51 @@ function articulate(song: SongSource, notes: CompiledNote[], timing: ReturnType<
   });
 }
 
-export function compileSong(song: SongSource, options:{themes?:SongSource['patterns'];conditions?:readonly string[]}={}): CompiledSong {
+/** Arpeggiate only the pitches and duration supplied by the author. */
+export function arpeggiate(rows: readonly SongNote[], options: SongChannel['arp']): readonly SongNote[] {
+  if (!options) return rows;
+  const { every, order = 'up', gate = 1 } = options;
+  if (!Number.isSafeInteger(every) || every < 1 || !(gate > 0 && gate <= 1))
+    throw Error('Invalid arpeggiator interval or gate');
+  const groups = new Map<number, SongNote[]>();
+  for (const row of rows) {
+    const group = groups.get(row[0]) ?? [];
+    group.push(row);
+    groups.set(row[0], group);
+  }
+  const result: SongNote[] = [];
+  for (const [step, group] of groups) {
+    group.sort((a, b) => noteMidi(a[1]) - noteMidi(b[1]));
+    if (order === 'down') group.reverse();
+    const span = Math.max(...group.map((n) => n[2]));
+    if (!Number.isSafeInteger(span) || span > 65536) throw Error('Invalid arpeggiator span');
+    for (let delta = 0; delta < span; delta += every) {
+      const held = group.filter((n) => n[2] > delta);
+      const cycle = order === 'bounce' ? [...held, ...held.slice(1, -1).reverse()] : held;
+      const [, pitch, length, velocity, effects] = cycle[(delta / every) % cycle.length]!;
+      result.push([
+        step + delta,
+        pitch,
+        Math.min(length - delta, Math.max(1, Math.round(every * gate))),
+        velocity,
+        effects,
+      ]);
+    }
+  }
+  return result;
+}
+
+export function compileSong(
+  song: SongSource,
+  options: { themes?: SongSource['patterns']; conditions?: readonly string[] } = {},
+): CompiledSong {
   const secondsPerStep = 60 / song.bpm / song.stepsPerBeat;
   const timing = clock(song);
   const { lengthSteps } = timing;
   const songGain = decibelsToGain(song.masterGainDb);
   const channels: CompiledChannel[] = [];
   const notes: CompiledNote[] = [];
-  const piano = song.sharedPulse ? song.channels.find(c => c.sample && pianos.has(c.sample)) : undefined;
+  const piano = song.sharedPulse ? song.channels.find((c) => c.sample && pianos.has(c.sample)) : undefined;
   song.channels.forEach((channel, channelIndex) => {
     const atPiano = piano && channel.sample && pianos.has(channel.sample);
     if (channel.articulation !== undefined && !['short', 'oneShot'].includes(channel.articulation)) {
@@ -225,9 +345,25 @@ export function compileSong(song: SongSource, options:{themes?:SongSource['patte
     const base = PATCHES[channel.patch];
     if (!base) throw new Error(`Song ${song.name} uses unknown patch ${channel.patch}`);
     const instrument = mergeInstrument(base, channel.instrument);
-    if (!Number.isFinite(channel.vol) || channel.vol < 0 || Math.abs(channel.pan ?? 0)>1) throw new Error('Invalid mix on channel '+channelIndex);
-    if (channel.layer !== undefined && ![0, 1, 2, 3].includes(channel.layer)) throw new Error('Invalid tracker layer');
-    if (channel.chokeGroup !== undefined && (!Number.isSafeInteger(channel.chokeGroup) || channel.chokeGroup < 1)) {
+    for (const layer of instrument.oscillators) {
+      if (
+        layer.table &&
+        (!layer.table.length ||
+          layer.table.length > 8 ||
+          layer.table.some((frame) => !frame.length || frame.length > 256 || !frame.every(Number.isFinite)))
+      )
+        throw Error('Invalid wavetable on channel ' + channelIndex);
+      if (layer.fm && (!(layer.fm.ratio > 0) || !(layer.fm.decay > 0) || !(layer.fm.index >= 0)))
+        throw Error('Invalid FM on channel ' + channelIndex);
+    }
+    if (!Number.isFinite(channel.vol) || channel.vol < 0 || Math.abs(channel.pan ?? 0) > 1)
+      throw new Error('Invalid mix on channel ' + channelIndex);
+    if (channel.layer !== undefined && ![0, 1, 2, 3].includes(channel.layer))
+      throw new Error('Invalid tracker layer');
+    if (
+      channel.chokeGroup !== undefined &&
+      (!Number.isSafeInteger(channel.chokeGroup) || channel.chokeGroup < 1)
+    ) {
       throw new Error('Invalid choke group');
     }
     let take = (channel.pan ?? 0) > 0 ? 1 : 0;
@@ -241,32 +377,56 @@ export function compileSong(song: SongSource, options:{themes?:SongSource['patte
     });
     let patternOffset = 0;
     for (const ref of channel.patterns) {
-      const entry=typeof ref==='string'?{name:ref}:ref;
-      const patternName=entry.name;
+      const entry = typeof ref === 'string' ? { name: ref } : ref;
+      const patternName = entry.name;
       const pattern = song.patterns[patternName] ?? options.themes?.[patternName];
       if (!pattern) throw new Error(`Song ${song.name} references missing pattern ${patternName}`);
       if (!Number.isInteger(pattern.steps) || pattern.steps <= 0) throw new Error('Invalid pattern length');
-      if(entry.when && !options.conditions?.includes(entry.when)){patternOffset+=pattern.steps; continue}
-      for (const [step, note, length, velocity = DEFAULT_NOTE_VELOCITY, effects] of pattern.notes) {
+      if (entry.when && !options.conditions?.includes(entry.when)) {
+        patternOffset += pattern.steps;
+        continue;
+      }
+      for (const [step, note, length, velocity = DEFAULT_NOTE_VELOCITY, effects] of arpeggiate(
+        pattern.notes,
+        channel.arp,
+      )) {
         if (effects !== undefined) {
-          if (!channel.sample || !effects || typeof effects !== 'object' || Array.isArray(effects)) throw new Error('Effects require a sample');
+          if (!effects || typeof effects !== 'object' || Array.isArray(effects))
+            throw new Error('Invalid note effects');
+          if (
+            !channel.sample &&
+            (effects.grace || effects.legatoMs || effects.vibratoCents || effects.vibratoDelay)
+          )
+            throw Error('Grace, sample legato and per-note vibrato require a sample');
           validateEffects(effects);
         }
-        if (channel.sample && (!Number.isInteger(step) || step < 0 || !Number.isInteger(length) || length < 1
-          || step + length > pattern.steps || !(velocity >= 0 && velocity <= 1))) throw new Error('Invalid sample note');
+        if (
+          !Number.isInteger(step) ||
+          step < 0 ||
+          !Number.isInteger(length) ||
+          length < 1 ||
+          step + length > pattern.steps ||
+          !(velocity >= 0 && velocity <= 1)
+        )
+          throw new Error('Invalid sample note');
         const absolute = patternOffset + step;
         if (absolute >= lengthSteps) continue;
         const delay = (absolute % 2 === 1 ? song.swing : 0) + (effects?.delay ?? 0);
-        const midi = noteMidi(note)+(entry.transpose??0);
+        const midi = noteMidi(note) + (entry.transpose ?? 0);
         const count = effects?.retrigger ?? 1;
         if (delay >= length || midi < 0 || midi > 127) throw new Error('Invalid pitch or delay');
         const span = (length - (effects?.delay ?? 0)) / count;
         for (let hit = 0; hit < count; hit++) {
           const position = absolute + delay + hit * span;
           notes.push({
-            take: 1 + take++, channel: channelIndex, step: absolute, lengthSteps: length, effects, midi,
+            take: 1 + take++,
+            channel: channelIndex,
+            step: absolute,
+            lengthSteps: length,
+            effects,
+            midi,
             frequency: 440 * 2 ** ((midi - 69) / 12),
-            velocity: Math.max(0, Math.min(1, velocity*(entry.velocity??1))),
+            velocity: Math.max(0, Math.min(1, velocity * (entry.velocity ?? 1))),
             startSeconds: timing.secondsAt(position),
             durationSeconds: timing.secondsAt(position + span) - timing.secondsAt(position),
           });
@@ -275,7 +435,10 @@ export function compileSong(song: SongSource, options:{themes?:SongSource['patte
       patternOffset += pattern.steps;
     }
   });
-  notes.sort((left, right) => left.startSeconds - right.startSeconds || left.channel - right.channel || left.midi - right.midi);
+  notes.sort(
+    (left, right) =>
+      left.startSeconds - right.startSeconds || left.channel - right.channel || left.midi - right.midi,
+  );
   return {
     source: song,
     secondsPerStep,
@@ -288,18 +451,40 @@ export function compileSong(song: SongSource, options:{themes?:SongSource['patte
 }
 
 /** Humanised timing offset (seconds) and velocity for one note on one pass. */
-export function humanizeNote(song: CompiledSong, note: CompiledNote, pass: number): { offsetSeconds: number; velocity: number } {
+export function humanizeNote(
+  song: CompiledSong,
+  note: CompiledNote,
+  pass: number,
+): { offsetSeconds: number; velocity: number } {
   const amount = song.source.humanize ?? 1;
   const sample = song.channels[note.channel]?.sample;
-  const locked = song.source.channels[note.channel]?.locked || sample && (song.source.character === 'boss' || song.source.character === 'combat' || song.source.kind === 'combat')
-    && ['kick', 'snare', 'drum', 'floor', 'timpani', 'hat', 'crash', 'lowtom', 'hightom', 'mute', 'picked', 'riff'].includes(sample);
+  const locked =
+    song.source.channels[note.channel]?.locked ||
+    (sample &&
+      (song.source.character === 'boss' ||
+        song.source.character === 'combat' ||
+        song.source.kind === 'combat') &&
+      [
+        'kick',
+        'snare',
+        'drum',
+        'floor',
+        'timpani',
+        'hat',
+        'crash',
+        'lowtom',
+        'hightom',
+        'mute',
+        'picked',
+        'riff',
+      ].includes(sample));
   const { timingMs, velocity } = song.channels[note.channel]!.instrument.humanize;
   const drift = song.source.sharedPulse
     ? humanizeUnit(song.seed, note.step, pass) * 12
     : humanizeUnit(song.seed, note.channel, note.step, note.midi, pass) * timingMs;
   const dynamics = humanizeUnit(song.seed ^ 0x5bd1e995, note.channel, note.step, note.midi, pass);
   return {
-    offsetSeconds: locked ? 0 : drift * amount / 1000,
+    offsetSeconds: locked ? 0 : (drift * amount) / 1000,
     velocity: Math.max(0.05, Math.min(1, note.velocity * (1 + dynamics * velocity * amount))),
   };
 }
@@ -313,12 +498,13 @@ export interface ScheduledVoice {
   readonly velocity: number;
   /** True for notes re-entered mid-way when resuming from a saved position. */
   readonly resumed: boolean;
-  readonly elapsed?:number;
+  readonly elapsed?: number;
 }
 
 export interface SequencerHost {
   currentTime(): number;
   playVoice(voice: ScheduledVoice): void;
+  automate?(at: number, fromStep: number): void;
   setIntensity?(level: number, at: number, beatSeconds: number): void;
   setInterval(callback: () => void, milliseconds: number): unknown;
   clearInterval(handle: unknown): void;
@@ -358,8 +544,12 @@ export class Sequencer {
     private readonly tickMilliseconds = 250,
   ) {}
 
-  get playing(): boolean { return this.song !== null && !this.ended; }
-  get currentSong(): CompiledSong | null { return this.song; }
+  get playing(): boolean {
+    return this.song !== null && !this.ended;
+  }
+  get currentSong(): CompiledSong | null {
+    return this.song;
+  }
 
   start(song: CompiledSong, options: SequencerStartOptions): void {
     this.stop();
@@ -377,6 +567,7 @@ export class Sequencer {
       if (level !== undefined) this.host.setIntensity?.(level, options.at, 0.03);
       this.resumeSustainedNotes(fromSeconds);
     }
+    this.host.automate?.(options.at, fromStep);
     this.tick();
     if (!this.ended) this.timer = this.host.setInterval(() => this.tick(), this.tickMilliseconds);
   }
@@ -411,15 +602,21 @@ export class Sequencer {
     const end = this.loop ? Number.POSITIVE_INFINITY : this.origin + song.lengthSeconds;
     const limit = Math.min(horizon, end);
     // A throttled tab may miss an entire window. Never replay a burst of stale attacks.
-    if(this.cursor < this.host.currentTime() - 0.1) this.cursor=this.host.currentTime();
+    if (this.cursor < this.host.currentTime() - 0.1) this.cursor = this.host.currentTime();
     while (this.cursor < limit) {
       const pass = Math.max(0, Math.floor((this.cursor - this.origin) / song.lengthSeconds + 1e-9));
       const passStart = this.origin + pass * song.lengthSeconds;
+      if (pass > 0 && Math.abs(this.cursor - passStart) < 1e-7 && this.cursor > this.startAt)
+        this.host.automate?.(passStart, 0);
       const windowEnd = Math.min(limit, passStart + song.lengthSeconds);
       for (const [step, level] of song.source.intensity ?? []) {
         const at = passStart + song.secondsAt(step);
         if (at >= this.cursor && at < windowEnd) {
-          this.host.setIntensity?.(level, at, song.secondsAt(step + song.beatAt(step)) - song.secondsAt(step));
+          this.host.setIntensity?.(
+            level,
+            at,
+            song.secondsAt(step + song.beatAt(step)) - song.secondsAt(step),
+          );
         }
       }
       for (const note of song.notes) {
@@ -453,16 +650,17 @@ export class Sequencer {
     const song = this.song!;
     for (const note of song.notes) {
       if (note.startSeconds >= fromSeconds) break;
-      const channel=song.source.channels[note.channel]!;
-      if (channel.articulation || (!channel.sample && song.channels[note.channel]!.instrument.oneShot)) continue;
-      const remaining = note.startSeconds + note.durationSeconds + (note.holdSeconds??0) - fromSeconds;
+      const channel = song.source.channels[note.channel]!;
+      if (channel.articulation || (!channel.sample && song.channels[note.channel]!.instrument.oneShot))
+        continue;
+      const remaining = note.startSeconds + note.durationSeconds + (note.holdSeconds ?? 0) - fromSeconds;
       if (remaining < RESUME_MINIMUM_SECONDS) continue;
       this.host.playVoice({
         note,
         channel: song.channels[note.channel]!,
         start: this.startAt,
         duration: remaining,
-        elapsed: fromSeconds-note.startSeconds,
+        elapsed: fromSeconds - note.startSeconds,
         velocity: note.velocity,
         resumed: true,
       });
@@ -473,6 +671,6 @@ export class Sequencer {
 /** Drop only marked doubles before both sample preparation and scheduling. */
 export function arrangeForDevice(source: SongSource, cores: number, gib?: number): SongSource {
   if (cores > 4 && (gib === undefined || gib > 4)) return source;
-  const channels = source.channels.filter(channel => !channel.optional);
+  const channels = source.channels.filter((channel) => !channel.optional);
   return channels.length ? { ...source, channels } : source;
 }

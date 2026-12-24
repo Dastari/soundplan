@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Soundplan · Listening room</title>
+  <link rel="stylesheet" href="/studio/style.css" />
+  <header>
+    <div class="brand">
+      <svg
+        aria-hidden="true"
+        width="42"
+        height="32"
+        viewBox="0 0 42 32"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="4"
+      >
+        <path d="M2 10v12m7-20v28m7-23v18m7-14v10m7-17v24m7-16v8" /></svg
+      >Soundplan
+    </div>
+    <span>Listening room</span>
+    <a id="download" download>Song JSON ↓</a>
+  </header>
+  <main>
+    <aside>
+      <h2>Scores</h2>
+      <nav aria-label="Example scores"></nav>
+    </aside>
+    <section>
+      <h1>Loading scores…</h1>
+      <div class="transport">
+        <button id="play" disabled>▶ Play</button>
+        <button id="stop" disabled>■ Stop</button>
+        <output id="time"></output>
+        <label
+          >Render
+          <select id="mode">
+            <option value="phrases">Recorded phrases</option>
+            <option value="notes">Tracker notes</option>
+          </select></label
+        >
+      </div>
+      <div class="compare">
+        <button id="ab" disabled>A · Original</button>
+        <button id="rendered" aria-pressed="true">B · Soundplan</button>
+        <label id="levelControl"
+          >Intensity <input id="level" type="range" min="0" max="1" step="0.01" value="1"
+        /></label>
+        <button id="attack" hidden>Attack!</button>
+        <small id="missing" hidden>Place the reference MP3s in references/ to enable A.</small>
+      </div>
+      <div class="scrub">
+        <input aria-label="Playback position" type="range" step=".01" value="0" id="seek" />
+      </div>
+      <div class="stats"><span id="bar"></span><span id="status" role="status"></span></div>
+      <div id="tracks"></div>
+      <footer>
+        Each row shows a channel’s pitches over time. Select M to mute or S to solo. Click a lane to seek.
+      </footer>
+    </section>
+  </main>
+  <script type="module" src="/studio/player.js"></script>
+</html>

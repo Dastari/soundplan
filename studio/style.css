@@ -1,0 +1,290 @@
+:root {
+  --paper: #e3eef1;
+  --ink: #132c3e;
+  --panel: #19374a;
+  --accent: #ae412c;
+  --line: #afc7ce;
+  --rail: 174px;
+  font:
+    16px system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header,
+main {
+  max-width: 1500px;
+  margin: auto;
+  padding: 0 4vw;
+}
+header,
+.brand,
+.transport,
+.stats,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  height: 84px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-right: 15px;
+}
+.brand svg {
+  color: var(--accent);
+}
+a {
+  margin-left: auto;
+  color: inherit;
+  font-weight: 600;
+}
+button,
+select {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+button:hover,
+button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #da5428;
+  outline-offset: 3px;
+}
+main {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 4vw;
+  padding-top: 36px;
+}
+h2 {
+  font-size: 15px;
+  margin: 0 0 14px 10px;
+}
+nav {
+  display: grid;
+  gap: 2px;
+}
+nav button {
+  white-space: nowrap;
+  display: flex;
+  gap: 12px;
+  text-align: left;
+  padding: 13px 10px;
+  font-size: 15px;
+  border-color: transparent;
+}
+nav button span {
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+nav button[aria-current='true'],
+#play {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+}
+#play:hover {
+  background: #8c3324;
+}
+h1 {
+  margin: 0 0 22px;
+  font-size: clamp(28px, 4vw, 54px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.transport {
+  flex-wrap: wrap;
+}
+.transport button {
+  min-width: 95px;
+}
+output {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+label {
+  margin-left: auto;
+}
+select {
+  margin-left: 4px;
+}
+.scrub {
+  margin: 18px 0 6px;
+}
+input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+}
+.stats {
+  font-size: 14px;
+  justify-content: space-between;
+  margin: 8px 0 18px;
+  min-height: 22px;
+}
+#tracks {
+  border-radius: 9px;
+  overflow: hidden;
+  position: relative;
+  background: var(--panel);
+  color: white;
+  --position: 0;
+}
+#tracks:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--rail) + (100% - var(--rail)) * var(--position));
+  width: 2px;
+  background: #ffeeb7;
+  pointer-events: none;
+}
+.track {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  align-items: stretch;
+  border-bottom: 1px solid #426477;
+}
+.controls {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #224558;
+}
+.controls strong {
+  width: 100%;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tint);
+}
+.controls button {
+  font-size: 13px;
+  min-width: 28px;
+  padding: 4px;
+  border-color: #668b9e;
+}
+.controls button[aria-pressed='true'] {
+  background: #ffe2a0;
+  color: var(--ink);
+}
+.meter {
+  height: 6px;
+  flex: 1;
+  background: #132c3e;
+}
+.meter b {
+  display: block;
+  background: var(--tint);
+  height: 100%;
+  width: 0;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 76px;
+  min-height: 76px;
+  cursor: crosshair;
+}
+.track:only-child canvas {
+  min-height: 250px;
+}
+footer {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 17px 0 36px;
+}
+@media (max-width: 850px) {
+  main {
+    display: block;
+    padding-top: 16px;
+  }
+  nav {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 12px;
+  }
+  h2 {
+    display: none;
+  }
+  h1 {
+    margin-top: 10px;
+  }
+  header {
+    height: 68px;
+  }
+  header > span {
+    display: none;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  label {
+    margin-left: 0;
+  }
+  .transport {
+    gap: 8px;
+  }
+  .transport button {
+    min-width: 74px;
+    padding: 8px;
+  }
+  .stats {
+    font-size: 12px;
+  }
+  :root {
+    --rail: 126px;
+  }
+  .controls {
+    padding: 8px;
+  }
+}
+.compare {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.compare button {
+  font-size: 14px;
+  padding: 7px 11px;
+}
+#level {
+  width: 112px;
+  vertical-align: middle;
+}
+#attack {
+  background: #ae412c;
+  color: white;
+}
+select {
+  max-width: 100%;
+}

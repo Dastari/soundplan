@@ -1,111 +1,181 @@
-import {decodeClip} from './decode.js';
-import type {CompiledSong,ScheduledVoice} from './sequencer.js';
+import { decodeClip } from './decode.js';
+import type { CompiledSong, ScheduledVoice } from './sequencer.js';
 
 export interface Zone {
- file:string; root:number; min:number; offset?:number; loop?:[number,number]; cents?:number;
+  file: string;
+  root: number;
+  min: number;
+  offset?: number;
+  loop?: [number, number];
+  cents?: number;
 }
-export type InstrumentMap=Record<string,{alias?:string; zones?:Zone[]; attack:number; release:number}>;
+export type InstrumentMap = Record<
+  string,
+  { alias?: string; zones?: Zone[]; attack: number; release: number }
+>;
 
-export function sampleZone(map:InstrumentMap,name:string,midi:number,velocity:number,take=1){
- const def=map[name];
- const zones=def?.alias?map[def.alias]?.zones:def?.zones;
- if(!def || !zones?.length)throw Error('Unknown sample instrument '+name);
- const root=zones.reduce((best,z)=>Math.abs(z.root-midi)<Math.abs(best-midi)?z.root:best,zones[0]!.root);
- const roots=zones.filter(z=>z.root===root);
- const layer=roots.reduce((best,z)=>z.min<=velocity?Math.max(best,z.min):best,Math.min(...roots.map(z=>z.min)));
- const takes=roots.filter(z=>z.min===layer);
- const zone=takes[(take-1)%takes.length]!;
- return {...zone,offset:zone.offset??0,instrument:{attack:def.attack,release:def.release,loop:zone.loop}};
+export function sampleZone(map: InstrumentMap, name: string, midi: number, velocity: number, take = 1) {
+  const def = map[name];
+  const zones = def?.alias ? map[def.alias]?.zones : def?.zones;
+  if (!def || !zones?.length) throw Error('Unknown sample instrument ' + name);
+  const root = zones.reduce(
+    (best, z) => (Math.abs(z.root - midi) < Math.abs(best - midi) ? z.root : best),
+    zones[0]!.root,
+  );
+  const roots = zones.filter((z) => z.root === root);
+  const layer = roots.reduce(
+    (best, z) => (z.min <= velocity ? Math.max(best, z.min) : best),
+    Math.min(...roots.map((z) => z.min)),
+  );
+  const takes = roots.filter((z) => z.min === layer);
+  const zone = takes[(take - 1) % takes.length]!;
+  return {
+    ...zone,
+    offset: zone.offset ?? 0,
+    instrument: { attack: def.attack, release: def.release, loop: zone.loop },
+  };
 }
 
-export class SampleBank{
- private readonly loading=new Map<string,Promise<void>>();
- private readonly decoded=new Map<string,AudioBuffer>();
- private readonly waiting:Array<()=>void>=[];
- private running=0;
- private readonly lengths=new Map<string,number>();
- private voices:{group:number|undefined; owner:Set<AudioScheduledSourceNode>;end:number;stop:number;peak:number;trim:GainNode}[]=[];
- peakVoices=0;steals=0;dropped=0;
- constructor(readonly map:InstrumentMap={},readonly resolve:(file:string)=>string=file=>file){}
- zone(name:string,midi:number,velocity:number,take=1){return sampleZone(this.map,name,midi,velocity,take)}
- get decodedBytes(){let total=0;for(const b of this.decoded.values())total+=b.length*b.numberOfChannels*4;return total}
- files(song:CompiledSong){
-  const needed=new Set<string>();
-  for(const n of song.notes){
-    const sample=song.channels[n.channel]!.sample;
-    if(!sample)continue;
-    needed.add(this.zone(sample,n.midi,n.velocity,n.take).file);
-    if(sample==='grand'&&this.map.keyOff)needed.add(this.zone('keyOff',n.midi,1).file);
+export class SampleBank {
+  private readonly loading = new Map<string, Promise<void>>();
+  private readonly decoded = new Map<string, AudioBuffer>();
+  private readonly waiting: Array<() => void> = [];
+  private running = 0;
+  private readonly lengths = new Map<string, number>();
+  private voices: {
+    group: number | undefined;
+    owner: Set<AudioScheduledSourceNode>;
+    end: number;
+    stop: number;
+    peak: number;
+    trim: GainNode;
+  }[] = [];
+  peakVoices = 0;
+  steals = 0;
+  dropped = 0;
+  constructor(
+    readonly map: InstrumentMap = {},
+    readonly resolve: (file: string) => string = (file) => file,
+  ) {}
+  zone(name: string, midi: number, velocity: number, take = 1) {
+    return sampleZone(this.map, name, midi, velocity, take);
   }
-  return needed;
- }
- retain(songs:CompiledSong[]){
-   const keep=new Set(songs.flatMap(song=>[...this.files(song)]));
-   for(const file of this.decoded.keys())if(!keep.has(file))this.decoded.delete(file);
- }
- async prepare(context:BaseAudioContext,song:CompiledSong){
-  for(const note of song.notes){
-   const name=song.channels[note.channel]!.sample;
-   if(!name)continue;
-   const z=this.zone(name,note.midi,note.velocity,note.take);
-   const fx=note.effects;
-   const speed=2**((note.midi-z.root+(Math.max(0,fx?.slideCents??0,fx?.bendCents??0)+(fx?.vibratoCents??0))/100)/12);
-   const duration=(note.durationSeconds+(note.holdSeconds??0)+(note.releaseSeconds??z.instrument.release))*speed;
-   const need=z.loop?z.loop[1]+.02:duration+Math.max(z.offset,(fx?.legatoMs??0)/1000)+.05;
-   if(need>(this.lengths.get(z.file)??0)){
-    this.lengths.set(z.file,need);
-    const cached=this.decoded.get(z.file);
-    if(cached && cached.duration<need)this.decoded.delete(z.file);
-   }
+  get decodedBytes() {
+    let total = 0;
+    for (const b of this.decoded.values()) total += b.length * b.numberOfChannels * 4;
+    return total;
   }
-  await Promise.all([...this.files(song)].map(file=>{
-   if(this.decoded.has(file))return;
-   let job=this.loading.get(file);
-   if(!job){
-    job=this.load(context,file).finally(()=>this.loading.delete(file));
-    this.loading.set(file,job);
-   }
-   return job;
-  }));
- }
- private async load(context:BaseAudioContext,file:string){
-   if(this.running>=2)await new Promise<void>(resolve=>this.waiting.push(resolve));
-   else this.running++;
-   try{
-    const response=await fetch(this.resolve(file),{signal:AbortSignal.timeout(20000)});
-    if(!response.ok)throw Error('Missing sample '+file);
-    const raw=await decodeClip(context,await response.arrayBuffer());
-    const frames=Math.ceil((this.lengths.get(file)??Infinity)*raw.sampleRate);
-    if(frames<raw.length){
-     const trimmed=context.createBuffer(raw.numberOfChannels,frames,raw.sampleRate);
-     for(let i=0;i<raw.numberOfChannels;i++)trimmed.copyToChannel(raw.getChannelData(i).subarray(0,frames),i);
-     this.decoded.set(file,trimmed);
-    }else this.decoded.set(file,raw);
-   }finally{
-    const next=this.waiting.shift();if(next)next();else this.running--;
-   }
- }
- release(owner:Set<AudioScheduledSourceNode>){this.voices=this.voices.filter(v=>v.owner!==owner)}
-  play(context: BaseAudioContext, voice: ScheduledVoice, output: AudioNode, sources: Set<AudioScheduledSourceNode>): number {
-    const { note, start, duration, velocity } = voice;
-    const { instrument, root, file, offset } = this.zone(voice.channel.sample!, note.midi, note.velocity, note.take);
-    const buffer = this.decoded.get(file);
-    if (!buffer) { this.dropped++; return start; }
-    // Use audio time, not onended, since the offline renderer schedules ahead.
-    this.voices = this.voices.filter(v => v.stop > start);
-    const group = voice.channel.chokeGroup;
-    if (group) {
-      for (const v of this.voices) if (v.owner === sources && v.group === group) {
-        v.trim.gain.setValueAtTime(1, start);
-        v.trim.gain.linearRampToValueAtTime(0, start + 0.055);
-        v.stop = Math.min(v.stop, start + 0.055);
-        v.group = undefined;
+  files(song: CompiledSong) {
+    const needed = new Set<string>();
+    for (const n of song.notes) {
+      const sample = song.channels[n.channel]!.sample;
+      if (!sample) continue;
+      needed.add(this.zone(sample, n.midi, n.velocity, n.take).file);
+      if (sample === 'grand' && this.map.keyOff) needed.add(this.zone('keyOff', n.midi, 1).file);
+    }
+    return needed;
+  }
+  retain(songs: CompiledSong[]) {
+    const keep = new Set(songs.flatMap((song) => [...this.files(song)]));
+    for (const file of this.decoded.keys()) if (!keep.has(file)) this.decoded.delete(file);
+  }
+  async prepare(context: BaseAudioContext, song: CompiledSong) {
+    for (const note of song.notes) {
+      const name = song.channels[note.channel]!.sample;
+      if (!name) continue;
+      const z = this.zone(name, note.midi, note.velocity, note.take);
+      const fx = note.effects;
+      const speed =
+        2 **
+        ((note.midi -
+          z.root +
+          (Math.max(0, fx?.slideCents ?? 0, fx?.bendCents ?? 0) + (fx?.vibratoCents ?? 0)) / 100) /
+          12);
+      const duration =
+        (note.durationSeconds + (note.holdSeconds ?? 0) + (note.releaseSeconds ?? z.instrument.release)) *
+        speed;
+      const need = z.loop
+        ? z.loop[1] + 0.02
+        : duration + Math.max(z.offset, (fx?.legatoMs ?? 0) / 1000) + 0.05;
+      if (need > (this.lengths.get(z.file) ?? 0)) {
+        this.lengths.set(z.file, need);
+        const cached = this.decoded.get(z.file);
+        if (cached && cached.duration < need) this.decoded.delete(z.file);
       }
     }
+    await Promise.all(
+      [...this.files(song)].map((file) => {
+        if (this.decoded.has(file)) return;
+        let job = this.loading.get(file);
+        if (!job) {
+          job = this.load(context, file).finally(() => this.loading.delete(file));
+          this.loading.set(file, job);
+        }
+        return job;
+      }),
+    );
+  }
+  private async load(context: BaseAudioContext, file: string) {
+    if (this.running >= 2) await new Promise<void>((resolve) => this.waiting.push(resolve));
+    else this.running++;
+    try {
+      const response = await fetch(this.resolve(file), { signal: AbortSignal.timeout(20000) });
+      if (!response.ok) throw Error('Missing sample ' + file);
+      const raw = await decodeClip(context, await response.arrayBuffer());
+      const frames = Math.ceil((this.lengths.get(file) ?? Infinity) * raw.sampleRate);
+      if (frames < raw.length) {
+        const trimmed = context.createBuffer(raw.numberOfChannels, frames, raw.sampleRate);
+        for (let i = 0; i < raw.numberOfChannels; i++)
+          trimmed.copyToChannel(raw.getChannelData(i).subarray(0, frames), i);
+        this.decoded.set(file, trimmed);
+      } else this.decoded.set(file, raw);
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.running--;
+    }
+  }
+  release(owner: Set<AudioScheduledSourceNode>) {
+    this.voices = this.voices.filter((v) => v.owner !== owner);
+  }
+  play(
+    context: BaseAudioContext,
+    voice: ScheduledVoice,
+    output: AudioNode,
+    sources: Set<AudioScheduledSourceNode>,
+  ): number {
+    const { note, start, duration, velocity } = voice;
+    const { instrument, root, file, offset } = this.zone(
+      voice.channel.sample!,
+      note.midi,
+      note.velocity,
+      note.take,
+    );
+    const buffer = this.decoded.get(file);
+    if (!buffer) {
+      this.dropped++;
+      return start;
+    }
+    // Use audio time, not onended, since the offline renderer schedules ahead.
+    this.voices = this.voices.filter((v) => v.stop > start);
+    const group = voice.channel.chokeGroup;
+    if (group) {
+      for (const v of this.voices)
+        if (v.owner === sources && v.group === group) {
+          v.trim.gain.setValueAtTime(1, start);
+          v.trim.gain.linearRampToValueAtTime(0, start + 0.055);
+          v.stop = Math.min(v.stop, start + 0.055);
+          v.group = undefined;
+        }
+    }
     if (this.voices.length >= 40) {
-      const estimate = (v: typeof this.voices[number]) => v.peak * ((v.stop - start) / (v.stop - v.end)) ** 2;
-      const victim = this.voices.filter(v => v.end <= start).sort((a, b) => estimate(a) - estimate(b))[0];
-      if (!victim) { this.dropped++; return start; }
+      const estimate = (v: (typeof this.voices)[number]) =>
+        v.peak * ((v.stop - start) / (v.stop - v.end)) ** 2;
+      const victim = this.voices.filter((v) => v.end <= start).sort((a, b) => estimate(a) - estimate(b))[0];
+      if (!victim) {
+        this.dropped++;
+        return start;
+      }
       victim.trim.gain.setValueAtTime(1, start);
       victim.trim.gain.linearRampToValueAtTime(0, start + 0.08);
       this.voices.splice(this.voices.indexOf(victim), 1);
@@ -124,20 +194,31 @@ export class SampleBank{
       source.loop = true;
       [source.loopStart, source.loopEnd] = instrument.loop;
     }
-    const end = start + duration + (voice.resumed ? 0 : note.holdSeconds ?? 0);
+    const end = start + duration + (voice.resumed ? 0 : (note.holdSeconds ?? 0));
     const release = note.releaseSeconds ?? instrument.release;
     const stop = end + release;
     this.voices.push({ group, owner: sources, end, stop, peak: velocity * voice.channel.level, trim });
     this.peakVoices = Math.max(this.peakVoices, this.voices.length);
     const gain = context.createGain();
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(velocity, start + Math.min(duration / 2, voice.resumed ? 0.22 : note.bowJoin ? 0.085 : instrument.attack));
+    gain.gain.linearRampToValueAtTime(
+      velocity,
+      start + Math.min(duration / 2, voice.resumed ? 0.22 : note.bowJoin ? 0.085 : instrument.attack),
+    );
     gain.gain.linearRampToValueAtTime(velocity * (note.effects?.endVolume ?? 1), end);
     // Approximate a curved release without stepping on the next automation point.
     for (let i = 1; i <= 8; i++) {
-      gain.gain.linearRampToValueAtTime(velocity * (note.effects?.endVolume ?? 1) * (1 - i / 8) ** 2, end + release * i / 8);
+      gain.gain.linearRampToValueAtTime(
+        velocity * (note.effects?.endVolume ?? 1) * (1 - i / 8) ** 2,
+        end + (release * i) / 8,
+      );
     }
-    if (voice.channel.sample === 'grand' && this.map.keyOff && release > 0.6 && end - start < buffer.duration / source.playbackRate.value) {
+    if (
+      voice.channel.sample === 'grand' &&
+      this.map.keyOff &&
+      release > 0.6 &&
+      end - start < buffer.duration / source.playbackRate.value
+    ) {
       const zone = this.zone('keyOff', note.midi, 1);
       const noise = this.decoded.get(zone.file);
       if (noise) {
@@ -153,7 +234,8 @@ export class SampleBank{
       }
     }
     source.detune.setValueAtTime(note.effects?.bendCents ?? 0, start);
-    if (note.effects?.bendCents) source.detune.linearRampToValueAtTime(0, start + Math.min(0.33, duration * 0.43));
+    if (note.effects?.bendCents)
+      source.detune.linearRampToValueAtTime(0, start + Math.min(0.33, duration * 0.43));
     source.detune.linearRampToValueAtTime(note.effects?.slideCents ?? 0, end);
     if (note.effects?.vibratoCents) {
       const lfo = context.createOscillator();
@@ -171,9 +253,12 @@ export class SampleBank{
     source.connect(gain).connect(trim);
     sources.add(source);
     source.onended = () => sources.delete(source);
-    let seek=Math.max(offset,(note.effects?.legatoMs ?? (note.bowJoin ? 110 : 0))/1000)+(voice.elapsed??0)*source.playbackRate.value;
-    if(instrument.loop && seek>=source.loopEnd)seek=source.loopStart+(seek-source.loopStart)%(source.loopEnd-source.loopStart);
-    source.start(start, Math.min(seek,buffer.duration));
+    let seek =
+      Math.max(offset, (note.effects?.legatoMs ?? (note.bowJoin ? 110 : 0)) / 1000) +
+      (voice.elapsed ?? 0) * source.playbackRate.value;
+    if (instrument.loop && seek >= source.loopEnd)
+      seek = source.loopStart + ((seek - source.loopStart) % (source.loopEnd - source.loopStart));
+    source.start(start, Math.min(seek, buffer.duration));
     source.stop(stop);
     return stop;
   }

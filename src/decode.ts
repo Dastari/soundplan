@@ -13,8 +13,8 @@ export function gaplessRange(bytes: ArrayBuffer) {
       const head = i - side - 4;
       if (head < 0 || (view.getUint16(head) & 0xffe7) !== 0xffe3) continue;
       const version = (view.getUint8(head + 1) >> 3) & 3;
-      const mono = (view.getUint8(head + 3) >> 6) === 3;
-      if (version === 1 || side !== (version === 3 ? mono ? 17 : 32 : mono ? 9 : 17)) continue;
+      const mono = view.getUint8(head + 3) >> 6 === 3;
+      if (version === 1 || side !== (version === 3 ? (mono ? 17 : 32) : mono ? 9 : 17)) continue;
       const base = [44100, 48000, 32000][(view.getUint8(head + 2) >> 2) & 3];
       if (!base) continue;
       const rate = base / (version === 3 ? 1 : version === 2 ? 2 : 4);

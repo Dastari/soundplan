@@ -1,12 +1,17 @@
-import type {CueMarkers} from './transitions.js'
-export type PatchName = 'flute' | 'pluck' | 'strings';
+import type { CueMarkers } from './transitions.js';
+export type PatchName = 'flute' | 'pluck' | 'strings' | 'subtractive' | 'wavetable' | 'fm';
 
-/** Oscillator waveforms available to instruments (custom PeriodicWaves are not authored). */
+/** Base waveforms for voices without a wavetable. */
 export type InstrumentWave = 'sine' | 'triangle' | 'sawtooth' | 'square';
 
 /** One oscillator layer of an instrument voice. */
 export interface InstrumentOscillator {
   readonly wave: InstrumentWave;
+  /** Fourier amplitudes starting at the fundamental. Adjacent frames crossfade. */
+  readonly table?: readonly (readonly number[])[];
+  readonly scanHz?: number;
+  /** Frequency modulation in multiples of the carrier. */
+  readonly fm?: { ratio: number; index: number; decay: number };
   /** Frequency multiple of the played note: 1 = unison, 2 = octave up, 2.76 = bell partial. */
   readonly ratio?: number;
   /** Fixed detune in cents; pairs of ±cents make a chorused, "analogue" layer. */
@@ -44,6 +49,7 @@ export interface InstrumentFilter {
   readonly keyTrack: number;
   /** Octaves the cutoff closes at velocity 0 (soft notes are darker, like real instruments). */
   readonly velocityOctaves: number;
+  readonly lfo?: { rateHz: number; cents: number; wave?: InstrumentWave };
 }
 
 export interface InstrumentNoise {
@@ -129,7 +135,13 @@ export interface RowEffects {
 }
 
 export type SampleName = string;
-export type SongNote = readonly [step: number, note: string, length: number, velocity?: number, effects?: RowEffects];
+export type SongNote = readonly [
+  step: number,
+  note: string,
+  length: number,
+  velocity?: number,
+  effects?: RowEffects,
+];
 
 export interface SongPattern {
   readonly steps: number;
@@ -137,6 +149,8 @@ export interface SongPattern {
 }
 
 export interface SongChannel {
+  /** Include this part alongside recorded layers when using Player. */
+  readonly alongside?: boolean;
   /** One-shot and staccato recordings should decay even when a pattern leaves a long gate. */
   readonly articulation?: 'short' | 'oneShot';
   readonly chokeGroup?: number;
@@ -147,11 +161,16 @@ export interface SongChannel {
   readonly layer?: number;
   readonly patch: PatchName;
   readonly vol: number;
-  readonly patterns: readonly (string | {name:string; transpose?:number; velocity?:number; when?:string})[];
-  readonly locked?:boolean;
-  readonly inserts?:readonly Insert[];
-  readonly bus?:string;
-  readonly automation?:Record<string,readonly (readonly [step:number,value:number])[]>;
+  readonly patterns: readonly (
+    | string
+    | { name: string; transpose?: number; velocity?: number; when?: string }
+  )[];
+  readonly locked?: boolean;
+  /** Cycle through overlapping pitches from the same row. */
+  readonly arp?: { every: number; gate?: number; order?: 'up' | 'down' | 'bounce' };
+  readonly inserts?: readonly Insert[];
+  readonly bus?: string;
+  readonly automation?: Record<string, readonly (readonly [step: number, value: number])[]>;
   /** Stereo position -1 … 1; defaults to the patch pan. */
   readonly pan?: number;
   /** Per-channel send levels; default to the patch sends. */
@@ -171,8 +190,14 @@ export interface SongFx {
 }
 
 export interface SongSource {
+  readonly recording?: readonly PhraseLayer[];
+  readonly sections?: readonly Section[];
+  readonly stingers?: Record<string, { file: string; gain: number }>;
   /** Notes sharing a row share one timing gesture. Piano hands also share a seat and sends. */
-  readonly buses?: Record<string,{gain:number;inserts?:readonly Insert[];duckBy?:number;depth?:number}>;
+  readonly buses?: Record<
+    string,
+    { gain: number; inserts?: readonly Insert[]; duckBy?: number; depth?: number }
+  >;
   readonly sharedPulse?: boolean;
   readonly kind?: 'theme' | 'piece' | 'combat' | 'sting';
   /** Repedal at each event even if the depth repeats. Default is one pedal per quiet bar. */
@@ -203,8 +228,37 @@ export interface SongSource {
 }
 
 export type Insert =
- | { type:'eq'; hz:number; db:number; q?:number }
- | { type:'filter'; hz:number; q?:number; depth?:number; rate?:number }
- | { type:'saturation'|'amp'; drive:number; tone?:number }
- | { type:'compressor'; threshold:number; ratio:number }
- | { type:'tremolo'; rate:number; depth:number };
+  | { type: 'eq'; hz: number; db: number; q?: number }
+  | { type: 'filter'; hz: number; q?: number; depth?: number; rate?: number }
+  | { type: 'saturation' | 'amp'; drive: number; tone?: number }
+  | { type: 'compressor'; threshold: number; ratio: number }
+  | { type: 'tremolo'; rate: number; depth: number };
+
+export interface Section {
+  name: string;
+  entry: number;
+  exit: number;
+  repeat?: boolean;
+  transition?: {
+    /** Start opening the layer filters this many beats before their entries, capped at one bar. */
+    leadBeats?: number;
+    accent?: string;
+    holdSeconds?: number;
+    release?: Record<string, { delayBeats: number; fadeBeats: number }>;
+  };
+}
+export interface PhraseLayer {
+  name: string;
+  /** At intensity 0 the layer retains this fraction of its level. */
+  floor: number;
+  threshold?: number;
+  quantize: 'beat' | 'bar' | 'phrase';
+  fadeBeats: number;
+  cutoff?: number;
+  halfTime?: boolean;
+  pan?: number;
+  gain?: number;
+  inserts?: readonly Insert[];
+  automation?: Record<string, readonly (readonly [step: number, value: number])[]>;
+  clips: readonly { step: number; file: string; frames: number; offset?: number }[];
+}
