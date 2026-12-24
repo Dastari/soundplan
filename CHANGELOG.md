@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- Restore the changing sustain under the opening plucks in example 18. The optional recipe matches eleven note envelopes to the original performance.
+- Separate the low bowed line in example 03 and shorten bow releases under the piano. The original notes and recording remain unchanged.
+
 ## 0.7.0
 
 - Choose the alternate take on a sampled note without changing its loudness or the round-robin order of subsequent notes. Existing scores keep automatic selection.

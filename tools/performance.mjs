@@ -20,7 +20,7 @@ for (const [name, source] of [
   const section = base[source];
   map[name] = {
     ...section,
-    zones: section.zones.map((z) => ({ ...z, min: 0, attack: z.min === 0 ? 0.027 : 0.011 })),
+    zones: section.zones.map((z) => ({ ...z, min: 0, attack: z.min === 0 ? 0.027 : 0.011, release: 0.35 })),
   };
 }
 const write = (file, obj) => writeFileSync(file, JSON.stringify(obj, null, 2) + '\n');
@@ -76,6 +76,12 @@ for (const id of ids) {
       ],
     });
   } else if (id.startsWith('18')) {
+    const contacts = read('performance/nylon-expression.json');
+    const part = s.patterns[s.channels[0].patterns[0]];
+    for (const row of part.notes) {
+      const contact = contacts[row[0] + '-' + row[1]];
+      if (contact) row[4] = { ...row[4], ...contact };
+    }
     Object.assign(s.channels[0], {
       sample: 'fingerNylon',
       inserts: [
@@ -85,11 +91,19 @@ for (const id of ids) {
     });
   } else {
     s.articulation = 'flowing';
-    for (const ch of s.channels) {
+    for (const ch of [...s.channels]) {
       ch.inserts = [{ type: 'filter', hz: 5900, q: -2 }];
+      if (ch.sample === 'grand') ch.inserts.unshift({ type: 'eq', hz: 2500, q: 1.1, db: -3 });
       if (!['violins', 'cellos'].includes(ch.sample)) continue;
       ch.sample = ch.sample === 'violins' ? 'bowSection' : 'bowLow';
       ch.articulation = 'bowed';
+      if (ch.sample === 'bowSection') {
+        const part = s.patterns[ch.patterns[0]];
+        const low = part.notes.filter((row) => noteMidi(row[1]) < 60);
+        part.notes = part.notes.filter((row) => noteMidi(row[1]) >= 60);
+        s.patterns.lowerLine = { steps: part.steps, notes: low };
+        s.channels.push({ ...ch, sample: 'bowLow', patterns: ['lowerLine'], vol: 0.57 });
+      }
       ch.inserts.unshift({ type: 'eq', hz: 2800, q: 0.7, db: -7 });
     }
   }

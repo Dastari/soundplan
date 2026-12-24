@@ -91,3 +91,19 @@ The [reproduction commands](COMPOSER.md#performance-recipes) use three existing 
 The solo lead and band-only passes each had 96,000 silent stereo frames before entry. The full arrangement has a piano introduction there. In order of 06 B, 18 and 03, Chromium used 31, 9 and 20 peak simultaneous voices and 74,679,972, 25,940,032 and 95,628,860 decoded bytes. No steals, drops or clipped samples occurred. The three scores have 24, 10 and 3 notes shifted more than four semitones.
 
 The guitar still sounds more detached than the reference. In the first six seconds of 18 the rise is 8.17 dB against 2.78 dB, despite the closer presence. In 03 the bowed texture differs and the presence gap is 3.36 dB. A full listening match would require further work on the transcriptions and isolated takes. The public examples cannot establish how a separate project's private scores sound.
+
+## 0.7.1 opening and chamber passages
+
+The same comparison now gives the following results. Each number is a level or level change in dB. The listening archive includes the isolated bows at mix gain.
+
+| Passage | Measurement | Reference | 0.6.0 | 0.7.1 | Absolute gap |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 18, first 6 s | Rise | 2.78 | 8.17 | 3.46 | 0.68 |
+| 18, first 6 s | Presence | −16.14 | −15.24 | −13.92 | 2.22 |
+| 18, first 19 s | Rise | 9.14 | 9.06 | 8.60 | 0.54 |
+| 18, first 19 s | Presence | −20.34 | −21.87 | −20.55 | 0.21 |
+| 03, 18–24 s | Rise | 4.27 | 3.39 | 5.32 | 1.05 |
+| 03, 18–24 s | Presence | −18.69 | −15.33 | −17.69 | 1.00 |
+| 03, 18–24 s | Treble | −48.36 | −48.71 | −50.99 | 2.63 |
+
+The low guitar note carries across the gap after the fourth contact. The plucks still sound brighter than the original. In the chamber passage the low bows have more body and a shorter tail. The change of bow remains audible in isolation. Chromium used 9 and 19 voices at peak respectively, with 26,611,384 and 94,221,500 bytes of decoded audio. Neither render dropped, stole or clipped a voice.
