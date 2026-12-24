@@ -7,7 +7,8 @@
     "seconds": 36,
     "prompt": "A raw solo piano performance, a dry close stereo studio take of the first 36 seconds of an original cinematic science fiction theme for a human crew seeing a beautiful vast sky for the first time. Acoustic concert grand only. A deeply memorable lyrical opening with a distinctive small rising question and a tender descending answer, a slower independent counter melody below, a recurring warm bittersweet harmonic progression that opens out into hope. Spacious and intimate, clear bass notes, expressive legato, breath between gestures, restrained pedal, moderate slow flowing pulse around 76 bpm. Clear rounded attacks and natural resonance. A continuing performance, moving forwards at the cut. No other instruments, no singing, no ambience.",
     "edit": "320 kb/s MP3",
-    "sha256": "1c48cff205f23870929dc41588f698524dab4b6c750986f018435341efa5be8b"
+    "sha256": "1c48cff205f23870929dc41588f698524dab4b6c750986f018435341efa5be8b",
+    "id": "01"
   },
   {
     "file": "02-theme-piano-v01.mp3",
@@ -17,7 +18,8 @@
     "seconds": 36,
     "prompt": "An unaccompanied close miked concert grand piano performance in a quiet studio. The first 36 seconds of an original space exploration game overture. A clear restrained melody, wistful yet adventurous, recognizable after one hearing, a lilting heartbeat in the bass and a recurring progression of spacious luminous harmonies, with a flowing answer in the inner voice. Soft felted warmth in the middle register, subtle rubato over a pulse of about 84 bpm, a gentle lift as if a small spaceship were leaving its home station, still in motion at the cut. Very clear natural playing, a little pedal, no accompaniment or voices.",
     "edit": "320 kb/s MP3",
-    "sha256": "2fb01ed038fe1dece9604d78c54f864d0f47686795814992549ff59973a5e41c"
+    "sha256": "2fb01ed038fe1dece9604d78c54f864d0f47686795814992549ff59973a5e41c",
+    "id": "02"
   },
   {
     "file": "03-theme-development-v01.mp3",
@@ -48,7 +50,8 @@
       }
     ],
     "edit": "320 kb/s MP3",
-    "sha256": "fe5f5adfc5336511740793cc94dc2308dacf17fe842bb18bbda94d8f0f016c65"
+    "sha256": "fe5f5adfc5336511740793cc94dc2308dacf17fe842bb18bbda94d8f0f016c65",
+    "id": "03"
   },
   {
     "file": "04-deep-space-v01.mp3",
@@ -59,7 +62,8 @@
     "reference": "theme",
     "prompt": "Following this piano performance, a slow deep space variation of the same recognizable melodic question and answer over the same harmony. Solo acoustic grand piano, very few notes, large gaps, breath and silence, sustained low bass notes and a warm restrained melody. Contemplative and consoling, a small crew under an enormous sky, drifting softly without a beat, natural dynamics, barely any room, no accompaniment, no speech, no effects or voices. Come to a gentle close with time for the last sonority to decay.",
     "edit": "320 kb/s MP3",
-    "sha256": "3923aa0b504ae2107367d404cfbce96ce7d5296cec03b6f64118f46bfdd465ce"
+    "sha256": "3923aa0b504ae2107367d404cfbce96ce7d5296cec03b6f64118f46bfdd465ce",
+    "id": "04"
   },
   {
     "file": "05-space-combat-v01.mp3",
@@ -70,7 +74,8 @@
     "reference": "theme",
     "prompt": "Continue from this theme with its urgent space combat variation, the very same recognizable melody and harmonic progression in a faster pulse. Raw instrumental rehearsal, clear separate rhythmic bass, low and high melodic voices with a distinct driving rock drum kit. Huge tightly played palm muted electric guitar attacks and a lyrical distorted guitar lead trading the motif with strings, rapid bass runs, articulate kicks and snare, a strong recurring piano response. Focus and urgency with breathing room. No singing, no effects, no dialogue. A distinct ending on an emphatic downbeat and natural release.",
     "edit": "320 kb/s MP3",
-    "sha256": "c7e1032e3053050a6b19aefe9be478836d36eae1a8f74262443ff1ccad98d8cc"
+    "sha256": "c7e1032e3053050a6b19aefe9be478836d36eae1a8f74262443ff1ccad98d8cc",
+    "id": "05"
   },
   {
     "file": "06-theme-finale-v01.mp3",
@@ -101,7 +106,8 @@
       }
     ],
     "edit": "320 kb/s MP3",
-    "sha256": "e659a18f689d281a24e9d5ec78feef897baecbfecf842644d6af7152eafc7c13"
+    "sha256": "e659a18f689d281a24e9d5ec78feef897baecbfecf842644d6af7152eafc7c13",
+    "id": "06"
   },
   {
     "file": "07-main-theme-v01.mp3",
@@ -111,7 +117,8 @@
     "seconds": 198,
     "prompt": "Join 01, 03 and 06 in order",
     "edit": "320 kb/s MP3",
-    "sha256": "6e2cb8e7d28001ab404dbfc01e47026f34e771b36aef4d05628b8cf9a4071b1e"
+    "sha256": "6e2cb8e7d28001ab404dbfc01e47026f34e771b36aef4d05628b8cf9a4071b1e",
+    "id": "07"
   },
   {
     "file": "10-scifi-a-vast-v01.mp3",
@@ -141,7 +148,8 @@
       }
     ],
     "edit": "320 kb/s MP3",
-    "sha256": "a3c6e57af43ab1a0b45b516314839ecd1a7b256c6c94f8eb3a7bd15160224274"
+    "sha256": "a3c6e57af43ab1a0b45b516314839ecd1a7b256c6c94f8eb3a7bd15160224274",
+    "id": "10"
   },
   {
     "file": "11-scifi-b-pulse-v01.mp3",
@@ -172,7 +180,8 @@
       }
     ],
     "edit": "320 kb/s MP3",
-    "sha256": "5e4508558386ae4990df2fcf6abb73ed84578f1f215263d1e84959c8f2427ba1"
+    "sha256": "5e4508558386ae4990df2fcf6abb73ed84578f1f215263d1e84959c8f2427ba1",
+    "id": "11"
   },
   {
     "file": "12-scifi-c-eerie-v01.mp3",
@@ -203,7 +212,8 @@
       }
     ],
     "edit": "320 kb/s MP3",
-    "sha256": "5a9fbc80f608426500eb078533e4428430b0284765b9ed80a65dfbba4c7348d1"
+    "sha256": "5a9fbc80f608426500eb078533e4428430b0284765b9ed80a65dfbba4c7348d1",
+    "id": "12"
   },
   {
     "file": "13-question-synth-v01.mp3",
@@ -246,7 +256,8 @@
     ],
     "reference": "01-theme-piano-v01.mp3",
     "edit": "Extension only, 320 kb/s MP3",
-    "sha256": "0a69a362cb3a6c2abb37ffad6cbbb0fd4134101ed5d51d5b6bf76a1111fc1aa6"
+    "sha256": "0a69a362cb3a6c2abb37ffad6cbbb0fd4134101ed5d51d5b6bf76a1111fc1aa6",
+    "id": "13"
   },
   {
     "file": "14-return-synth-v01.mp3",
@@ -299,7 +310,8 @@
     ],
     "reference": "06-theme-finale-v01.mp3",
     "edit": "Extension only, 320 kb/s MP3",
-    "sha256": "adb6415ce470a4201696af4a2ba8a948e76f0cf51ca95b0b828877e956ff99f4"
+    "sha256": "adb6415ce470a4201696af4a2ba8a948e76f0cf51ca95b0b828877e956ff99f4",
+    "id": "14"
   },
   {
     "file": "15-relay-synth-v01.mp3",
@@ -352,6 +364,309 @@
     ],
     "reference": "03-theme-development-v01.mp3",
     "edit": "Extension only, 320 kb/s MP3",
-    "sha256": "1100a534de1727f3ebd2c3befbeeeb8591c7845cc10900547e11b6675c5ed193"
+    "sha256": "1100a534de1727f3ebd2c3befbeeeb8591c7845cc10900547e11b6675c5ed193",
+    "id": "15"
+  },
+  {
+    "file": "06-theme-finale-v02b.mp3",
+    "date": "2026-12-25",
+    "model": "OpenAI Sound",
+    "origin": "generated",
+    "prompt": "A new opening for this same performance. Follow the preceding exposed piano coda with a fresh full statement of that very same theme by the same acoustic grand, exact piano sound and room. A single pianist in stereo, clear close sound, resonant bass and a distinct lyrical melody in the upper register. The same key, tempo and harmonic movement, a flowing steady quarter note pulse near 100 BPM felt in half time. Start very quietly. Develop into a compelling, rhythmically driven, increasingly powerful two-handed solo piano performance that leads directly into a heavy rock section AFTER the clip. Absolutely no other sound throughout this passage. No band, guitar, drums or voices. Finish right on the brink of the next downbeat, still in full motion, no fade.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 9.6,
+        "description": "An intimate complete restatement of the short piano theme heard in the previous recording."
+      },
+      {
+        "start": 9.6,
+        "end": 19.2,
+        "description": "The theme unfolds, a gently rolling bass figure under the melody and subtle pedal releases."
+      },
+      {
+        "start": 19.2,
+        "end": 28.8,
+        "description": "The hands trade the response, the inner voice grows and climbs."
+      },
+      {
+        "start": 28.8,
+        "end": 38.4,
+        "description": "Briefly soften and return to the opening melodic shape, now with a more regular pulse."
+      },
+      {
+        "start": 38.4,
+        "end": 48,
+        "description": "Raise the energy, the left hand broad and percussive with the singing line high above it."
+      },
+      {
+        "start": 48,
+        "end": 57.6,
+        "description": "Crescendo to a full, powerful, driving solo grand piano, the theme pushing forward right to the end of the passage."
+      }
+    ],
+    "reference": "06-theme-finale-v01.mp3",
+    "seconds": 130.8,
+    "riffEntry": 52.8,
+    "edit": "Solo piano introduction, rest shortened by 4.8 s, crescendo gain +1.8 dB, last 125 ms overlap with end of 03, append exact PCM of 06 v01, MP3 320 kb/s",
+    "sha256": "bfc4f9a85eb7f320a8d24120bea1e3f8d4cda8152a15fd46e3b98d8cbee44a5d",
+    "pcmFileSha256": "a2ebdebac53fc101bae5b9d222123c3b35f5c9a321cadace18941476df2437f2",
+    "id": "06b"
+  },
+  {
+    "file": "16-violin-synth-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 72,
+    "prompt": "A lyrical violin and synthesizer arrangement of this same instrumental theme. Reprise the very distinct closing solo piano melody, preserving its rising four-note opening gesture, singing reply and harmonic motion. Natural solo violin up close, warm and human, a rounded analogue synthesizer replies in its pauses, a moving low pulse and a wide softly shifting electronic backdrop. E minor and its relative G major, a clear 100 BPM pulse in four, same emotional arc. Change the supporting voicings on each return. Let the violin lead and sing, avoid static fanfares and drones. Instrumental only. No piano or rock band.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 14.4,
+        "description": "Violin alone carries the clear melody of the preceding piano coda above muted synth pulses."
+      },
+      {
+        "start": 14.4,
+        "end": 28.8,
+        "description": "A warm synth voice responds to the bowed line. The bass and a delicate electronic rhythm enter."
+      },
+      {
+        "start": 28.8,
+        "end": 43.2,
+        "description": "The reply opens into a more urgent second subject as the violin climbs."
+      },
+      {
+        "start": 43.2,
+        "end": 57.6,
+        "description": "The two voices swap the tune and counterline over different chord colours."
+      },
+      {
+        "start": 57.6,
+        "end": 72,
+        "description": "Full violin reprise and a soft, unhurried resolution with natural decay."
+      }
+    ],
+    "reference": "06-theme-finale-v01.mp3",
+    "edit": "Extension only, 320 kb/s MP3",
+    "sha256": "508c1fbc119519d0d70661e1d67183d3cfa3da849e1b99e221f7311fb4db51d0",
+    "id": "16"
+  },
+  {
+    "file": "17-string-harmonics-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 72,
+    "prompt": "A very soft eerie chamber string variation of the solo piano reprise at the end of the preceding performance. Keep the contour of its short four-note motif and following answer recognisable in fragments. E minor, 75 BPM in four. Slow bowed clusters that gently pull apart into related harmonies, distant high violin harmonics, soft low viola with an expressive singing line, almost imperceptible bow noise. Subtle movement and rest, like an empty ship with the lights still on. The melody appears delicately between long breaths. Pure acoustic strings, no rhythm section, no voice or ominous hits. Avoid a repeated two-tone figure. End in quiet air.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 14.4,
+        "description": "An exposed viola gives a soft fragment of the preceding piano melody. Shivering high harmonics answer."
+      },
+      {
+        "start": 14.4,
+        "end": 28.8,
+        "description": "Quiet divided strings brush against one another. The answer descends slowly, then a breath."
+      },
+      {
+        "start": 28.8,
+        "end": 43.2,
+        "description": "Cello finds the melodic shape at half speed under floating unsteady harmonics."
+      },
+      {
+        "start": 43.2,
+        "end": 57.6,
+        "description": "A brief clear statement of the original piano tune on a very distant violin above moving bowed harmony."
+      },
+      {
+        "start": 57.6,
+        "end": 72,
+        "description": "The motif breaks apart and recedes to a natural quiet ending."
+      }
+    ],
+    "reference": "06-theme-finale-v01.mp3",
+    "edit": "Extension only, 320 kb/s MP3",
+    "sha256": "d2052df33ae8a966deaa2dc463ea4fbfb43138146261a1fb36ccd71aa980f339",
+    "id": "17"
+  },
+  {
+    "file": "18-classical-guitar-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 72,
+    "prompt": "A lonely intimate solo classical guitar instrumental. The same tender melodic phrase and moving chords heard on the piano just before, now played by a single sensitive classical guitarist on nylon strings in a small quiet room. A wistful science fiction frontier, human and slightly uncanny. E minor to relative G major colour, gentle flexible 75 BPM pulse. Thumb bass and a lyrical clear top melody. The original rising four-note gesture recurs with a different bass and a new answer, natural pauses, a few expressive slides and resonant open strings. No steel strings, no percussion, no vocals, no other instruments. Delicate natural ending.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 14.4,
+        "description": "Begin with the piano theme on solo warm nylon strings. Each melody note has room."
+      },
+      {
+        "start": 14.4,
+        "end": 28.8,
+        "description": "Let the thumb bass take the answer while upper strings ring."
+      },
+      {
+        "start": 28.8,
+        "end": 43.2,
+        "description": "Move the theme into a darker lower register, then leave space."
+      },
+      {
+        "start": 43.2,
+        "end": 57.6,
+        "description": "The high line unfolds gently over a different slowly moving bass voice."
+      },
+      {
+        "start": 57.6,
+        "end": 72,
+        "description": "A final fragile statement of the melody ends on a naturally fading guitar resonance."
+      }
+    ],
+    "reference": "06-theme-finale-v01.mp3",
+    "edit": "Extension only, 320 kb/s MP3",
+    "sha256": "65f4c215b4dc97d266c9f973bbda53c395f1483f839ee29762036ff9be20fa3b",
+    "id": "18"
+  },
+  {
+    "file": "19-riff-combat-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 60,
+    "prompt": "Variation of the unmistakable last solo piano melody of the preceding performance, with its rising four-note gesture and tender answer. Keep that original tune and its harmony moving between E minor and G major. Strict 4/4 at 100 BPM, precisely 25 bars in 60 seconds, first beat at the very start, no rubato. Instrumental only. A strong moving line, never a static fanfare or drone. An urgent high energy combat variation of this exact theme that feels twice as fast. The original heavy palm muted riff returns, fierce syncopated bass and driving live metal drums, tight double kicks on the 200 BPM subdivision. Wide dark synth support with a soaring expressive guitar melody that states the theme rather than constant shredding. Clear separated instruments, crisp attack and deep weight.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 12,
+        "description": "Immediate strong downbeat, low pulsing guitar riff and drums, the familiar piano motif on an expressive electric lead."
+      },
+      {
+        "start": 12,
+        "end": 24,
+        "description": "The riff builds, the original answer moves to a synth as a higher guitar response enters."
+      },
+      {
+        "start": 24,
+        "end": 36,
+        "description": "A half-time breakdown recalls the intimate piano melody above the palm-muted rhythm."
+      },
+      {
+        "start": 36,
+        "end": 48,
+        "description": "Full force return of the driving drums and electric lead, the theme unmistakable."
+      },
+      {
+        "start": 48,
+        "end": 60,
+        "description": "Climactic reply, riff resolves, leave space for tails."
+      }
+    ],
+    "reference": "06-theme-finale-v01.mp3",
+    "edit": "Extension only, 320 kb/s MP3",
+    "sha256": "14a9050b63b13bf090ff2595d9f0772767832b7ba8f1bc0974e43bbabd4f40eb",
+    "id": "19"
+  },
+  {
+    "file": "21-station-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 60,
+    "prompt": "Variation of the unmistakable last solo piano melody of the preceding performance, with its rising four-note gesture and tender answer. Keep that original tune and its harmony moving between E minor and G major. Strict 4/4 at 100 BPM, precisely 25 bars in 60 seconds, first beat at the very start, no rubato. Instrumental only. A strong moving line, never a static fanfare or drone. Warm soft electronic chamber music for a busy frontier station promenade. A relaxed lilting bass, clean electric guitar gently picking the earlier piano tune, quiet brushed electronic ticks, a warm soft keyboard and wide analogue chords. Lively inner motion and rests without dominating conversation. No crowd or background noise.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 12,
+        "description": "A gentle downbeat and a light picked rendering of the original closing tune with the warm bass."
+      },
+      {
+        "start": 12,
+        "end": 24,
+        "description": "The low keyboard replies. A subtle brushed beat and short quiet plucks lift the pulse."
+      },
+      {
+        "start": 24,
+        "end": 36,
+        "description": "The melodic response appears in a slightly brighter register, then room for a breath."
+      },
+      {
+        "start": 36,
+        "end": 48,
+        "description": "The chords change shape and a new bass figure supports the opening gesture."
+      },
+      {
+        "start": 48,
+        "end": 60,
+        "description": "An intimate return to the clear opening melody, ending gently."
+      }
+    ],
+    "reference": "06-theme-finale-v01.mp3",
+    "edit": "Extension only, 320 kb/s MP3",
+    "sha256": "b75d748c17e294b0d13489a8a876a1141e40b2e11d17f61d5908555414ea0b91",
+    "id": "21"
+  },
+  {
+    "file": "22-quantum-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 60,
+    "prompt": "Variation of the unmistakable last solo piano melody of the preceding performance, with its rising four-note gesture and tender answer. Keep that original tune and its harmony moving between E minor and G major. Strict 4/4 at 100 BPM, precisely 25 bars in 60 seconds, first beat at the very start, no rubato. Instrumental only. A strong moving line, never a static fanfare or drone. Heavy electronic travel version of the preceding music. A massive forward-driving synthesizer score with a fast pulse under the original melody on a wide warm growling lead. Dense syncopated low synth riff, deep electronic kick, opening filters, spiralling sequences. Clear musical phrase boundaries. The middle is a repeating sixteen-bar groove. No guitars or vocals, no sound effects.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 16.8,
+        "description": "Charging up. A tightly filtered version of the familiar piano theme grows above a rising pulse, accelerating subdivisions."
+      },
+      {
+        "start": 16.8,
+        "end": 28.8,
+        "description": "Open out into a massive wide bass synth riff, strong driving beat and the unmistakable main melody."
+      },
+      {
+        "start": 28.8,
+        "end": 40.8,
+        "description": "The pulse continues seamlessly, lead and bass trade its answering phrase."
+      },
+      {
+        "start": 40.8,
+        "end": 55.2,
+        "description": "Return to the very same charging groove and bass downbeat, maintain full energy and the same key."
+      },
+      {
+        "start": 55.2,
+        "end": 60,
+        "description": "Release the energy, filters close and the motif echoes away to a definite arrival."
+      }
+    ],
+    "reference": "06-theme-finale-v01.mp3",
+    "edit": "Extension only, 320 kb/s MP3",
+    "sha256": "171c71376bf4abfff03b42d19663065d699262781cf48bc5aea5ed93a424d8cd",
+    "id": "22"
+  },
+  {
+    "file": "21-station-quiet-v02.mp3",
+    "date": "2026-12-25",
+    "origin": "edit",
+    "model": "OpenAI Sound",
+    "seconds": 60,
+    "reference": "21-station-v01.mp3",
+    "edit": "Separated low accompaniment without drums or guitar. Automated filter mix with three short returns of the full performance and revised ending.",
+    "sha256": "6598a898fb509f6ac93571a21c1958aa3c3a49fc1ff682c7f8ef6c9853ee4f58",
+    "id": "21q"
+  },
+  {
+    "file": "22-quantum-v02.mp3",
+    "date": "2026-12-25",
+    "origin": "edit",
+    "model": "OpenAI Sound",
+    "seconds": 60,
+    "reference": "22-quantum-v01.mp3",
+    "edit": "Retained separated bass and percussion, brief charge texture and automated filter. Crossfaded repeat boundary. No lead part in the travel loop.",
+    "sha256": "d09da8842338a5b7c9a16ffdd86354e4238e79a839461b440bfb56e22cf183a8",
+    "id": "22b"
   }
 ]

@@ -80,9 +80,15 @@ if __name__ == '__main__':
     originals, notes, phrases = map(Path, sys.argv[1:])
     out = csv.writer(sys.stdout, lineterminator='\n')
     out.writerow('score,mode,source_pulse,render_pulse,source_strength,render_strength,onset_f1,chroma,curve_correlation,mean_level_error_db,source_side_mid_db,render_side_mid_db,20_120,120_500,500_2k,2k_8k,8k_16k'.split(','))
-    for path in sorted(originals.glob('*-v01.mp3')):
-        name = path.name.removesuffix('-v01.mp3')
+    for path in sorted(originals.glob('*.mp3')):
+        if path.name.endswith('-v01.mp3'):
+            name = path.name.removesuffix('-v01.mp3')
+        else:
+            name = path.stem
+        if not (notes / (name + '.wav')).is_file():
+            continue
         x = load(path)
+        x = x[:len(x) // 24000 * 24000]
         a = features(x)
         for mode, folder in [('notes', notes), ('phrases', phrases)]:
             y = load(folder / (name + '.wav'), len(x))

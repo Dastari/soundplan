@@ -1,4 +1,6 @@
-# Measurements for v0.1.0
+# Measurements
+
+## First thirteen scores · v0.1.0
 
 All 13 examples have an editable, estimated note transcription and a separate, recorded performance. The recorded mode at full intensity closely matches the source PCM. The note-only versions remain approximations. The largest losses are in the evolving textures of Vast and Eerie. No listening approval is implied.
 
@@ -47,3 +49,26 @@ Peak retained decoded data at 48 kHz was 73.4 MiB for recorded playback and 116.
 The ten transition tests passed in Chromium and Firefox. Firefox lacks offline suspend and received the state changes as scheduled events before rendering. The isolated drum feed caught an initial gain reset in that path. The fix explicitly restores the first automation value. Only Chromium measured playhead drift at suspension points. The real-time Chromium studio review passed. On this Linux host Firefox stayed suspended without an audio output and WebKit lacked required system libraries. No Safari result is claimed.
 
 In a second 90-second demo run the largest difference from the earlier PCM output was one 24-bit quantization step. The full Chromium rendering command, including launch, load and file output, took 1.19 user CPU seconds and 0.34 system CPU seconds in 3.93 wall seconds. This measures the command and its accounted children, not game frame rate or an isolated audio thread.
+
+
+## Nine more scores and zone changes · v0.1.2
+
+All 22 examples now have both playback modes. The columns use the same definitions as above. The half-second windows omit the last 0.3 seconds of the long opening. The quiet station and drive edits use an MP3 of their own phrase render as the listening reference. They have no independent PCM comparison.
+
+| Score | Pulse BPM | Onset F1 | Chroma | Level error (dB) | Side/mid change (dB) | PCM SNR (dB) |
+|---|---|---|---|---|---|---|
+| 06-theme-finale-v02b | 100 / 50 / 100 | 0.780 / 0.986 | 0.882 / 1.000 | 2.326 / 0.012 | -4.223 / -0.002 | 93.37 |
+| 16-violin-synth | 146 / 87 / 146 | 0.560 / 0.937 | 0.873 / 1.000 | 2.795 / 0.012 | -4.801 / 0.000 | 93.27 |
+| 17-string-harmonics | 162 / 57 / 162 | 0.481 / 0.897 | 0.775 / 1.000 | 12.730 / 0.013 | 4.988 / -0.001 | 93.17 |
+| 18-classical-guitar | 65 / 68 / 65 | 0.656 / 0.881 | 0.850 / 1.000 | 4.852 / 0.019 | -11.658 / -0.000 | 93.23 |
+| 19-riff-combat | 80 / 107 / 80 | 0.859 / 0.982 | 0.763 / 1.000 | 3.006 / 0.015 | -4.219 / -0.002 | 90.05 |
+| 21-station | 80 / 162 / 80 | 0.745 / 0.906 | 0.656 / 1.000 | 4.970 / 0.011 | -14.517 / 0.000 | 93.34 |
+| 21-station-quiet-v02 | 80 / 167 / 80 | 0.497 / 0.998 | 0.849 / 1.000 | 4.176 / 0.001 | -18.012 / -0.000 | — |
+| 22-quantum | 50 / 50 / 50 | 0.797 / 0.969 | 0.834 / 1.000 | 2.288 / 0.008 | -5.863 / -0.001 | 93.36 |
+| 22-quantum-v02 | 50 / 50 / 50 | 0.840 / 1.000 | 0.817 / 1.000 | 2.023 / 0.001 | 4.405 / -0.002 | — |
+
+The note render of the long opening loses width. Violin and synth lose treble. Bowed harmonics have the largest level error and eight notes outside a four-semitone shift. The guitar patch uses a clean electric sample and misses the nylon sound. The combat and station transcriptions exaggerate the treble. Both drive versions lose some bass. The recorded layers preserve these timbres substantially better.
+
+The 60-second station transition uses 65.9 MiB of decoded data. The quieter ship version uses 87.9 MiB, sharing the station recording. Both introduce percussion at 11.25 seconds and the guitar at 12 seconds, releasing at 40.5 seconds. Stereo level changes across 200 ms windows at the measured boundaries stayed below 9 dB.
+
+The 90-second route loads three players with a combined 70.3 MiB of stereo PCM. Charge starts at 12 seconds, travel at 28.8 seconds and the arrival at 67.2 seconds. The new zone reaches full gain at 73.2 seconds. At the repeat and arrival boundary the adjacent-sample change peaked at 0.0225 and the 200 ms level change was 3.19 dB.

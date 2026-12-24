@@ -1,3 +1,4 @@
+import { referenceFile } from './files.js';
 import { Player, compileSong, MusicMixer, SampleBank, Sequencer, protectOutput } from '/dist/index.js';
 const $ = (selector) => document.querySelector(selector);
 const read = async (url) => {
@@ -26,7 +27,19 @@ const names = {
   13: 'Question',
   14: 'Return',
   15: 'Relay',
+  16: 'Violin and synth',
+  17: 'String harmonics',
+  18: 'Classical guitar',
+  19: 'Riff combat',
+  21: 'Station',
+  22: 'Quantum',
 };
+const variants = {
+  '06-theme-finale-v02b': 'Finale · long opening',
+  '21-station-quiet-v02': 'Ship · quiet',
+  '22-quantum-v02': 'Quantum · pulse',
+};
+const titleFor = (file) => variants[file.replace('.song.json', '')] ?? names[file.slice(0, 2)] ?? file;
 const files = await read('/songs'),
   refs = await read('/references');
 const mode = $('#mode'),
@@ -166,9 +179,7 @@ async function start() {
       listen(original);
     }
     if (!refBuffer && !ab.disabled) {
-      const data = await fetch('/references/' + active.replace('.song.json', '-v01.mp3')).then((r) =>
-        r.arrayBuffer(),
-      );
+      const data = await fetch('/references/' + referenceFile(active)).then((r) => r.arrayBuffer());
       const decoded = await ctx.decodeAudioData(data);
       if (id !== version) return;
       refBuffer = decoded;
@@ -260,6 +271,17 @@ function draw(row) {
   const x = (t) => (width * t) / song.lengthSeconds;
   g.fillStyle = '#315366';
   for (const bar of song.barSteps) g.fillRect(x(song.secondsAt(bar)), 0, 1, height);
+  if (row.clips) {
+    g.fillStyle = row.color;
+    for (const clip of row.clips)
+      g.fillRect(
+        x(song.secondsAt(clip.step)),
+        height * 0.3,
+        Math.max(1, x(clip.frames / 48000) - 2),
+        height * 0.4,
+      );
+    return;
+  }
   const pitches = row.notes.map((n) => n.midi),
     low = Math.min(...pitches) - 1,
     range = Math.max(...pitches) - low + 1;
@@ -295,15 +317,15 @@ async function select(file, at = 0, resume = false) {
     if (file !== active) refBuffer = undefined;
     active = file;
     song = compileSong(source);
-    ab.disabled = !refs.includes(file.replace('.song.json', '-v01.mp3'));
+    ab.disabled = !refs.includes(referenceFile(file));
     $('#missing').hidden = !ab.disabled;
     listen(false);
     const recorded = mode.value === 'phrases';
-    attack.hidden = !(recorded && source.stingers?.alert);
+    attack.hidden = !(recorded && source.sections?.some((s) => s.transition));
     attack.textContent = 'Attack!';
     if (!attack.hidden) level.value = '0';
     $('#download').href = '/examples/' + file;
-    $('h1').textContent = names[file.slice(0, 2)] ?? source.name;
+    $('h1').textContent = titleFor(file);
     level.disabled = recorded
       ? !source.recording.some((r) => r.floor < 1)
       : !source.channels.some((c) => c.layer);
@@ -319,14 +341,16 @@ async function select(file, at = 0, resume = false) {
       const title = ch.name ?? ch.patterns.map((p) => (typeof p === 'string' ? p : p.name)).join(' / ');
       el.style.setProperty('--tint', color);
       el.querySelector('strong').textContent = title;
-      lane.setAttribute('aria-label', title + ' pitch over time');
+      lane.setAttribute(
+        'aria-label',
+        title + (recorded && source.recording.length > 1 ? ' clip boundaries' : ' pitch over time'),
+      );
       const r = {
         lane,
         color,
         meter: el.querySelector('b'),
-        notes: recorded
-          ? song.notes.filter((n) => source.recording.length === 1 || [1, 0, 2, 3, 3, 3][n.channel] === i)
-          : song.notes.filter((n) => n.channel === i),
+        clips: recorded && source.recording.length > 1 ? ch.clips : undefined,
+        notes: recorded ? song.notes : song.notes.filter((n) => n.channel === i),
         layer: ch.layer ?? 0,
       };
       el.querySelectorAll('button').forEach((b, j) => {
@@ -390,7 +414,7 @@ for (const file of files) {
   b.dataset.file = file;
   const number = document.createElement('span');
   number.textContent = file.slice(0, 2);
-  b.append(number, names[number.textContent] ?? file);
+  b.append(number, titleFor(file));
   b.onclick = () => select(file);
   $('nav').append(b);
 }

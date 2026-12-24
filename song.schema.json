@@ -272,6 +272,10 @@
           "type": "number",
           "description": "At intensity 0 the layer retains this fraction of its level."
         },
+        "ceiling": {
+          "type": "number",
+          "description": "Fraction at maximum intensity. Set to zero to fade a calm layer out."
+        },
         "threshold": {
           "type": "number"
         },

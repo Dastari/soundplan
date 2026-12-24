@@ -1,3 +1,4 @@
+import { referenceFile } from '../studio/files.js';
 import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { extname } from 'node:path';
@@ -8,6 +9,7 @@ export async function studio(port = 4179) {
     'studio/index.html',
     'studio/player.js',
     'studio/style.css',
+    'studio/files.js',
     'bank/instruments.json',
     ...songs.map((f) => 'examples/' + f),
   ]);
@@ -15,7 +17,7 @@ export async function studio(port = 4179) {
   for (const file of await readdir('bank')) if (file.endsWith('.mp3')) allowed.add('bank/' + file);
   for (const file of await readdir('phrases')) if (file.endsWith('.flac')) allowed.add('phrases/' + file);
   const references = (await readdir('references').catch(() => [])).filter((file) =>
-    songs.some((song) => file === song.replace('.song.json', '-v01.mp3')),
+    songs.some((song) => file === referenceFile(song)),
   );
   for (const file of references) allowed.add('references/' + file);
   const server = createServer(async (req, res) => {

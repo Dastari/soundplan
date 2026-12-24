@@ -47,6 +47,8 @@ export class Player {
   private layers: Layer[] = [];
   private sources = new Set<AudioScheduledSourceNode>();
   private gain: GainNode;
+  private fader: GainNode;
+  private fadeInEnd = 0;
   private fadeTimer?: ReturnType<typeof setTimeout>;
   private timer?: ReturnType<typeof setInterval>;
   private start = 0;
@@ -72,7 +74,9 @@ export class Player {
     private bank = new SampleBank(),
   ) {
     this.gain = context.createGain();
-    this.gain.connect(output);
+    this.fader = context.createGain();
+    this.gain.connect(this.fader);
+    this.fader.connect(output);
   }
   async load(score: SongSource) {
     this.stop();
@@ -103,6 +107,8 @@ export class Player {
         !(
           layer.floor >= 0 &&
           layer.floor <= 1 &&
+          (layer.ceiling ?? 1) >= 0 &&
+          (layer.ceiling ?? 1) <= 1 &&
           layer.fadeBeats > 0 &&
           (layer.threshold ?? 0) >= 0 &&
           (layer.threshold ?? 0) < 1
@@ -151,6 +157,53 @@ export class Player {
       throw e;
     }
     if (gen === this.generation) this.song = song;
+  }
+  /** Attach an optional silent performance to a running full-score loop.
+   * A failed fetch leaves the existing transport and its gains alone.
+   */
+  async addLayer(def: PhraseLayer) {
+    const song = this.song,
+      r = this.repeat,
+      gen = this.generation;
+    if (
+      !song ||
+      !this.playing ||
+      !r ||
+      r.entry !== 0 ||
+      r.exit !== song.lengthSeconds ||
+      this.intensity !== 0 ||
+      def.floor !== 0 ||
+      !def.clips.length ||
+      !(def.fadeBeats > 0)
+    )
+      throw Error('Expected a silent layer and a full loop at zero intensity');
+    const added = new Map<string, AudioBuffer>();
+    let size = 0;
+    for (const clip of def.clips) {
+      if (!(clip.step >= 0 && clip.step < song.lengthSteps && clip.frames > 0)) throw Error('Invalid phrase');
+      if (this.buffers.has(clip.file) || added.has(clip.file)) continue;
+      const res = await fetch(this.resolve(clip.file), { signal: AbortSignal.timeout(20000) });
+      if (!res.ok) throw Error('Missing phrase ' + clip.file);
+      const buffer = await decodeClip(this.context, await res.arrayBuffer());
+      if (gen !== this.generation) return false;
+      size += buffer.length * buffer.numberOfChannels * 4;
+      if (size + this.bytes + this.bank.decodedBytes > this.budget)
+        throw Error('Decoded phrase budget exceeded');
+      added.set(clip.file, buffer);
+    }
+    if (!this.playing || this.intensity !== 0 || gen !== this.generation) return false;
+    for (const [name, buffer] of added) this.buffers.set(name, buffer);
+    this.bytes += size;
+    const layer = this.wire(def);
+    layer.level.value = 0;
+    const now = Math.max(this.beginsAt, this.context.currentTime);
+    const offset = this.local(now);
+    this.layers.push(layer);
+    const start = now - offset;
+    this.schedule(start, offset, r.exit, layer);
+    for (let t = start + r.exit; t <= this.start + this.pass * r.exit + 1e-6; t += r.exit)
+      this.schedule(t, 0, r.exit, layer);
+    return true;
   }
   private wire(def: PhraseLayer): Layer {
     const c = this.context,
@@ -226,10 +279,10 @@ export class Player {
     };
     src.start(at, offset, duration);
   }
-  private schedule(origin: number, from: number, until: number) {
+  private schedule(origin: number, from: number, until: number, only?: Layer) {
     const song = this.song!,
       r = this.repeat;
-    if (this.deck && this.overlay) {
+    if (!only && this.deck && this.overlay) {
       const deck = this.deck;
       const seq = new Sequencer(
         {
@@ -244,7 +297,7 @@ export class Player {
       seq.start(this.overlay, { at: origin + from, fromStep: song.stepAt(from), loop: false });
       this.sequences.push({ seq, until: origin + until });
     }
-    for (const layer of this.layers) {
+    for (const layer of only ? [only] : this.layers) {
       for (const clip of layer.def.clips) {
         const t = Math.round(song.secondsAt(clip.step) * 48000) / 48000,
           end = t + clip.frames / 48000;
@@ -252,7 +305,10 @@ export class Player {
           last = Math.min(end, until);
         if (last - first < 1 / 48000) continue;
         const cross = r && Math.abs(last - r.exit) < 1e-6 ? 0.024 : 0;
-        const inTime = r && Math.abs(first - r.entry) < 1e-6 && from === r.entry ? 0.024 : 0;
+        const inTime =
+          r && r.exit < song.lengthSeconds && Math.abs(first - r.entry) < 1e-6 && from === r.entry
+            ? 0.024
+            : 0;
         const tail = Math.min(cross, Math.max(0, end - last));
         this.run(
           clip.file,
@@ -311,6 +367,9 @@ export class Player {
       (!(this.repeat.entry >= 0 && this.repeat.exit > this.repeat.entry) || from >= this.repeat.exit)
     )
       throw Error('Invalid repeat window');
+    this.fader.gain.cancelScheduledValues(this.context.currentTime);
+    this.fader.gain.setValueAtTime(1, at);
+    this.fadeInEnd = at;
     this.start = at - from;
     this.beginsAt = at;
     this.playing = true;
@@ -433,7 +492,7 @@ export class Player {
           this.ramp(param, target, start, Math.max(0.02, at - start));
         } else this.ramp(param, target, at, duration);
       };
-      set(level, def.floor + (1 - def.floor) * v);
+      set(level, def.floor + ((def.ceiling ?? 1) - def.floor) * v);
       if (low && high) {
         set(low, 1 - v, true);
         set(high, v, true);
@@ -481,20 +540,62 @@ export class Player {
       clip.gain,
     );
   }
-  nextBoundary(rule: PhraseLayer['quantize']) {
-    const now = this.context.currentTime,
-      local = this.local(now);
+  nextBoundary(rule: PhraseLayer['quantize'], now = this.context.currentTime) {
+    const local = this.local(now);
     return this.playing ? now + boundary(this.song!, local, rule) - local : now + 0.05;
+  }
+  /** Start a preloaded destination on the outgoing grid. No fetching on arrival. */
+  transitionTo(
+    next: Player,
+    options: {
+      at?: number;
+      quantize?: PhraseLayer['quantize'];
+      overlap?: number;
+      repeat?: boolean;
+      intensity?: number;
+      offlineSeconds?: number;
+      from?: number;
+    } = {},
+  ) {
+    if (!this.playing || next === this || this.context !== next.context || !next.song || next.playing)
+      throw Error('Expected a preloaded, idle destination on the same context');
+    const overlap = options.overlap ?? 6;
+    const when = Math.max(this.fadeInEnd, this.context.currentTime, options.at ?? 0);
+    if (!Number.isFinite(when) || !Number.isFinite(overlap) || overlap <= 0)
+      throw Error('Invalid overlap or transition time');
+    const at = this.nextBoundary(options.quantize ?? 'beat', when);
+    next.play({
+      at,
+      from: options.from,
+      repeat: options.repeat,
+      intensity: options.intensity,
+      offlineSeconds: options.offlineSeconds,
+    });
+    next.fadeInEnd = at + overlap;
+    next.fader.gain.setValueAtTime(0, at);
+    this.fader.gain.setValueAtTime(1, at);
+    // Piecewise equal-power fades can be interrupted without a curve conflict.
+    for (let i = 1; i <= 64; i++) {
+      const phase = (i * Math.PI) / 128,
+        t = at + (overlap * i) / 64;
+      next.fader.gain.linearRampToValueAtTime(Math.sin(phase), t);
+      this.fader.gain.linearRampToValueAtTime(Math.cos(phase), t);
+    }
+    if (options.offlineSeconds === undefined) this.retire(at + overlap);
+    return at;
   }
   fadeOut(at = this.context.currentTime, seconds = 0.18) {
     if (!this.playing) return;
-    const p = this.gain.gain;
+    const p = this.fader.gain;
     p.cancelScheduledValues(at);
     p.setValueAtTime(p.value, at);
     p.linearRampToValueAtTime(0, at + seconds);
+    this.retire(at + seconds);
+  }
+  private retire(deadline: number) {
     // A suspended context may take longer than wall time to finish the fade.
     const end = () => {
-      const remaining = at + seconds - this.context.currentTime;
+      const remaining = deadline - this.context.currentTime;
       if (remaining <= 0) this.stop();
       else this.fadeTimer = setTimeout(end, Math.max(50, remaining * 1000));
     };
@@ -538,7 +639,10 @@ export class Player {
     this.song = undefined;
     this.overlay = undefined;
     const gain = this.gain;
-    setTimeout(() => gain.disconnect(), 40);
+    setTimeout(() => {
+      gain.disconnect();
+      this.fader.disconnect();
+    }, 40);
     this.buffers.clear();
     this.bytes = 0;
   }

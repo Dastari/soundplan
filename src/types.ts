@@ -251,6 +251,8 @@ export interface PhraseLayer {
   name: string;
   /** At intensity 0 the layer retains this fraction of its level. */
   floor: number;
+  /** Fraction at maximum intensity. Set to zero to fade a calm layer out. */
+  ceiling?: number;
   threshold?: number;
   quantize: 'beat' | 'bar' | 'phrase';
   fadeBeats: number;

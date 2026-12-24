@@ -77,13 +77,15 @@ it('limits requests across preparations, retries failures and releases unused de
 
 it('maps every recorded performance onto a continuous grid of verified 48 kHz clips', () => {
   const files = new Map<string, number>();
+  const ids = read('phrases/sources.json').map((s: { id: string }) => s.id);
   for (const clip of read('phrases/ledger.json').files) {
+    expect(ids).toContain(clip.source);
     const data = readFileSync('phrases/' + clip.file);
     expect(createHash('sha256').update(data).digest('hex')).toBe(clip.sha256);
     expect(data.toString('ascii', 0, 4)).toBe('fLaC');
     files.set(clip.file, clip.frames);
   }
-  expect(readdirSync('examples')).toHaveLength(13);
+  expect(readdirSync('examples')).toHaveLength(22);
   for (const file of readdirSync('examples')) {
     const song = compileSong(read('examples/' + file));
     let size = 0;

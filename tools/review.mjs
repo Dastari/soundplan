@@ -10,7 +10,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('http://127.0.0.1:' + server.address().port);
   await page.getByRole('heading', { name: 'Pulse' }).waitFor();
-  assert.equal(await page.locator('nav button').count(), 13);
+  assert.equal(await page.locator('nav button').count(), 22);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '.png' });
   await page.locator('#play').click();
   await page.waitForFunction(() => Number(document.querySelector('#seek').value) > 0.3);
@@ -23,6 +23,18 @@ try {
   await page.locator('#attack').click();
   await page.getByRole('button', { name: 'Calm' }).click();
   await page.locator('#stop').click();
+  const refs = await page.evaluate(() => fetch('/references').then((r) => r.json()));
+  for (const [title, mp3] of [
+    ['Finale · long opening', '06-theme-finale-v02b.mp3'],
+    ['Riff combat', '19-riff-combat-v01.mp3'],
+    ['Ship · quiet', '21-station-quiet-v02.mp3'],
+    ['Quantum · pulse', '22-quantum-v02.mp3'],
+  ]) {
+    await page.getByRole('button', { name: new RegExp(title) }).click();
+    await page.getByRole('heading', { name: title }).waitFor();
+    assert.equal(await page.locator('#ab').isEnabled(), refs.includes(mp3));
+    assert.equal(await page.locator('#attack').isVisible(), title === 'Riff combat');
+  }
   await page.locator('#mode').selectOption('notes');
   for (const title of ['Vast', 'Piano study A', 'Space combat']) {
     await page.getByRole('button', { name: new RegExp(title) }).click();

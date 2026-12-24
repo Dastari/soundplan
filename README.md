@@ -4,7 +4,7 @@ A sample-based tracker for browser games. A JSON score compiles to timed notes. 
 
 ## Listening room
 
-From a checkout use Node 24, run `npm ci && npm run check`, install Chromium with `npx playwright install chromium`, then run `npm run listen`. Open http://127.0.0.1:4179. The page lists the examples and has two render modes, mute, solo, meters, seek and score download. Select Pulse, play from calm and press **Attack!**. Press **Calm** to hear the release. For a full-performance comparison, set intensity to 1 before playback. Put the matching versioned MP3s listed in [the reference ledger](phrases/sources.json) in a local references directory to enable A. Both A and B run from the same position on the same audio clock.
+From a checkout use Node 24, run `npm ci && npm run check`, install Chromium with `npx playwright install chromium`, then run `npm run listen`. Open http://127.0.0.1:4179. The page lists the examples and has two render modes, mute, solo, meters, seek and score download. Select Pulse or Riff combat, play from calm and press **Attack!**. Press **Calm** to hear the release. For a full-performance comparison, set intensity to 1 before playback. Put the matching versioned MP3s listed in [the reference ledger](phrases/sources.json) in a local references directory to enable A. Both A and B run from the same position on the same audio clock.
 
 Run `npm run review` for the Chromium listening-room and transition checks. See the [authoring guide](COMPOSER.md) and [measurements](MEASUREMENTS.md). The release tarball contains the runtime, declarations and schema. The examples and recordings live in the checkout. Nothing is published to npm.
 
@@ -33,6 +33,10 @@ async function openScore(context, bus, score, assetURL) {
 ## Offline rendering
 
 Run `npm run render -- examples/01-theme-piano.song.json mix.wav` for tracker notes. Add `--phrases` for the recorded performance. Use `--demo` on Pulse to render the 90-second state change. Add `--stems` for isolated passes through the master or `--level=0` through `--level=3` to override intensity. Output is stereo 48 kHz 24-bit PCM. The reported peaks are sample peaks. Nonlinear master processing means isolated passes need not sum to the mix.
+
+Try `npm run render -- examples/19-riff-combat.song.json encounter.wav --demo` for the station transition or replace `--demo` with `--ship` for the quiet variant. Run `node tools/route.mjs route.wav` to hear a charge, travel loop and arrival at another score. Use a fresh output name.
+
+See [the theme transcription](theme-transcription.json) for the estimated piano, guitar and bass parts behind the variations.
 
 ## Browser
 

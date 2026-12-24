@@ -1,6 +1,6 @@
 {
   "name": "soundplan",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "Sample-based Web Audio tracker for games",
@@ -24,7 +24,7 @@
     "render": "node tools/render.mjs",
     "listen": "node tools/listen.mjs",
     "schema": "node tools/schema.mjs",
-    "review": "node tools/review.mjs && node tools/transition-test.mjs"
+    "review": "node tools/review.mjs && node tools/transition-test.mjs && node tools/route.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

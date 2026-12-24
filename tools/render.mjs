@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks';
 const [input, output, ...flags] = process.argv.slice(2);
 if (!input || !output)
   throw Error(
-    'Usage: npm run render -- song.json mix.wav [--phrases|--demo] [--level=0..3] [--stems] [--bank=bank]',
+    'Usage: npm run render -- song.json mix.wav [--phrases|--demo|--ship] [--level=0..3] [--stems] [--bank=bank]',
   );
 const option = (name) => flags.find((x) => x.startsWith('--' + name + '='))?.split('=')[1];
 const level = option('level') === undefined ? null : Number(option('level'));
@@ -16,9 +16,15 @@ if (level !== null && ![0, 1, 2, 3].includes(level)) throw Error('Invalid --leve
 const root = resolve(option('bank') ?? 'bank');
 const map = JSON.parse(await readFile(root + '/instruments.json', 'utf8'));
 const score = JSON.parse(await readFile(input, 'utf8'));
+const ship = flags.includes('--ship');
+if (ship) {
+  if (score.name !== '19-riff-combat') throw Error('--ship requires 19-riff-combat');
+  const quiet = JSON.parse(await readFile('examples/21-station-quiet-v02.song.json', 'utf8'));
+  score.recording.push(...quiet.recording);
+}
 const song = compileSong(score);
 const files = new SampleBank(map).files(song);
-const demo = flags.includes('--demo');
+const demo = ship || flags.includes('--demo');
 const phrases = demo || flags.includes('--phrases');
 const browser = await chromium.launch();
 const server = await studio(0);
@@ -45,12 +51,15 @@ try {
     fd = await open(path, 'w');
     try {
       const stats = await page.evaluate(
-        async ({ score, map, level, solo, phrases, demo }) => {
+        async ({ score, map, level, solo, phrases, demo, ship }) => {
           const { SampleBank, MusicMixer, Sequencer, compileSong, protectOutput, Player } =
             await import('/dist/index.js');
           const song = compileSong(score);
+          const encounter = demo && score.name === '19-riff-combat';
           const rate = 48000,
-            frames = Math.round((demo ? 90 : phrases ? song.lengthSeconds : song.lengthSeconds + 4) * rate);
+            frames = Math.round(
+              (demo && !encounter ? 90 : phrases ? song.lengthSeconds : song.lengthSeconds + 4) * rate,
+            );
           const context = new OfflineAudioContext(2, frames, rate);
           const bank = new SampleBank(map);
           const output = await protectOutput(context, context.destination);
@@ -71,8 +80,8 @@ try {
               });
             if (demo) {
               for (const [t, state] of [
-                [17.62, 'combat'],
-                [61.23, 'calm'],
+                [encounter ? 10.75 : 17.62, 'combat'],
+                [encounter ? 40.2 : 61.23, 'calm'],
               ]) {
                 checkpoints.push(
                   context.suspend(t).then(() => {
@@ -84,8 +93,19 @@ try {
               // Let the returning calm section fade before the demo ends.
               score.recording.forEach((_, i) => {
                 const gain = player.tap(i).gain;
-                gain.setValueAtTime(1, 87.5);
-                gain.linearRampToValueAtTime(0, 89.98);
+                if (solo >= 0 && solo !== i) return;
+                if (ship && (i === 0 || i >= 3)) {
+                  // Open up the station recording before the attack. Both mixes
+                  // share the same samples, so their gains should sum to one.
+                  const calm = i === 0 ? 0 : 1;
+                  gain.setValueAtTime(calm, 0);
+                  gain.setValueAtTime(calm, 9);
+                  gain.linearRampToValueAtTime(1 - calm, 12);
+                  gain.setValueAtTime(1 - calm, 48);
+                  gain.linearRampToValueAtTime(calm, 51);
+                  gain.setValueAtTime(calm, frames / rate - 2.5);
+                } else gain.setValueAtTime(1, frames / rate - 2.5);
+                gain.linearRampToValueAtTime(0, frames / rate - 0.02);
               });
             }
           } else {
@@ -190,7 +210,7 @@ try {
             dropped: bank.dropped,
           };
         },
-        { score, map, level, solo, phrases, demo },
+        { score, map, level, solo, phrases, demo, ship },
       );
       console.log(JSON.stringify({ path, ...stats, wallMs: performance.now() - started }));
     } finally {

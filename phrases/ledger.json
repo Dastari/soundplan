@@ -1389,6 +1389,797 @@
       "frames": 240000,
       "changes": "bar slice, lossless PCM16",
       "sha256": "7d5dcf2926411e0470671adbf65b9ad726a6410f4b6ae41ddeb824eca456b89c"
+    },
+    {
+      "file": "06b-intro-0.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "55a5ec0b9f3ec3a631b0b5c65772a389a22577774209c2f03a56fcc761557367"
+    },
+    {
+      "file": "06b-intro-2.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "870722c8d113a46796c4845a6fb13449f476822663196ce55144169b274cbf86"
+    },
+    {
+      "file": "06b-intro-4.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "23e0999df94839437e7a5d47ae4f0eea693ec51e8d121ad27d92dd0966f0ba24"
+    },
+    {
+      "file": "06b-intro-6.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "85f35560e7c203d40b1b7fcee853cb0625c7a4b71de395c0586cc3d348de4961"
+    },
+    {
+      "file": "06b-intro-8.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "edc8e4b9474cafdd7b4b70aaf94562f149e303dfc5c9fa9e44085a4c854e039d"
+    },
+    {
+      "file": "06b-intro-10.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "8a15fe7eefbf005817c57dff35717bbd13da64b1f0059e090a5d43b6733b4cad"
+    },
+    {
+      "file": "06b-intro-12.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "3f78cba1a19a2c356ba8ed23aae53b5e459abb06e793f7a1195c1e6f2179a083"
+    },
+    {
+      "file": "06b-intro-14.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "293b804fb2c1fe056de027babe3328bd7bc9984b12e30987d27bfbea195fbbe3"
+    },
+    {
+      "file": "06b-intro-16.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "a63fc2ae760f36893898b6c0c487c4c84c28c88e2b3c89eeebdf5d2a8f1f05d8"
+    },
+    {
+      "file": "06b-intro-18.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "e1321c9846e01beb59974e44d57b7c047f3e0b2c07589ec23b27a7e36e557c7a"
+    },
+    {
+      "file": "06b-intro-20.flac",
+      "source": "06b",
+      "frames": 230400,
+      "changes": "Edited solo introduction, stereo PCM16",
+      "sha256": "f660b1db7555f376d74bd470bfb17280981c50fe0c0f7c5c4fe4a8d1295f2397"
+    },
+    {
+      "file": "16-mix-0.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "250ea60879424e0a306bca515eda08f3e3cc952d13b06d69bc8028b5e21bf45a"
+    },
+    {
+      "file": "16-mix-2.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "229d7327a60f7ac490b31d666104fa193040f7f5807824d2675ae1f71ffbb332"
+    },
+    {
+      "file": "16-mix-4.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "ab78d95fcdb6e02921b9262dc2109dff4b7e493b3d741aedddb8faba283c8d48"
+    },
+    {
+      "file": "16-mix-6.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "9772d77f4b0a186e6a3d957ad3ffcc78962c81d6fd84b18121fc6e164feb012a"
+    },
+    {
+      "file": "16-mix-8.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "0bfd7fba9abea1ebfc072044cc6d9d5237953a5b675bf0f3c0c04ed41c14fb6d"
+    },
+    {
+      "file": "16-mix-10.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "ac13a77148b33ade08123da7bae478ceb653ce6887a5cbc9eb831be9f65f0e2e"
+    },
+    {
+      "file": "16-mix-12.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "cb7bd0eeafda4bcacd8ca53b6c863d5a9e6b398a95ce55233cfb6137fa977f02"
+    },
+    {
+      "file": "16-mix-14.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "9c46bcd9f22e8f4e5601abb1e1ce442ebe8162299e60c03bf0cdd3f7f6cacab3"
+    },
+    {
+      "file": "16-mix-16.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "c8963b55be221316352c94b70b7267c1ef209fb2a8c943ef33e2976ec172bca8"
+    },
+    {
+      "file": "16-mix-18.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "40e219a081567e36b9a97e357926b395f7cd50f1b4d6535dd8950b20220aec0b"
+    },
+    {
+      "file": "16-mix-20.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "57e5a5294ebe5e03f815b0f9d0818900a08025cba2013a19c54eacce16cda900"
+    },
+    {
+      "file": "16-mix-22.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "755277828dc43936f6740526412a291618c3df424b775fc0b953d8c731b173d1"
+    },
+    {
+      "file": "16-mix-24.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "f22a916a37f5611253dfb477d1610ef81b7f2015cbfc2c28c84eae2aad6ae97a"
+    },
+    {
+      "file": "16-mix-26.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "5899b11dacd77e7cc0a7cd921d4f44fcb1bab4ea400b92aced6afa9c831369a1"
+    },
+    {
+      "file": "16-mix-28.flac",
+      "source": "16",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "0aff5e2dcb02e3c175e4f7441061ec873f6ffe83d71fbd67b3dd14fef3e9cede"
+    },
+    {
+      "file": "17-mix-0.flac",
+      "source": "17",
+      "frames": 314182,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "9155fd85384249bc9976c8e9c944ba30fad2d69e2919f5c5fb3853e086d49dde"
+    },
+    {
+      "file": "17-mix-2.flac",
+      "source": "17",
+      "frames": 314182,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "f72bc82f1a3655bcb4e00a1a42e0d5d8e7a992a4774dbff6446d3c5bc34529f2"
+    },
+    {
+      "file": "17-mix-4.flac",
+      "source": "17",
+      "frames": 314181,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "968062b0505eba76b3174bdc4f07e069e332dcfb7fa81a535b613eacad8da4c8"
+    },
+    {
+      "file": "17-mix-6.flac",
+      "source": "17",
+      "frames": 314182,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "a7be1be60579e6649c8b29fcace18607bac14799dcc9ce4d0f6d3fdfe44d65f1"
+    },
+    {
+      "file": "17-mix-8.flac",
+      "source": "17",
+      "frames": 314182,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "67566fff608e8f31ae5499673c5e7376c5578d3cc3cae4a2839e012fc60bbe9f"
+    },
+    {
+      "file": "17-mix-10.flac",
+      "source": "17",
+      "frames": 314182,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "304119b8e814a4d553b60c392418e9d8bf826a51543a256d9c4136e24aeca613"
+    },
+    {
+      "file": "17-mix-12.flac",
+      "source": "17",
+      "frames": 314182,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "0b5ae141fa65c45b1a73d48e6474f5e8980160f54a1d960389a29e1ec7f1d01a"
+    },
+    {
+      "file": "17-mix-14.flac",
+      "source": "17",
+      "frames": 314182,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "27462d9adf28b2023d09710eff751ef1852d63f3c40106ebb4625744f8aa4d2b"
+    },
+    {
+      "file": "17-mix-16.flac",
+      "source": "17",
+      "frames": 314181,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "f617c870df1b5d330e030b0ae3406d85119e610766b094934b8f08c78ac03238"
+    },
+    {
+      "file": "17-mix-18.flac",
+      "source": "17",
+      "frames": 314182,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "7c0decab4f5c5555f11cdb82222a71949ea54757d13a36eb979dc541ada69ea7"
+    },
+    {
+      "file": "17-mix-20.flac",
+      "source": "17",
+      "frames": 314182,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "2721423b2459674effe4147b268462d777f5cda17684d3f7ea0605f7acffbc8e"
+    },
+    {
+      "file": "18-mix-0.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "dbb7efb1b72fcd725aaae60ebd8fea2a0e1b87346422a94127e16f73e842437c"
+    },
+    {
+      "file": "18-mix-2.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "056a421727862cd13fe7976c1b405365ae7120d25cbcbd815c5438b04feebf48"
+    },
+    {
+      "file": "18-mix-4.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "044e0d783e527a0b4b10474391c87ad9f12c129b8d5abe91254050f411b7ea95"
+    },
+    {
+      "file": "18-mix-6.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "7607d78a66d2afca56ac3f0e3f1128346493fd67a56400328b5af71ee1150ad5"
+    },
+    {
+      "file": "18-mix-8.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "9646cd7846b8063d5bcc85befc6fa1554014293b7f403791fe896ac37906c481"
+    },
+    {
+      "file": "18-mix-10.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "18602487cd3825f37a9eb3e11fe5feabe08d5410dbcc5f12cc8d51ece65e334e"
+    },
+    {
+      "file": "18-mix-12.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "de89b7ad5e2ba0c39370165c0313dd54b795bf7ac14c76145d8cd1d50060960f"
+    },
+    {
+      "file": "18-mix-14.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "8731c79b48e4ed236262b2468142878bd4986223adca54354399aa0ff9b6e637"
+    },
+    {
+      "file": "18-mix-16.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "048131aaa9b08725b9f62040907fc2a1e6bbabc787903d165e479519c0578376"
+    },
+    {
+      "file": "18-mix-18.flac",
+      "source": "18",
+      "frames": 345600,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "d9f02dcc35663bcc225d36d19ba9e04363ae81218edfd341a1baf7bd888c0458"
+    },
+    {
+      "file": "19-guitar-0.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "ef288e0a1a2060b24345df025a22c599652d3d352f40e3e5c1a596de844502eb"
+    },
+    {
+      "file": "19-guitar-2.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "22b59c2c9d4100f3bda833734d4c0b8024be0e776e416fac6637af50d65f4917"
+    },
+    {
+      "file": "19-guitar-4.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "78ba68824c304781a34aa109f9bccd4b45cd7fb7b2957d7130160f1336cb97b0"
+    },
+    {
+      "file": "19-guitar-6.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "1ea764986362bd75af65e9790fe19e7e3d2ef1f79fd0cc481a0b058e4cde7a95"
+    },
+    {
+      "file": "19-guitar-8.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "d592a970757c99f5dc259f4c4f8e60ed30a3da160a1006dc1618c4ea40b905be"
+    },
+    {
+      "file": "19-guitar-10.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "ae726b04640b849af3f0aaf147897834869b6838f3f90d042d641dc88eb61f18"
+    },
+    {
+      "file": "19-guitar-12.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "16a8914d6db5fa859662c6b5c6667abb05e8c30f4669ae3f6008ceadb94cd27e"
+    },
+    {
+      "file": "19-guitar-14.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "9d8601d4ff11b51cc6ae3f1549fdb47cd99e9672ea9a79415ffa36441b45699a"
+    },
+    {
+      "file": "19-guitar-16.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "dfedc14b659822410070d66472a4d821a629bb03e9849b90f76b33d464606856"
+    },
+    {
+      "file": "19-guitar-18.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, residual after subtracting drums and aligned station 21",
+      "sha256": "ce84fdac570cd42b67bd3cb7a9144018a17e14e41ed45245871122e142de4fde"
+    },
+    {
+      "file": "19-percussion-0.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "00859899dcb42fa440ccf09cff520f16e959fdec8853001b55f9102299b84158"
+    },
+    {
+      "file": "19-percussion-2.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "63950a30fd4f6cb476cba2fc35efab5f7f412ce0e7407e8aa94e81bc8294b7ba"
+    },
+    {
+      "file": "19-percussion-4.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "5efc1ce7ae2783633ad2d7bf70905550ed8d81d2b2ea0aa9b7e4c068f2dd49b9"
+    },
+    {
+      "file": "19-percussion-6.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "6f5c8a53fbf0115aa3081d862a2ea18862c480b0d2165463d1cc577638a40f00"
+    },
+    {
+      "file": "19-percussion-8.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "7ec5f0557de169a99a28d0e00dcb921dfbbcfe01831cb884e0faf974ac660c58"
+    },
+    {
+      "file": "19-percussion-10.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "27cc15f009da4f6f552d25bb02a959bec83233826b1c45f62c4a17a5daae2447"
+    },
+    {
+      "file": "19-percussion-12.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "91001b756437a78bf7fc7c6442d26013cdc3100fb7387474e6c42989e20d8ec7"
+    },
+    {
+      "file": "19-percussion-14.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "72b3d90eaf3568504ac051c10eb5ff4dc824ce7e8cfb1d32abbd4b598327983c"
+    },
+    {
+      "file": "19-percussion-16.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "94e4cf0db9cc5407378bc32c1d9e798306fa35735a54d0dc0636ce1cafc151ab"
+    },
+    {
+      "file": "19-percussion-18.flac",
+      "source": "19",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice, Demucs percussion",
+      "sha256": "fb29e9e64254216b339ebde3b2d33578575a87078b7b275e60c19c067ea9d7e5"
+    },
+    {
+      "file": "21-mix-0.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "71c94388a72c880e815b786fc552165c7cd0a7b80fd08f9f828fe5da64ad2a2d"
+    },
+    {
+      "file": "21-mix-2.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "b2d83b92d82927fb4e926d2fc01cb8c5dc1f4a5d201bd1ec409766ee581797cc"
+    },
+    {
+      "file": "21-mix-4.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "5dbf82b63b487c71dd1d85727a354d894ffe0fae46f001d64a8cbdbdd9c522bb"
+    },
+    {
+      "file": "21-mix-6.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "3da8b75a0b0a6d914d22ca8688e880c6f28e3bea699c06e88410275764773ac1"
+    },
+    {
+      "file": "21-mix-8.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "1bc49813b3cace7a1b1b895a1ca3613550d3b4f4464d1c91a44fc8565d4819cd"
+    },
+    {
+      "file": "21-mix-10.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "4e140452ae1323e60f9c3960f2d110bfe6171c39231224e4540c1474ed16559c"
+    },
+    {
+      "file": "21-mix-12.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "c7b92c8aa3662291b4e89bac6638566fc9642a72768a6dc007bd2898f2bbb5cf"
+    },
+    {
+      "file": "21-mix-14.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "6741d65cc74fc5d96699f38e4a8f4f4bbd569fd86f0c38b28229d170e7addc77"
+    },
+    {
+      "file": "21-mix-16.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "185e324a757fc58811e466341cd63a439ef942b21ff2d48565d3f13ae74ce0ae"
+    },
+    {
+      "file": "21-mix-18.flac",
+      "source": "21",
+      "frames": 288000,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "9719bc5654754213fb44f76a539b80bf52a384b721f0817565db5aca1fdc75b3"
+    },
+    {
+      "file": "22-mix-0.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "1f547ecdcca09a0b7659b085a3eb53a9b8e5c1c3b014a2356cb55253832c486e"
+    },
+    {
+      "file": "22-mix-2.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "0f46211352c37f2815bbb8ae4f5b46afe846d261c607a887775d9fe2fe3c5147"
+    },
+    {
+      "file": "22-mix-4.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "14960be46d739c4cdadd7673822704d684894296654a49b999b1bb203ef2f50e"
+    },
+    {
+      "file": "22-mix-6.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "172324560abfc397ae69ffdd5cd90490b39f3c92ece8ee7e7c39706fee18a3dc"
+    },
+    {
+      "file": "22-mix-8.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "8a60247d4f81d29f60cbd21910372d7f1c5341d2fa17121a74bc4ca932399fb5"
+    },
+    {
+      "file": "22-mix-10.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "c8d809b46893ca829aa7aced8220a1400eb6ebf2845fe6e3839c08234d08fe8d"
+    },
+    {
+      "file": "22-mix-12.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "f1861a08f8404fa5b6336ccc3fd50519c57f78514722cb0f07a462a01ddab9bf"
+    },
+    {
+      "file": "22-mix-14.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "b7f8c64bf3dcea83b966defbf55fec9ca7abadadea243be77fdf93a400554f2d"
+    },
+    {
+      "file": "22-mix-16.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "b9949d192909f18cb461c1a13dc559fb32996c14d5b4abd5b7f7e7ad85801d38"
+    },
+    {
+      "file": "22-mix-18.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "4e10b5d05aa46a12b67b4c10f6219125bbcfd660f9432dc036778e34e02b364a"
+    },
+    {
+      "file": "22-mix-20.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "c6e45051de30a4d1fa51cd69b75e486be24ee060e326b97d508ca70d4e891228"
+    },
+    {
+      "file": "22-mix-22.flac",
+      "source": "22",
+      "frames": 230400,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "f7a6aacc83623bb3c7117429ee04c175b9759f8485c962f05dcd998ecd2b34d3"
+    },
+    {
+      "file": "22-mix-24.flac",
+      "source": "22",
+      "frames": 115200,
+      "changes": "Stereo PCM16 bar slice",
+      "sha256": "aa76b73aecefd84a0e414bc8033ff372b1974b6d927d49391b6b1e41ed5373f6"
+    },
+    {
+      "file": "22b-drive-0.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "0b472a6fc7a00a4ec3bc93812d68e1f6fd3c4399daea74429ce762e3b56f0534"
+    },
+    {
+      "file": "22b-drive-2.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "b0fe9d42c5307b3305925e3a1863b3bf2712010f44ec3df8f8e79d94e8312efe"
+    },
+    {
+      "file": "22b-drive-4.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "193585d1b2592fe089b5c75149b84b32d70411af80d964e1fb81bd005cfa848c"
+    },
+    {
+      "file": "22b-drive-6.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "050e752eb8a30b5fcbfb4e8bbe36d9e178b52595ddb360360d5dc8d33f8e05ea"
+    },
+    {
+      "file": "22b-drive-8.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "c797d88c77492e16bacbc154504eb76ed537e4b8211a9cf46565696597073d76"
+    },
+    {
+      "file": "22b-drive-10.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "a17a13e924f3bdee708a135419d61ac16c100e7550f16871cb3864b50c1478a4"
+    },
+    {
+      "file": "22b-drive-12.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "398d976ad3f4e8c14c8758b0c66367ffcf9a056de8567c0e5c7c408ae067f45b"
+    },
+    {
+      "file": "22b-drive-14.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "58e7f2c2025f7f35e8a96b5466f1f957a37f92982e557ed406939a774d043643"
+    },
+    {
+      "file": "22b-drive-16.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "911f2d1fa51ec1453812be48f8a4b293183b8b771e8522b5013f4441d99f3ca4"
+    },
+    {
+      "file": "22b-drive-18.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "a5f3a2d362544e614f6dff44a9642c803ae9d204dbfbbecdef14de62310c38bb"
+    },
+    {
+      "file": "22b-drive-20.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "b50f0fcbcd395b1158f0fcf0e2f83b338778be7ef28f4977cdd5f8f5ea3117f5"
+    },
+    {
+      "file": "22b-drive-22.flac",
+      "source": "22b",
+      "frames": 230400,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "86f95f85cf6b89e628337357078c1c1b4951e85187256f50849a98d9fe2b41f6"
+    },
+    {
+      "file": "22b-drive-24.flac",
+      "source": "22b",
+      "frames": 115200,
+      "changes": "22 separated bass and drums, charge texture before travel, stereo PCM16",
+      "sha256": "94c2d57d90bfe6e3bae91049fe28d0109fc9bdb2c7388ed62845bdbf95a5aacf"
+    },
+    {
+      "file": "21q-low-0.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "f66de5f03d3b73226aeec0796f2d86eef12af933aca80844cb09d3d034045b36"
+    },
+    {
+      "file": "21q-low-2.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "1ebf444441f27f8d83e6c636616e3b827af523e64adbd05b0d61158c8ecaced1"
+    },
+    {
+      "file": "21q-low-4.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "1b0e301a50ead3088811907bf496da20c1702e92dc4cdd1f537d1eff06802afa"
+    },
+    {
+      "file": "21q-low-6.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "e8bc1f49db2771ddbc21a1a3a270161e54d4c9637114dc2629472155818e1bc4"
+    },
+    {
+      "file": "21q-low-8.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "b5b0427543bb244f2bbfcb60b10155f17a25243ce461b0961cc262749381b748"
+    },
+    {
+      "file": "21q-low-10.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "41248f334cd866de18e4e52a92ab951df09c0bb87c0d5d06f5adb3b59e161acc"
+    },
+    {
+      "file": "21q-low-12.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "d5a45cff37771f3e2ab475e6d4352f0b02b9062a593a12812cd8978905d48579"
+    },
+    {
+      "file": "21q-low-14.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "458ff789fcd0f61aefb64f50c659368a79c3de93099f9ba3d19fd70321d8e452"
+    },
+    {
+      "file": "21q-low-16.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "d3328f3152b110f358e182bac4418a7ef3647099051856f7d329a453fcbec1ce"
+    },
+    {
+      "file": "21q-low-18.flac",
+      "source": "21q",
+      "frames": 288000,
+      "changes": "21 separated low accompaniment and keyboard without drums or guitar, stereo PCM16",
+      "sha256": "457bccfe7d740876983e3ead3b4966207240726685e234371fd7d7b3825dedfa"
     }
   ]
 }
