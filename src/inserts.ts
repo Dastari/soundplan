@@ -30,7 +30,29 @@ export function inserts(
   }
   for (const [i, fx] of chain.entries()) {
     const bind = (name: string, param: AudioParam) => params.set(i + '.' + name, param);
-    if (fx.type === 'eq' || fx.type === 'filter') {
+    if (fx.type === 'width') {
+      if (!Number.isFinite(fx.width) || fx.width < 0 || fx.width > 4)
+        throw Error('Stereo width must be between 0 and 4');
+      // M=(L+R)/2. Scale only the difference from the centre. Explicit
+      // stereo ensures mono inputs stay centred even at maximum width.
+      const stereo = context.createGain();
+      stereo.channelCount = 2;
+      stereo.channelCountMode = 'explicit';
+      const mid = context.createGain();
+      mid.channelCount = 1;
+      mid.channelCountMode = 'explicit';
+      const negative = context.createGain();
+      negative.gain.value = -1;
+      const side = context.createGain();
+      side.gain.value = fx.width;
+      const sum = context.createGain();
+      output.connect(stereo);
+      stereo.connect(mid).connect(sum);
+      mid.connect(negative).connect(side);
+      stereo.connect(side).connect(sum);
+      bind('width', side.gain);
+      output = sum;
+    } else if (fx.type === 'eq' || fx.type === 'filter') {
       const node = filter(
         fx.type === 'eq' ? 'peaking' : 'lowpass',
         fx.hz,

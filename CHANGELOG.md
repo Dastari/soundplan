@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Adjust stereo width on channels, buses and recorded layers. Width automation on a channel or layer lets a part open out or narrow during playback. Mono sources and the centre signal stay intact. Existing scores need no changes.
+
 ## 0.2.0
 
 - A sample zone's optional cents value now adjusts its playback pitch, including aliases, held notes, loop offsets, release samples and preloading. Positive values raise pitch. Existing maps that specified a correction will now hear it.
