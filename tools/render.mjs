@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks';
 const [input, output, ...flags] = process.argv.slice(2);
 if (!input || !output)
   throw Error(
-    'Usage: npm run render -- song.json mix.wav [--phrases|--demo|--ship] [--level=0..3] [--stems] [--bank=bank]',
+    'Usage: npm run render -- song.json mix.wav [--phrases|--demo|--ship] [--level=0..3] [--stems] [--flat] [--bank=bank]',
   );
 const option = (name) => flags.find((x) => x.startsWith('--' + name + '='))?.split('=')[1];
 const level = option('level') === undefined ? null : Number(option('level'));
@@ -26,6 +26,8 @@ const song = compileSong(score);
 const files = new SampleBank(map).files(song);
 const demo = ship || flags.includes('--demo');
 const phrases = demo || flags.includes('--phrases');
+const flat = flags.includes('--flat');
+if (flat && phrases) throw Error('--flat applies to the note mixer only');
 const browser = await chromium.launch();
 const server = await studio(0);
 try {
@@ -51,7 +53,7 @@ try {
     fd = await open(path, 'w');
     try {
       const stats = await page.evaluate(
-        async ({ score, map, level, solo, phrases, demo, ship }) => {
+        async ({ score, map, level, solo, phrases, demo, ship, flat }) => {
           const { SampleBank, MusicMixer, Sequencer, compileSong, protectOutput, Player } =
             await import('/dist/index.js');
           const song = compileSong(score);
@@ -110,7 +112,7 @@ try {
             }
           } else {
             await bank.prepare(context, song);
-            mixer = new MusicMixer(context, output.input, bank);
+            mixer = new MusicMixer(context, output.input, bank, undefined, flat ? 'flat' : 'standard');
             deck = mixer.createDeck(song);
             deck.fadeTo(1, 0.003, 0, 0);
             if (level !== null) deck.setIntensity(level, 0, 0.005);
@@ -210,7 +212,7 @@ try {
             dropped: bank.dropped,
           };
         },
-        { score, map, level, solo, phrases, demo, ship },
+        { score, map, level, solo, phrases, demo, ship, flat },
       );
       console.log(JSON.stringify({ path, ...stats, wallMs: performance.now() - started }));
     } finally {

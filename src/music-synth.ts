@@ -89,6 +89,8 @@ export class MusicMixer {
     destination: AudioNode,
     readonly samples = new SampleBank(),
     roomSeconds: number | AudioBuffer = 2.8,
+    /** Use flat for calibrated samples or an external mastering chain. */
+    master: 'standard' | 'flat' = 'standard',
   ) {
     const bus = context.createGain();
     const dry = context.createGain();
@@ -156,25 +158,29 @@ export class MusicMixer {
     echoSpace.gain.value = 0.3;
     delayReturn.connect(echoSpace).connect(reverbIn);
 
-    // Tame saw fizz, then glue the mix with slow, gentle compression.
-    const air = context.createBiquadFilter();
-    air.type = 'highshelf';
-    air.frequency.value = 7500;
-    air.gain.value = -3;
-    // Clear sub-rumble that only muddies small speakers.
-    const rumble = context.createBiquadFilter();
-    rumble.type = 'highpass';
-    rumble.frequency.value = 45;
-    rumble.Q.value = 0.6;
-    const glue = context.createDynamicsCompressor();
-    glue.threshold.value = -20;
-    glue.knee.value = 14;
-    glue.ratio.value = 2.5;
-    glue.attack.value = 0.025;
-    glue.release.value = 0.3;
-    const makeup = context.createGain();
-    makeup.gain.value = 1.2;
-    bus.connect(rumble).connect(air).connect(glue).connect(makeup).connect(destination);
+    if (master === 'flat') {
+      bus.connect(destination);
+    } else {
+      // Tame saw fizz, then glue the mix with slow, gentle compression.
+      const air = context.createBiquadFilter();
+      air.type = 'highshelf';
+      air.frequency.value = 7500;
+      air.gain.value = -3;
+      // Clear sub-rumble that only muddies small speakers.
+      const rumble = context.createBiquadFilter();
+      rumble.type = 'highpass';
+      rumble.frequency.value = 45;
+      rumble.Q.value = 0.6;
+      const glue = context.createDynamicsCompressor();
+      glue.threshold.value = -20;
+      glue.knee.value = 14;
+      glue.ratio.value = 2.5;
+      glue.attack.value = 0.025;
+      glue.release.value = 0.3;
+      const makeup = context.createGain();
+      makeup.gain.value = 1.2;
+      bus.connect(rumble).connect(air).connect(glue).connect(makeup).connect(destination);
+    }
 
     this.inputs = { dry, reverb: reverbIn, chorus: chorusIn, delay: delayIn };
     this.noise = createNoiseBuffer(context);

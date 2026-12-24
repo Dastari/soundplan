@@ -177,6 +177,25 @@ function everyPatchSong(): SongSource {
 }
 
 describe('music synth graph', () => {
+  it('routes the combined bus directly only when flat mastering is requested', () => {
+    for (const master of [undefined, 'flat'] as const) {
+      const context = new FakeContext();
+      const destination = new FakeNode();
+      const mixer = new MusicMixer(
+        context as unknown as BaseAudioContext,
+        destination as unknown as AudioNode,
+        undefined,
+        undefined,
+        master,
+      );
+      const dry = mixer.inputs.dry as unknown as FakeNode;
+      const bus = dry.connections[0] as FakeNode;
+      expect(bus.connections).toHaveLength(1);
+      if (master === 'flat') expect(bus.connections[0]).toBe(destination);
+      else expect(bus.connections[0]).toMatchObject({ type: 'highpass', frequency: { value: 45 } });
+      mixer.dispose();
+    }
+  });
   it('builds a deterministic stereo hall impulse', () => {
     const context = new FakeContext();
     const first = createReverbImpulse(context as unknown as BaseAudioContext, 1);

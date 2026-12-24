@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- Choose a flat master on MusicMixer or pass `--flat` to the note renderer to preserve the dynamics and tone of calibrated samples. Existing mixes keep their usual processing. No migration is needed.
+
 ## 0.3.0
 
 - Adjust stereo width on channels, buses and recorded layers. Width automation on a channel or layer lets a part open out or narrow during playback. Mono sources and the centre signal stay intact. Existing scores need no changes.

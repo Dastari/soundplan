@@ -19,6 +19,27 @@ try {
     const { inserts } = await import('/dist/inserts.js');
     // Check the actual left and right samples, including a mono input.
     const raw = await (await fetch('/probe')).arrayBuffer();
+    // Compare the flat master sample for sample against an unprocessed take.
+    const { MusicMixer } = await import('/dist/index.js');
+    const flat = new OfflineAudioContext(2, 4800, 48000);
+    const mixer = new MusicMixer(flat, flat.destination, undefined, undefined, 'flat');
+    const source = flat.createBufferSource();
+    source.buffer = await flat.decodeAudioData(raw.slice(0));
+    source.connect(mixer.inputs.dry);
+    source.start(0, 0.25);
+    const actual = await flat.startRendering();
+    for (let ch = 0; ch < 2; ch++) {
+      const reference = source.buffer
+        .getChannelData(ch % source.buffer.numberOfChannels)
+        .subarray(12000, 16800);
+      if (
+        reference.length !== 4800 ||
+        !reference.some((v) => Math.abs(v) > 0.001) ||
+        reference.some((v, i) => Math.abs(v - actual.getChannelData(ch)[i]) > 1e-6)
+      )
+        throw Error('Flat master changed channel ' + ch);
+    }
+    mixer.dispose();
     for (const channels of [1, 2]) {
       const ctx = new OfflineAudioContext(2, 4800, 48000);
       const take = await ctx.decodeAudioData(raw.slice(0));
