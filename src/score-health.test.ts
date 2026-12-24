@@ -83,7 +83,7 @@ it('maps every recorded performance onto a continuous grid of verified 48 kHz cl
     expect(data.toString('ascii', 0, 4)).toBe('fLaC');
     files.set(clip.file, clip.frames);
   }
-  expect(readdirSync('examples')).toHaveLength(10);
+  expect(readdirSync('examples')).toHaveLength(13);
   for (const file of readdirSync('examples')) {
     const song = compileSong(read('examples/' + file));
     let size = 0;

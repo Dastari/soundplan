@@ -1,11 +1,11 @@
 import { studio } from './listen.mjs';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 
 const server = await studio(0);
 let browser;
 try {
-  browser = await chromium.launch();
+  browser = await { chromium, firefox, webkit }[process.env.BROWSER ?? 'chromium'].launch();
   const page = await browser.newPage();
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
   const results = await page.evaluate(async () => {

@@ -23,6 +23,9 @@ const names = {
   10: 'Vast',
   11: 'Pulse',
   12: 'Eerie',
+  13: 'Question',
+  14: 'Return',
+  15: 'Relay',
 };
 const files = await read('/songs'),
   refs = await read('/references');

@@ -1,16 +1,16 @@
 import { studio } from './listen.mjs';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 const server = await studio(0);
 let browser;
 try {
-  browser = await chromium.launch();
+  browser = await { chromium, firefox, webkit }[process.env.BROWSER ?? 'chromium'].launch();
   const page = await browser.newPage({ viewport: { width: 1200, height: 820 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('http://127.0.0.1:' + server.address().port);
   await page.getByRole('heading', { name: 'Pulse' }).waitFor();
-  assert.equal(await page.locator('nav button').count(), 10);
+  assert.equal(await page.locator('nav button').count(), 13);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '.png' });
   await page.locator('#play').click();
   await page.waitForFunction(() => Number(document.querySelector('#seek').value) > 0.3);

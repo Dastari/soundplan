@@ -1,0 +1,33 @@
+# Authoring and playback
+
+Start with [Pulse](examples/11-scifi-b-pulse.song.json) for a layered arrangement or [Piano study A](examples/01-theme-piano.song.json) for a single instrument. The examples contain both an inferred tracker score and a recorded performance. They are alternative renderings. Switching to tracker notes makes the losses from transcription audible.
+
+## Score
+
+Use [the JSON schema](song.schema.json) for editing and run `npm run validate -- examples/*.song.json` after building. Positions count from zero. BPM counts quarters, independent of meter. The layout uses stepsPerBeat, beatsPerBar and loopBars. A meter event sets the bar, numerator and denominator. A tempo event sets the step and BPM. Adding linear to the destination interpolates BPM in step space. Integration and inversion use the same map.
+
+Give each named pattern a step count and an array of rows. A row holds step, pitch name with octave, duration in steps, optional velocity and optional effects. Each channel specifies patch, vol and its pattern order. A pattern reference may include name, transpose in semitones, velocity multiplier and a condition in when. Supply shared patterns through compileSong's themes option and an array of active conditions through conditions. Inactive patterns reserve their time. Arpeggiation cycles only the simultaneously held notes at every steps, with a gate fraction and up, down or bounce order. inScale tests a supplied set of intervals and invertChord moves existing voices up by octaves.
+
+Use locked on rhythm parts. Deterministic humanization follows the song's humanize multiplier and the patch's timing and velocity range. delay offsets an attack by a fraction of one step, retrigger divides the remaining gate, bendCents slides into the note and slideCents glides toward its end. endVolume shapes expression. Sample parts accept grace, vibratoCents, vibratoDelay and legatoMs to skip part of the attack. A bow change blends envelopes and trims the new attack. This bank has no individually recorded interval transitions. The piano pedal track accepts down, half and up.
+
+## Instrument and mix
+
+The instrument file maps each sample name to attack and release seconds and zones. A zone contains file, root as a MIDI number, min as a velocity threshold, and optional offset and loop endpoints in seconds. Equal root and threshold entries cycle as alternate takes. Use `python tools/measure.py bank/riff-*.mp3` to inspect candidate edges and loops. Audition before adopting them. The bundled sustains have crossfades baked in. Key releases are separate recordings on grand.
+
+Omit sample for synthesis. The patches include subtractive, wavetable and fm. Inside instrument, oscillators can carry a table of frames with harmonic amplitudes beginning at the fundamental, a scanHz, or an fm ratio, index and decay. The amplitude envelope has attack, decay, sustain and release. Filter motion combines envOctaves, envDecay and an optional lfo with rateHz, cents and wave.
+
+Use inserts in signal order. Choose eq, filter, saturation, amp, tremolo or compressor. The amp uses pre-emphasis, saturation, cabinet EQ and high-frequency rolloff. Set bus to a named group. A group can set duckBy to a zero-based channel and depth to the amount of note-triggered gain reduction. Sends go to the common reverb, chorus and tempo delay. The fourth MusicMixer argument accepts either a room duration in seconds or a decoded impulse response. The master uses a high-pass, shelf and compression. Attach protectOutput last for linked stereo lookahead limiting. It estimates true peaks at four times the sample rate and delays by 72 frames. Its fallback is a soft ceiling. Verify delivery peaks independently.
+
+Channel automation maps an AudioParam name to ordered step and value pairs. Use volume, pan, reverb, chorus, delay or an insert index and parameter such as `0.hz`, `0.q`, `1.drive`, `1.tone`, `2.threshold` or `2.ratio`. Recorded layers have gain, pan, optional cutoff and insert controls. Parameters ramp linearly in elapsed seconds.
+
+## Recorded layers and state
+
+A clip gives file, step and frames at the source rate of 48 kHz. Optional offset is in seconds. Keep bar cuts on the same integer PCM frames as the originals. Clips may be reused at different positions. The phrase player bypasses the note mixer's tonal processing because these recordings already contain their room and master processing. A channel marked alongside will sound with the recordings. Pass its prepared SampleBank as the fifth Player argument if that channel needs samples. The comparison examples leave this flag off to avoid doubling.
+
+Use a single Player for a whole encounter. The ordinary range of intensity is 0 to 1. A layer keeps floor at zero intensity and can defer its rise until threshold. Quantize its change to beat, bar or phrase (two bars). fadeBeats controls entry. cutoff blends the filtered and open paths. A section spans entry inclusive to exit exclusive in bars. With repeat enabled in play, the first repeat section cycles after the intro. Allow material beyond the exit for a 24 ms overlap.
+
+Set transition on each section. leadBeats opens filters before entry, capped at one bar. An optional accent names an existing stinger to play on the next beat. holdSeconds prevents a short fight from immediately dropping back. release maps each layer name to delayBeats and fadeBeats. Mark a layer halfTime for eight beats of alternate-beat attenuation on the return. Pulse's pad continues throughout. Its bass, pulse and percussion come from the same performance. The bass and drums were separated with Demucs, and complementary low and high bands of the residual supply the other two layers. Some bleed remains. Only Pulse has this authored combat transition.
+
+Director applies the first matching snapshot rule. Reusing a player changes intensity. Switching players starts the incoming score at the next bar while the outgoing one fades. An unmatched state leads to silence. Call update on state changes. The player schedules sources on the context clock and checks upcoming repeats every 250 ms with two seconds of lead time. The note sequencer uses a 1.5 second window. Explicit suspension pauses musical time. A browser that freezes script longer than the scheduling window can still interrupt playback.
+
+The default Player budget is 96 MiB of decoded PCM. Loading fails if the decoded assets exceed it. It excludes transient decoder memory, Web Audio node storage and the studio's separate reference buffer. The independent note renderer has no such cap. Release unused samples with bank.retain and call dispose on transports after use.

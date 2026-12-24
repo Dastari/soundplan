@@ -50,6 +50,7 @@ export class Player {
   private fadeTimer?: ReturnType<typeof setTimeout>;
   private timer?: ReturnType<typeof setInterval>;
   private start = 0;
+  private beginsAt = 0;
   private repeat?: Repeat;
   private pass = 0;
   private playing = false;
@@ -61,7 +62,7 @@ export class Player {
   private mixer?: MusicMixer;
   private deck?: MusicDeck;
   private sequences: { seq: Sequencer; until: number }[] = [];
-  private pending = new Map<AudioParam, { from: number; to: number; t: number; end: number }>();
+  private pending = new Map<AudioParam, { from: number; to: number; t: number; end: number }[]>();
   bytes = 0;
   constructor(
     private context: BaseAudioContext,
@@ -311,6 +312,7 @@ export class Player {
     )
       throw Error('Invalid repeat window');
     this.start = at - from;
+    this.beginsAt = at;
     this.playing = true;
     this.pass = 0;
     this.intensity = clamp(options.intensity ?? 1);
@@ -355,16 +357,34 @@ export class Player {
     }
   }
   private ramp(param: AudioParam, target: number, at: number, duration: number) {
-    const now = this.context.currentTime,
-      old = this.pending.get(param);
-    const value = old
-      ? old.from + (old.to - old.from) * clamp((now - old.t) / (old.end - old.t))
-      : param.value;
+    // Keep a queued rise intact if a quick release is requested during its hold.
+    // Track the envelope for engines without cancelAndHoldAtTime.
+    const now = this.context.currentTime;
+    let value = param.value;
+    const kept = [];
     param.cancelScheduledValues(now);
-    param.setValueAtTime(value, now);
+    for (const event of this.pending.get(param) ?? []) {
+      const sample = (t: number) =>
+        event.from + (event.to - event.from) * clamp((t - event.t) / (event.end - event.t));
+      if (event.end <= now) {
+        value = event.to;
+        continue;
+      }
+      value = sample(now);
+      if (event.t >= at) break;
+      const end = Math.min(event.end, at);
+      const t = Math.max(event.t, now);
+      const to = sample(end);
+      param.setValueAtTime(value, now > event.t ? now : event.t);
+      param.linearRampToValueAtTime(to, end);
+      kept.push({ from: value, to, t, end });
+      value = to;
+      if (end === at) break;
+    }
     param.setValueAtTime(value, at);
     param.linearRampToValueAtTime(target, at + duration);
-    this.pending.set(param, { from: value, to: target, t: at, end: at + duration });
+    kept.push({ from: value, to: target, t: at, end: at + duration });
+    this.pending.set(param, kept);
   }
   private transition(when: number) {
     const song = this.song!,
@@ -426,6 +446,7 @@ export class Player {
   }
   setIntensity(value: number, at = this.context.currentTime) {
     if (!this.playing || !Number.isFinite(value) || !Number.isFinite(at)) return;
+    at = Math.max(at, this.beginsAt, this.context.currentTime);
     const next = clamp(value);
     if (next === this.intensity) return;
     const down = next < this.intensity;
@@ -433,6 +454,8 @@ export class Player {
     this.change(next, down ? Math.max(at, this.holdUntil) : at);
   }
   setState(name: 'combat' | 'calm', at = this.context.currentTime) {
+    if (!this.playing) return;
+    at = Math.max(at, this.beginsAt, this.context.currentTime);
     const accent = this.transition(at)?.accent;
     if (name === 'combat' && this.intensity < 1 && accent) this.stinger(accent, at);
     this.setIntensity(name === 'combat' ? 1 : 0, at);

@@ -204,5 +204,154 @@
     ],
     "edit": "320 kb/s MP3",
     "sha256": "5a9fbc80f608426500eb078533e4428430b0284765b9ed80a65dfbba4c7348d1"
+  },
+  {
+    "file": "13-question-synth-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 72,
+    "prompt": "The preceding solo piano has a clear rising question and a descending reply. Begin a completely electronic instrumental reprise of that same lead melody, its moving bass and chord progression. 80 BPM, 4/4. Lyrical, hopeful frontier science fiction, human expression. Keep the original top line unmistakable, singable and right out front with the same rhythm and rests, this time a warm portamento analogue synth. Answer it with dancing short sequenced plucks. No acoustic piano, fanfare, drones, vocals or sound effects. Close rounded transients, very wide, full but uncluttered. Build a standalone 24 bar arrangement with a clear second subject and return.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 12,
+        "description": "Start at once with the original melodic question, rounded synth lead and a delicate pulsing undercurrent."
+      },
+      {
+        "start": 12,
+        "end": 24,
+        "description": "Play the reply above a deep syncopated bass that follows the original changing chords."
+      },
+      {
+        "start": 24,
+        "end": 36,
+        "description": "A second brighter melodic idea emerges from the reply, with light electronic kick and snare."
+      },
+      {
+        "start": 36,
+        "end": 48,
+        "description": "The new counterline grows above pulsing sequences as the lead breathes."
+      },
+      {
+        "start": 48,
+        "end": 60,
+        "description": "Soaring return of the original lead melody with wide warm synth harmonies, full bass."
+      },
+      {
+        "start": 60,
+        "end": 72,
+        "description": "Strip away the percussion for a soft recognisable answer, resolve and let the ending ring."
+      }
+    ],
+    "reference": "01-theme-piano-v01.mp3",
+    "edit": "Extension only, 320 kb/s MP3",
+    "sha256": "0a69a362cb3a6c2abb37ffad6cbbb0fd4134101ed5d51d5b6bf76a1111fc1aa6"
+  },
+  {
+    "file": "14-return-synth-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 80,
+    "prompt": "An instrumental electronic reprise of the tender solo piano passage near the end of the preceding performance. Keep that exact memorable upper line, its phrasing and chord changes recognisable. A new standalone science fiction synth arrangement begins immediately. Warm, very expressive rounded analogue lead with a slight glide, dancing quiet sequenced plucks, deep moving bass, evolving stereo pads, crisp subdued electronic drums. Intimate then radiant. 96 BPM steady four quarter pulse. A melody one can hum, with a second idea and a clear return. Purely electronic. No piano, guitars, brass, drones, vocals or sound effects.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 10,
+        "description": "Reprise that short final piano melody clearly, right away on the synth lead above an intimate rhythmic pluck."
+      },
+      {
+        "start": 10,
+        "end": 20,
+        "description": "Repeat the tune over the familiar changing harmony with an answering line and deep rolling bass."
+      },
+      {
+        "start": 20,
+        "end": 30,
+        "description": "A tight electronic beat and rippling moving sequences enter. The lead travels higher."
+      },
+      {
+        "start": 30,
+        "end": 40,
+        "description": "Surge with bright layered harmony and then break down to bass and the plucked response."
+      },
+      {
+        "start": 40,
+        "end": 50,
+        "description": "An intimate second subject on a softer darker synth, related to the ending of the first."
+      },
+      {
+        "start": 50,
+        "end": 60,
+        "description": "The answering figure and a restarting syncopated beat wind around each other."
+      },
+      {
+        "start": 60,
+        "end": 70,
+        "description": "Return of the original piano melody in full synth colours with an active bass and moving chord progression."
+      },
+      {
+        "start": 70,
+        "end": 80,
+        "description": "Lead and pulse alone, play the gentle resolving cadence heard in the earlier performance. Let the final sound fade."
+      }
+    ],
+    "reference": "06-theme-finale-v01.mp3",
+    "edit": "Extension only, 320 kb/s MP3",
+    "sha256": "adb6415ce470a4201696af4a2ba8a948e76f0cf51ca95b0b828877e956ff99f4"
+  },
+  {
+    "file": "15-relay-synth-v01.mp3",
+    "date": "2026-12-25",
+    "origin": "generated",
+    "model": "OpenAI Sound",
+    "seconds": 80,
+    "prompt": "The preceding ensemble develops a piano melody in call and response. Cut directly to a fully electronic re-orchestration of that very same melody, harmonic movement and response, instrumental only. A strong singable tune in a warm rounded analogue lead, a subtly detuned softer synth exchanging the response, pulsing plucks, wide changing pads, a deep driving agile bass, restrained electronic drums. Bright restless human adventure through space. 4/4 locked 96 BPM. No orchestra or piano, no guitars, no vocals, no two-tone drone, no long fanfare. Distinct opening, build, second idea and clear end.",
+    "sections": [
+      {
+        "start": 0,
+        "end": 10,
+        "description": "The familiar melody enters immediately on a close expressive synth, carrying across from the previous performance."
+      },
+      {
+        "start": 10,
+        "end": 20,
+        "description": "A different colour of lead plays its reply, the nimble bass line picks up."
+      },
+      {
+        "start": 20,
+        "end": 30,
+        "description": "A wide pad and tight electronic percussion lift the first melody over pulsing plucks."
+      },
+      {
+        "start": 30,
+        "end": 40,
+        "description": "The lead spins a variation with a striking soft stop at the end."
+      },
+      {
+        "start": 40,
+        "end": 50,
+        "description": "Second theme made from the answering voice in a contrasting register, sparse harmony."
+      },
+      {
+        "start": 50,
+        "end": 60,
+        "description": "The two voices trade shorter phrases over a steadily opening filter."
+      },
+      {
+        "start": 60,
+        "end": 70,
+        "description": "Strong and clear return to the first melody, moving bass and full warm synth sound."
+      },
+      {
+        "start": 70,
+        "end": 80,
+        "description": "A shorter echo of the reply, the rhythm drops away, final chord decays."
+      }
+    ],
+    "reference": "03-theme-development-v01.mp3",
+    "edit": "Extension only, 320 kb/s MP3",
+    "sha256": "1100a534de1727f3ebd2c3befbeeeb8591c7845cc10900547e11b6675c5ed193"
   }
 ]
