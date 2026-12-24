@@ -1106,6 +1106,12 @@
         "retrigger": {
           "type": "number"
         },
+        "take": {
+          "type": "integer",
+          "description": "One-based alternate within the selected root and velocity layer. Retriggers advance from here.",
+          "minimum": 1,
+          "maximum": 65535
+        },
         "bendCents": {
           "type": "number",
           "description": "Start below/above the target, reach it over the first part of the note."

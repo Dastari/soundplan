@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- Choose the alternate take on a sampled note without changing its loudness or the round-robin order of subsequent notes. Existing scores keep automatic selection.
+
 ## 0.6.0
 
 - Set attack and release times on individual sample zones. Mark a custom string channel as bowed for legato joins, pitch-dependent releases and sustained notes on seek.

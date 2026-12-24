@@ -309,3 +309,32 @@ it('ships a measured stereo take and a ledger entry for every performance zone',
     }
   }
 });
+
+it('pins an alternate independently of velocity and preserves subsequent round robin', () => {
+  const original = source.patterns.a!.notes[0]!;
+  const make = (take: number, sample?: string) =>
+    compileSong({
+      ...source,
+      patterns: {
+        ...source.patterns,
+        fixed: {
+          steps: 8,
+          notes: [[original[0], original[1], original[2], original[3], { retrigger: 2, take }]],
+        },
+      },
+      channels: [{ ...source.channels[0]!, sample, patterns: ['fixed', 'a'] }],
+    });
+  const song = make(3, 'upright');
+  expect(song.notes.map((n) => n.take)).toEqual([3, 4, 3, 4]);
+  expect(song.notes.map((n) => n.velocity)).toEqual(compileSong(source).notes.map((n) => n.velocity));
+  const bank = new SampleBank({
+    upright: {
+      attack: 0,
+      release: 0.2,
+      zones: ['a', 'b', 'c'].map((file) => ({ file, root: 60, min: 0 })),
+    },
+  });
+  expect(bank.files(song)).toEqual(new Set(['c', 'a']));
+  for (const value of [0, -1, 0.5, 65536, NaN]) expect(() => make(value, 'upright')).toThrow(/take/);
+  expect(() => make(1)).toThrow(/requires a sample/);
+});

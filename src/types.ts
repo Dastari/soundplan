@@ -123,6 +123,8 @@ export interface RowEffects {
   /** Fractions of one step, then number of evenly spaced attacks. */
   readonly delay?: number;
   readonly retrigger?: number;
+  /** One-based alternate within the selected root and velocity layer. Retriggers advance from here. */
+  readonly take?: number;
   /** Start below/above the target, reach it over the first part of the note. */
   readonly bendCents?: number;
   readonly vibratoDelay?: number;
