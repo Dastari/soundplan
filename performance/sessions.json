@@ -1,0 +1,136 @@
+{
+  "nylon-soft": {
+    "description": "An instrument sampler recorded close in a quiet room. Classical guitar with nylon strings played with soft finger pads over the sound hole, dark round woody tone, no plectrum. Each region has only one isolated clean note. Leave the fingertip touch and natural decay intact, then a light lift with quiet string noise and silence. No chords, no tune, no other instruments. Concert A440 tuning. Stereo instrumental only, no vocals or sound effects.",
+    "regionSeconds": 3,
+    "requestedRegions": [
+      "One isolated pluck at 82 Hz then silence.",
+      "One isolated pluck at 98 Hz then silence.",
+      "One isolated pluck at 110 Hz then silence.",
+      "One isolated pluck at 131 Hz then silence.",
+      "One isolated pluck at 147 Hz then silence.",
+      "One isolated pluck at 165 Hz then silence.",
+      "One isolated pluck at 196 Hz then silence.",
+      "One isolated pluck at 220 Hz then silence.",
+      "One isolated pluck at 247 Hz then silence.",
+      "One isolated pluck at 262 Hz then silence.",
+      "One isolated pluck at 294 Hz then silence.",
+      "One isolated pluck at 330 Hz then silence.",
+      "One isolated pluck at 370 Hz then silence.",
+      "One isolated pluck at 392 Hz then silence.",
+      "One isolated pluck at 440 Hz then silence.",
+      "One isolated pluck at 494 Hz then silence.",
+      "One isolated pluck at 523 Hz then silence.",
+      "One isolated pluck at 587 Hz then silence.",
+      "One isolated pluck at 659 Hz then silence.",
+      "One isolated pluck at 784 Hz then silence."
+    ]
+  },
+  "nylon-warm": {
+    "description": "Acoustic instrument library. Isolated nylon string classical guitar notes played with a single fingertip of the right hand near the sound hole. A little firmer than pianissimo, round resonant wood with distinct little touches of contact and finger release. Let the note ring out slowly, with a pause in between. No melody, chords or other instruments. Stereo instrumental only, no vocals or sound effects.",
+    "regionSeconds": 3,
+    "requestedRegions": [
+      "One isolated pluck at 82 Hz then silence.",
+      "One isolated pluck at 98 Hz then silence.",
+      "One isolated pluck at 110 Hz then silence.",
+      "One isolated pluck at 131 Hz then silence.",
+      "One isolated pluck at 147 Hz then silence.",
+      "One isolated pluck at 165 Hz then silence.",
+      "One isolated pluck at 196 Hz then silence.",
+      "One isolated pluck at 220 Hz then silence.",
+      "One isolated pluck at 247 Hz then silence.",
+      "One isolated pluck at 262 Hz then silence.",
+      "One isolated pluck at 294 Hz then silence.",
+      "One isolated pluck at 330 Hz then silence.",
+      "One isolated pluck at 370 Hz then silence.",
+      "One isolated pluck at 392 Hz then silence.",
+      "One isolated pluck at 440 Hz then silence.",
+      "One isolated pluck at 494 Hz then silence.",
+      "One isolated pluck at 523 Hz then silence.",
+      "One isolated pluck at 587 Hz then silence.",
+      "One isolated pluck at 659 Hz then silence.",
+      "One isolated pluck at 784 Hz then silence."
+    ]
+  },
+  "nylon-low": {
+    "description": "Single isolated classical guitar sample library. Only the thickest, lowest wound bass string of a nylon classical guitar. Super deep bassy rounded pluck, the fundamental carries right down to 82 Hz. Real finger release noise. Let each single note ring for nearly three seconds, damp and wait. Quiet studio. No chords or tune. Stereo instrumental only, no vocals or sound effects.",
+    "regionSeconds": 4,
+    "requestedRegions": [
+      "A single isolated finger pluck of a 82 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 82 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 98 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 110 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 123 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 131 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 147 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 165 Hz nylon string. Let it ring naturally, damp then silence."
+    ]
+  },
+  "nylon-upper": {
+    "description": "Concert nylon guitar sample library, just the top octave on the thinnest treble string high up on the neck, a mellow rounded fingerprint attack at the twelfth fret or higher. Each note rings on its own with warm wood resonance and a little contact noise, no backing and no chords. Three seconds decay, then silence. Stereo instrumental only, no vocals or sound effects.",
+    "regionSeconds": 4,
+    "requestedRegions": [
+      "A single isolated finger pluck of a 659 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 698 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 740 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 784 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 880 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 988 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 1047 Hz nylon string. Let it ring naturally, damp then silence.",
+      "A single isolated finger pluck of a 1174 Hz nylon string. Let it ring naturally, damp then silence."
+    ]
+  },
+  "palm": {
+    "description": "Dry isolated heavy electric guitar sampler with high gain amp and warm real speaker cabinet. Tight low palm muted downstroke at the start of each region, followed by silence. One note per region. Precise, muscular, resonant thump. No chords or other instruments. Stereo instrumental only, no vocals or sound effects.",
+    "regionSeconds": 1.5,
+    "requestedRegions": [
+      "One isolated palm mute at 82 Hz then silence.",
+      "One isolated palm mute at 82 Hz then silence.",
+      "One isolated palm mute at 98 Hz then silence.",
+      "One isolated palm mute at 98 Hz then silence.",
+      "One isolated palm mute at 110 Hz then silence.",
+      "One isolated palm mute at 110 Hz then silence.",
+      "One isolated palm mute at 123 Hz then silence.",
+      "One isolated palm mute at 123 Hz then silence.",
+      "One isolated palm mute at 131 Hz then silence.",
+      "One isolated palm mute at 131 Hz then silence.",
+      "One isolated palm mute at 147 Hz then silence.",
+      "One isolated palm mute at 147 Hz then silence.",
+      "One isolated palm mute at 165 Hz then silence.",
+      "One isolated palm mute at 165 Hz then silence.",
+      "One isolated palm mute at 196 Hz then silence.",
+      "One isolated palm mute at 196 Hz then silence.",
+      "One isolated palm mute at 220 Hz then silence.",
+      "One isolated palm mute at 220 Hz then silence.",
+      "One isolated palm mute at 247 Hz then silence.",
+      "One isolated palm mute at 247 Hz then silence.",
+      "One isolated palm mute at 294 Hz then silence.",
+      "One isolated palm mute at 294 Hz then silence.",
+      "One isolated palm mute at 330 Hz then silence.",
+      "One isolated palm mute at 330 Hz then silence."
+    ]
+  },
+  "driven": {
+    "description": "Isolated single note library for a sustained high-gain lead electric guitar. Warm singing distorted electric guitar through a cranked valve amplifier and real speaker cabinet, just the right amount of pick attack and a dense sustained centre, no vibrato or bends, dry close microphone. One steady note per region, allow to ring then mute and leave silence. No backing, riff, delay, chord or accompaniment. Stereo instrumental only, no vocals or sound effects.",
+    "regionSeconds": 3,
+    "requestedRegions": [
+      "One isolated pluck at 147 Hz then silence.",
+      "One isolated pluck at 165 Hz then silence.",
+      "One isolated pluck at 196 Hz then silence.",
+      "One isolated pluck at 220 Hz then silence.",
+      "One isolated pluck at 247 Hz then silence.",
+      "One isolated pluck at 262 Hz then silence.",
+      "One isolated pluck at 294 Hz then silence.",
+      "One isolated pluck at 330 Hz then silence.",
+      "One isolated pluck at 370 Hz then silence.",
+      "One isolated pluck at 392 Hz then silence.",
+      "One isolated pluck at 440 Hz then silence.",
+      "One isolated pluck at 494 Hz then silence.",
+      "One isolated pluck at 523 Hz then silence.",
+      "One isolated pluck at 587 Hz then silence.",
+      "One isolated pluck at 659 Hz then silence.",
+      "One isolated pluck at 740 Hz then silence.",
+      "One isolated pluck at 784 Hz then silence.",
+      "One isolated pluck at 880 Hz then silence."
+    ]
+  }
+}

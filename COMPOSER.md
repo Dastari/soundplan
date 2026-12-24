@@ -64,3 +64,29 @@ Render with `--flat` to use the same path for notes and stems in Chromium. Outpu
 After calling `player.play()`, connect a custom source to `player.layerInput(index)` to share its effects, gain, pan and intensity envelope. The layer can have an empty clips array. Keep the player and your source on the same context and start time. Stop and disconnect your sources when stopping the player. A new play creates new inputs.
 
 An optional third constructor argument to `SampleBank` takes the original file key and returns a promise for a fresh ArrayBuffer of encoded audio. It replaces the URL fetch. A decoder can detach its input, so return a copy when retaining compressed data. Resolve the reader only once the bytes are available. Call `prepare` ahead of the audio clock and `retain` with the active and upcoming notes. `ready(file)` reports whether the bank still has the decoded sample. If an attack misses its deadline, keep the synchronized recording audible until the missing note and its release have ended. The application owns this switching policy.
+
+## Performance recipes
+
+Run these commands from the checkout using Node 24, Chromium, Python 3 with NumPy and SoundFile, and ffmpeg. Use a fresh directory for each run. The listening pass also reads the example FLACs as references. The note player receives no reference, phrase or stem.
+
+```sh
+npm ci
+npm run check
+npx playwright install chromium
+node tools/voice-test.mjs
+node tools/performance.mjs /tmp/soundplan-ab --parts
+npm run validate -- --bank=/tmp/soundplan-ab/bank /tmp/soundplan-ab/*-after.song.json
+python3 tools/compare-performance.py /tmp/soundplan-ab --parts --listen
+```
+
+The first tool writes a combined instrument map and sample directory in the output under `bank/`. Use `--prepare` to write maps and scores without launching Chromium. Pass this bank to the renderer with `--bank=/tmp/soundplan-ab/bank`. Copy only the files returned by `new SampleBank(map).files(compileSong(score))` for a project. Check target browsers for Ogg Opus decoding before deployment.
+
+Each zone can override attack and release in seconds, including zero. A zone release overrides even a pedal or bowed release. Joins and seek fades still have their own attack. Keep the same root and minimum velocity on adjacent takes for round robin. On an instrument alias, instrument defaults come from the alias and zone settings come from the selected recording.
+
+- The band recipe splits an existing part by register and gate length between `drivenLead` and `palmMute`. Crossfaded sustain loops on the first keep the driven sound between hits. The second has short releases. The solo and rhythm passes omit the piano introduction. They verify the last two seconds of the existing rest, then play the first six seconds of the entrance.
+- The close guitar recipe selects `fingerNylon`. The individual takes retain contact noise and decay, with different release windows by session. They have no separate key-up generator. Listen to the first six seconds and again over nineteen.
+- Set channel `articulation` to `bowed` and song `articulation` to `flowing`. The recipe uses existing violin and cello dynamics as alternate attacks, then overlaps connected notes. They are distinct recordings at different dynamics, with envelope joins rather than recorded interval transitions. Compare the passage with and without piano. The piano receives the same gentle low-pass as the other parts, with no attack boost.
+
+The optional generated instrument recordings in `performance/` are project output from OpenAI Sound. See `sessions.json` for the requested recording regions, `ledger.json` for per-file edits and hashes, and `instruments.json` for the measured roots and tuning corrections. Requested pitches can differ from the results. No general reuse licence has been granted for these files. The separate `bank/` recordings retain their CC0 terms.
+
+The comparison measures 100 ms non-overlapping mono windows at 48 kHz. Rise is the 95th percentile of signed changes in consecutive RMS levels. Presence and treble are 1.5–6.5 and 6.5–16 kHz energy relative to total energy, summed across Hann windows. The script removes the 72-frame limiter delay from note renders. It matches listening copies to a common integrated loudness per comparison, allowing 1 dB of true-peak headroom. The optional isolated passes stay at their mix gain. Add `--pair NAME REFERENCE RENDER` for other stereo files made with this limiter. Use `--pairs-only` to skip the three bundled scores. The comparison assumes matching start times and plays through the reference duration. These three statistics do not assess transcription accuracy or establish perceptual equivalence.

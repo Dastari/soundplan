@@ -3,9 +3,12 @@ import { readFileSync } from 'node:fs';
 import { SampleBank, compileSong } from '../dist/index.js';
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const validate = new Ajv({ allErrors: true, strictTuples: false }).compile(read('song.schema.json'));
-const bank = new SampleBank(read('bank/instruments.json'));
-if (process.argv.length < 3) throw Error('Usage: npm run validate -- score.song.json ...');
-for (const file of process.argv.slice(2)) {
+const args = process.argv.slice(2);
+const root = args.find((a) => a.startsWith('--bank='))?.slice(7) ?? 'bank';
+const filesToCheck = args.filter((a) => !a.startsWith('--bank='));
+if (!filesToCheck.length) throw Error('Usage: npm run validate -- [--bank=bank] score.song.json ...');
+const bank = new SampleBank(read(root + '/instruments.json'));
+for (const file of filesToCheck) {
   try {
     const score = read(file);
     if (!validate(score))

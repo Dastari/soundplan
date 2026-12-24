@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { SampleBank, sampleZone } from './sample-bank.js';
+import { SampleBank, sampleZone, type InstrumentMap } from './sample-bank.js';
 import { compileSong, Sequencer } from './sequencer.js';
 import type { SongSource } from './types.js';
 
@@ -153,6 +154,22 @@ it('repedals on the same clock as a changing tempo, and joins successive bows', 
   });
   expect(bows.notes[1]!.bowJoin).toBe(true);
   expect(bows.notes[0]!.releaseSeconds!).toBeGreaterThan(1);
+
+  const custom = compileSong({
+    ...bows.source,
+    channels: [{ ...bows.source.channels[0]!, sample: 'custom', articulation: 'bowed' }],
+  });
+  expect(custom.notes[1]!.bowJoin).toBe(true);
+  expect(custom.notes[0]!.releaseSeconds!).toBeGreaterThan(custom.notes[1]!.releaseSeconds!);
+  const playVoice = vi.fn();
+  new Sequencer({
+    currentTime: () => 0,
+    playVoice,
+    setIntensity: vi.fn(),
+    setInterval: vi.fn(),
+    clearInterval: vi.fn(),
+  }).start(custom, { at: 0, fromStep: 2, loop: false });
+  expect(playVoice.mock.calls[0]![0]).toMatchObject({ resumed: true, elapsed: 0.5 });
 });
 
 it('preserves the old eighth as the new quarter in triple meter on the live clock', () => {
@@ -249,4 +266,46 @@ it('reads compressed bytes on demand and reports readiness after eviction', asyn
   bank.retain([]);
   expect(bank.ready('take')).toBe(false);
   expect(bank.decodedBytes).toBe(0);
+});
+
+it('keeps the selected take envelope and loop through aliases, including a zero attack', () => {
+  const map: InstrumentMap = {
+    solo: { alias: 'section', attack: 0.1, release: 1 },
+    section: {
+      attack: 0.2,
+      release: 2,
+      zones: [
+        { file: 'a', root: 60, min: 0 },
+        { file: 'b', root: 60, min: 0, attack: 0, release: 0.3, loop: [0.2, 0.4] },
+      ],
+    },
+  };
+  const take = (i: number) => sampleZone(map, 'solo', 60, 1, i).instrument;
+  expect(take(1)).toMatchObject({ attack: 0.1, release: 1 });
+  expect(take(2)).toEqual({ attack: 0, release: 0.3, loop: [0.2, 0.4] });
+  map.section!.zones![1]!.release = -1;
+  expect(() => take(2)).toThrow(/envelope/);
+});
+
+it('ships a measured stereo take and a ledger entry for every performance zone', () => {
+  const map: InstrumentMap = JSON.parse(readFileSync('performance/instruments.json', 'utf8'));
+  const ledger: { file: string; sha256: string; frames: number }[] = JSON.parse(
+    readFileSync('performance/ledger.json', 'utf8'),
+  );
+  const zones = Object.values(map).flatMap((v) => v.zones!);
+  expect(zones.length).toBeGreaterThan(0);
+  expect(zones.map((z) => z.file).sort()).toEqual(ledger.map((z) => z.file).sort());
+  for (const z of zones) {
+    const bytes = readFileSync('performance/' + z.file);
+    const header = bytes.indexOf('OpusHead');
+    expect(header).toBeGreaterThan(0);
+    expect(bytes[header + 9]).toBe(2);
+    expect(bytes.readUInt32LE(header + 12)).toBe(48000);
+    const row = ledger.find((x) => x.file === z.file)!;
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(row.sha256);
+    if (z.loop) {
+      expect(z.loop[0]).toBeLessThan(z.loop[1]);
+      expect(z.loop[1] * 48000).toBeLessThan(row.frames);
+    }
+  }
 });

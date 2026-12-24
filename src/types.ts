@@ -155,8 +155,8 @@ export interface SongPattern {
 export interface SongChannel {
   /** Include this part alongside recorded layers when using Player. */
   readonly alongside?: boolean;
-  /** One-shot and staccato recordings should decay even when a pattern leaves a long gate. */
-  readonly articulation?: 'short' | 'oneShot';
+  /** Short and oneShot skip held notes on seek. Bowed applies string joins and releases to custom banks. */
+  readonly articulation?: 'short' | 'oneShot' | 'bowed';
   readonly chokeGroup?: number;
   /** Second microphone, doubled guitar, ornamental parts, etc. */
   readonly optional?: boolean;
