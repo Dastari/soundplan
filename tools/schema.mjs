@@ -23,6 +23,7 @@ for (const key of ['gainCurve', 'pitchCurve']) {
     key === 'pitchCurve' ? { minimum: -1200, maximum: 1200 } : { minimum: 0 },
   );
 }
+Object.assign(d.RowEffects.properties.take, { type: 'integer', minimum: 1, maximum: 65535 });
 d.RowEffects.not = {
   anyOf: [{ required: ['pitchCurve', 'bendCents'] }, { required: ['pitchCurve', 'slideCents'] }],
 };

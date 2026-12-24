@@ -112,6 +112,7 @@ function validateEffects(effects: RowEffects): void {
     legatoMs: [0, 200],
     delay: [0, 0.99],
     retrigger: [1, 8],
+    take: [1, 65535],
     slideCents: [-1200, 1200],
     vibratoCents: [0, 100],
     endVolume: [0, 2],
@@ -124,7 +125,7 @@ function validateEffects(effects: RowEffects): void {
       !Number.isFinite(value) ||
       value < range[0] ||
       value > range[1] ||
-      (key === 'retrigger' && !Number.isInteger(value))
+      ((key === 'retrigger' || key === 'take') && !Number.isInteger(value))
     )
       throw new Error('Invalid tracker effect ' + key);
   }
@@ -405,6 +406,7 @@ export function compileSong(
             throw Error('Grace, sample legato and per-note vibrato require a sample');
           if (!channel.sample && (effects.pitchCurve !== undefined || effects.gainCurve !== undefined))
             throw Error('pitchCurve and gainCurve require a sample');
+          if (!channel.sample && effects.take !== undefined) throw Error('take requires a sample');
           validateEffects(effects);
         }
         if (
@@ -425,11 +427,13 @@ export function compileSong(
         const span = (length - (effects?.delay ?? 0)) / count;
         for (let hit = 0; hit < count; hit++) {
           const position = absolute + delay + hit * span;
+          // Preserve the round-robin position of later rows when one attack is pinned.
+          const automaticTake = 1 + take++;
           notes.push({
             ...(effects && (effects.pitchCurve !== undefined || effects.gainCurve !== undefined)
               ? { curves: noteCurves(effects, position, span, song.tempo, timing) }
               : {}),
-            take: 1 + take++,
+            take: effects?.take === undefined ? automaticTake : effects.take + hit,
             channel: channelIndex,
             step: absolute,
             lengthSteps: length,

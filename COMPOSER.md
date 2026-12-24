@@ -20,6 +20,12 @@ Use inserts in signal order. Choose eq, filter, saturation, amp, tremolo or comp
 
 Channel automation maps an AudioParam name to ordered step and value pairs. Use volume, pan, reverb, chorus, delay or an insert index and parameter such as `0.hz`, `0.q`, `1.drive`, `1.tone`, `2.threshold` or `2.ratio`. Recorded layers have gain, pan, optional cutoff and insert controls. Parameters ramp linearly in elapsed seconds.
 
+## Choosing a recorded attack
+
+By default, notes cycle through alternate takes. Use `take` in the effects of an individual sampled note to request an alternate without changing the velocity or its velocity layer. The number is one-based, from 1 through 65535. It counts zones in instrument-file order at the selected root and threshold and wraps if fewer takes exist. For example, on a two-take layer, 3 selects the first recording. A retrigger advances from that choice. Later automatic notes retain their usual positions in the cycle.
+
+Use this for a particular hammer attack, a quieter bow change, or a sustained guitar contact. To keep a performance reproducible, preserve alternate order when updating the instrument map. Rendering, sample preloading and seeking all use the compiled take.
+
 ## Recorded layers and state
 
 A clip gives file, step and frames at the source rate of 48 kHz. Optional offset is in seconds. Keep bar cuts on the same integer PCM frames as the originals. Clips may be reused at different positions. The phrase player bypasses the note mixer's tonal processing because these recordings already contain their room and master processing. A channel marked alongside will sound with the recordings. Pass its prepared SampleBank as the fifth Player argument if that channel needs samples. The comparison examples leave this flag off to avoid doubling.
