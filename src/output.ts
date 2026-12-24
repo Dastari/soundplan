@@ -20,6 +20,7 @@ export async function protectOutput(
         mode: 'oversampled' as const,
         dispose() {
           input.disconnect();
+          input.port.postMessage('stop');
           input.port.close();
         },
       };

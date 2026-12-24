@@ -365,7 +365,9 @@ export class Player {
     param.cancelScheduledValues(now);
     for (const event of this.pending.get(param) ?? []) {
       const sample = (t: number) =>
-        event.from + (event.to - event.from) * clamp((t - event.t) / (event.end - event.t));
+        event.end === event.t
+          ? event.to
+          : event.from + (event.to - event.from) * clamp((t - event.t) / (event.end - event.t));
       if (event.end <= now) {
         value = event.to;
         continue;
@@ -381,6 +383,9 @@ export class Player {
       value = to;
       if (end === at) break;
     }
+    // Firefox resets an AudioParam to its native default if every event at
+    // time zero is cancelled before offline rendering has started.
+    param.setValueAtTime(kept[0]?.from ?? value, now);
     param.setValueAtTime(value, at);
     param.linearRampToValueAtTime(target, at + duration);
     kept.push({ from: value, to: target, t: at, end: at + duration });
@@ -422,6 +427,7 @@ export class Player {
         if (initial) {
           param.value = target;
           param.setValueAtTime(target, at);
+          this.pending.set(param, [{ from: target, to: target, t: at, end: at }]);
         } else if (filter && lead > 0) {
           const start = Math.max(when, at - lead);
           this.ramp(param, target, start, Math.max(0.02, at - start));

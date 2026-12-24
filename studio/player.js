@@ -137,7 +137,20 @@ async function start() {
     play.disabled = true;
     stop.disabled = false;
     status.textContent = 'Loading instruments…';
-    await ctx.resume();
+    let wakeTimer;
+    try {
+      await Promise.race([
+        ctx.resume(),
+        new Promise((_, reject) => {
+          wakeTimer = setTimeout(
+            () => reject(Error('Audio suspended. Check the output device and press Play again.')),
+            5000,
+          );
+        }),
+      ]);
+    } finally {
+      clearTimeout(wakeTimer);
+    }
     if (id !== version) return;
     if (!mixer) {
       const output = await protectOutput(ctx, ctx.destination);

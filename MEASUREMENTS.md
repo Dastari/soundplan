@@ -41,3 +41,9 @@ The quietest stereo 20 ms window after startup was −35.82 dBFS (floor −60). 
 A separate 90 second run with `--demo` requests combat at 17.62 s and calm at 61.23 s. It repeats bars 4 through 27 using a 24 ms crossfade. The adjacent 200 ms stereo level changes at the two joins were 0.38 and 3.52 dB. The render had zero clipped samples and a −4.53 dBFS sample peak. Rendering took 2.53 s excluding load and WAV export on this shared Linux host. Offline render time does not measure live CPU utilization.
 
 Peak retained decoded data at 48 kHz was 73.4 MiB for recorded playback and 116.3 MiB for the independent note renderer. The note runs reported up to 28 simultaneous sampled voices and zero voice drops. Transient allocations, the optional reference player and audio graph overhead are extra. Budget for device sample rates and overlapping decks separately.
+
+## Browser follow-up in v0.1.1
+
+The ten transition tests passed in Chromium and Firefox. Firefox lacks offline suspend and received the state changes as scheduled events before rendering. The isolated drum feed caught an initial gain reset in that path. The fix explicitly restores the first automation value. Only Chromium measured playhead drift at suspension points. The real-time Chromium studio review passed. On this Linux host Firefox stayed suspended without an audio output and WebKit lacked required system libraries. No Safari result is claimed.
+
+In a second 90-second demo run the largest difference from the earlier PCM output was one 24-bit quantization step. The full Chromium rendering command, including launch, load and file output, took 1.19 user CPU seconds and 0.34 system CPU seconds in 3.93 wall seconds. This measures the command and its accounted children, not game frame rate or an isolated audio thread.

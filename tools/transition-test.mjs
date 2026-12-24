@@ -38,18 +38,23 @@ try {
       player.play({ at: 0, intensity: 0, offlineSeconds: length });
       player.tap(3).connect(output, 0, 2);
       const trigger = t + 5;
-      let drift = 0;
+      let drift = typeof c.suspend === 'function' ? 0 : null;
       const events = [
         [t, 'combat'],
         [trigger, 'calm'],
       ];
-      const pending = events.map(([when, state]) =>
-        c.suspend(when).then(() => {
+      const pending = events.map(([when, state]) => {
+        // Firefox has no offline suspend. Exercise the scheduled API there.
+        if (typeof c.suspend !== 'function') {
+          player.setState(state, when);
+          return Promise.resolve();
+        }
+        return c.suspend(when).then(() => {
           player.setState(state);
           drift = Math.max(drift, Math.abs(player.position - c.currentTime));
           return c.resume();
-        }),
-      );
+        });
+      });
       const audio = await c.startRendering();
       await Promise.all(pending);
       player.dispose();
@@ -125,7 +130,7 @@ try {
     assert.ok(r.quietDb > -60, 'gap over 20 ms');
     assert.ok(r.maxDelta < 0.36, 'unexpected adjacent sample step near a transition');
     assert.ok(r.maxChangeDb < 10 && r.excess < 10, 'large 200 ms RMS change');
-    assert.ok(r.grid < 1e-8 && r.drift < 1 / 48000, 'transport drift');
+    assert.ok(r.grid < 1e-8 && (r.drift === null || r.drift < 1 / 48000), 'transport drift');
     assert.ok(r.wait <= (8 * 60) / 144, 'more than two bars to react');
   }
 } finally {
