@@ -8,11 +8,13 @@ import { performance } from 'node:perf_hooks';
 const [input, output, ...flags] = process.argv.slice(2);
 if (!input || !output)
   throw Error(
-    'Usage: npm run render -- song.json mix.wav [--phrases[=folder]|--demo|--ship] [--level=0..3] [--stems] [--flat] [--bank=bank]',
+    'Usage: npm run render -- song.json mix.wav [--phrases[=folder]|--demo|--ship] [--level=0..3] [--passes=n] [--stems] [--flat] [--bank=bank]',
   );
 const option = (name) => flags.find((x) => x.startsWith('--' + name + '='))?.split('=')[1];
 const level = option('level') === undefined ? null : Number(option('level'));
 if (level !== null && ![0, 1, 2, 3].includes(level)) throw Error('Invalid --level');
+const passes = Number(option('passes') ?? 1);
+if (!Number.isInteger(passes) || passes < 1) throw Error('Invalid --passes');
 const root = resolve(option('bank') ?? 'bank');
 const map = JSON.parse(await readFile(root + '/instruments.json', 'utf8'));
 const score = JSON.parse(await readFile(input, 'utf8'));
@@ -28,6 +30,7 @@ const demo = ship || flags.includes('--demo');
 const phraseRoot = option('phrases');
 const phrases = demo || phraseRoot !== undefined || flags.includes('--phrases');
 const flat = flags.includes('--flat');
+if (passes > 1 && (!phrases || demo)) throw Error('--passes applies to recorded phrases');
 if (flat && phrases) throw Error('--flat applies to the note mixer only');
 const browser = await chromium.launch();
 const server = await studio(0);
@@ -60,14 +63,15 @@ try {
     fd = await open(path, 'w');
     try {
       const stats = await page.evaluate(
-        async ({ score, map, level, solo, phrases, demo, ship, flat }) => {
+        async ({ score, map, level, solo, phrases, demo, ship, flat, passes }) => {
           const { SampleBank, MusicMixer, Sequencer, compileSong, protectOutput, Player } =
             await import('/dist/index.js');
           const song = compileSong(score);
           const encounter = demo && score.name === '19-riff-combat';
           const rate = 48000,
             frames = Math.round(
-              (demo && !encounter ? 90 : phrases ? song.lengthSeconds : song.lengthSeconds + 4) * rate,
+              (demo && !encounter ? 90 : phrases ? song.lengthSeconds * passes : song.lengthSeconds + 4) *
+                rate,
             );
           const context = new OfflineAudioContext(2, frames, rate);
           const bank = new SampleBank(map);
@@ -76,10 +80,19 @@ try {
           let deck, mixer, player;
           if (phrases) {
             player = new Player(context, output.input, (f) => '/phrases/' + f, undefined, bank);
-            await player.load(score);
+            // Decode a few seconds at a time, so long scores with many layers stay inside the PCM budget.
+            await player.load(score, demo ? {} : { ahead: 6 });
+            if (!demo)
+              for (let t = 3; t < frames / rate; t += 3)
+                checkpoints.push(
+                  context.suspend(t).then(async () => {
+                    await player.fill();
+                    return context.resume();
+                  }),
+                );
             player.play({
               at: 0,
-              repeat: demo,
+              repeat: demo || passes > 1,
               offlineSeconds: frames / rate,
               intensity: demo ? 0 : (level ?? 3) / 3,
             });
@@ -217,9 +230,10 @@ try {
             voices: bank.peakVoices,
             steals: bank.steals,
             dropped: bank.dropped,
+            missed: player?.missed ?? 0,
           };
         },
-        { score, map, level, solo, phrases, demo, ship, flat },
+        { score, map, level, solo, phrases, demo, ship, flat, passes },
       );
       console.log(JSON.stringify({ path, ...stats, wallMs: performance.now() - started }));
     } finally {
