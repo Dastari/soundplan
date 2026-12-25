@@ -332,27 +332,7 @@
         "clips": {
           "type": "array",
           "items": {
-            "type": "object",
-            "properties": {
-              "step": {
-                "type": "number"
-              },
-              "file": {
-                "type": "string"
-              },
-              "frames": {
-                "type": "number"
-              },
-              "offset": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "step",
-              "file",
-              "frames"
-            ],
-            "additionalProperties": false
+            "$ref": "#/definitions/PhraseClip"
           }
         }
       },
@@ -502,6 +482,62 @@
           "additionalProperties": false
         }
       ]
+    },
+    "PhraseClip": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "number"
+        },
+        "file": {
+          "type": "string"
+        },
+        "frames": {
+          "type": "number",
+          "description": "Length heard from the step onwards, at 48 kHz."
+        },
+        "offset": {
+          "type": "number",
+          "description": "Seconds into the file where the step falls."
+        },
+        "gain": {
+          "type": "number",
+          "description": "Level of this clip (default 1)."
+        },
+        "join": {
+          "type": "number",
+          "description": "Crossfade in seconds that ends on the step, so the first attack stays whole. Needs offset >= join."
+        },
+        "takes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "offset": {
+                "type": "number"
+              },
+              "gain": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "file"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Other performances of the same bars. Each pass of a repeat plays the next one."
+        }
+      },
+      "required": [
+        "step",
+        "file",
+        "frames"
+      ],
+      "additionalProperties": false,
+      "description": "A stretch of a performance placed on the score."
     },
     "Section": {
       "type": "object",
