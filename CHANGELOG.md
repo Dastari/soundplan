@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+
+- Build a second performance of a recording with `tools/takes.py`. It finds the real bar starts, checks new takes for timing, level and root, cuts them to the bars of the recording and writes the score.
+- Match level bar by bar with `ride`, or tone and level inside each bar with `follow`. Phrases cut from the recording are never changed.
+- Describe the method in COMPOSER.md. The player and existing scores are unchanged.
+
 ## 0.9.0
 
 - Stream recorded phrases. `player.load(score, { ahead: 8 })` decodes phrases eight seconds before they sound and releases them afterwards. The PCM budget then covers that window instead of every layer and take in the score.

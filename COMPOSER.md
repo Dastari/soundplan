@@ -48,6 +48,48 @@ The default Player budget is 96 MiB of decoded PCM. Loading fails if the decoded
 
 Stream scores with many layers or takes. `await player.load(score, { ahead: 8 })` decodes the first eight seconds, and playback decodes the rest as it comes up and releases what has finished. Give `from` as well when playback starts elsewhere. The compressed files stay in memory after their first use, so later passes need no network. Watch `player.missed` during tests. It counts phrases that started late or failed to load. Call load again before another play. `addLayer` needs a preloaded score. During an offline render, suspend the context at least once per `ahead` seconds and wait for `player.fill()`.
 
+## A second performance
+
+A recording that loops becomes familiar quickly. Its own separated phrases can play the first pass, and new takes of the same bars can play the next one. This works when the new takes are whole performances. Slices of one bar, single notes and very short loops stay easy to hear.
+
+1. Separate the recording into stems and keep what is left over as its own layer. All layers together then equal the recording.
+2. Record or generate a full band take over the same chords. Start from one exposed solo instrument in the style of the piece, then extend that with one named chord per bar. Let it run on past the part you need.
+3. `python tools/takes.py bars drums.wav 99.63 0.76 16` prints where the bars of the recording really start. A played piece moves by tens of milliseconds. Copy the list into the plan.
+4. `python tools/takes.py check take.wav 80 E,A,F#,G` lists the level, timing and root of every bar. Reject bars with the wrong root or silence.
+5. `python tools/takes.py build plan.json folder` cuts the clips and writes the score.
+6. `ride` levels the later passes against the first. `follow` goes further and gives the new takes the tone and level of a stem inside every bar. Use one or the other for each group of layers.
+7. Render it with `--passes=2` and compare at equal loudness.
+
+```json
+{
+  "name": "combat",
+  "bpm": 80,
+  "bars": 4,
+  "start": 0.009,
+  "bars_at": [0, 3.0, 6.0, 9.0],
+  "anchor": "stems/guitar.wav",
+  "layers": {
+    "guitar": {
+      "stem": "stems/guitar.wav",
+      "max_db": 6,
+      "threshold": 0.5,
+      "rests": [[1, 11.6, 15.4]],
+      "bars": [
+        ["own", { "file": "take.wav", "bar": 0 }],
+        ["own", { "file": "take.wav", "bar": 1 }],
+        "own",
+        "own"
+      ]
+    },
+    "drums": { "stem": "stems/drums.wav", "bars": ["own", "own", "own", "own"] }
+  }
+}
+```
+
+A bar is `"own"`, `"silent"`, null or a bar of a take, counted from 0. A list gives one entry per pass. The tool measures the tone of each take only on the bars in use and compares it with the bars they replace. With an `anchor` it moves each new bar by up to 26 ms so that the attacks line up. `reference` names another stem for the tone, for example the rhythm guitar without the solo. `rests` lists bar, first and last sixteenth, and `fall` sets how many seconds the rest takes to fall silent. `dip` holds two frequencies and a gain in dB for one soft cut. `gain`, `join`, `threshold`, `quantize` and `fadeBeats` go into the score.
+
+Keep the parts that carry the tune from the recording. In listening tests a new lead, a new piano answer or a new drum fill was recognised at once, and a new rhythm guitar and bass were the hardest to notice. Follow the stops of the recording exactly. A cymbal or pedal that continues through a rest gives the edit away.
+
 ## Per-note expression
 
 On a sampled channel, add `pitchCurve` or `gainCurve` to a note's effects. Each curve is a nonempty list of pairs. The first number in each pair is an offset in steps from the attack, including fractional steps. The second is the target value. Offsets must increase strictly from zero or later and fit the sounding length of each retrigger after delay. Curves restart at each retrigger. They interpolate in step space through tempo changes, then hold the final value through pedal sustain and release.
