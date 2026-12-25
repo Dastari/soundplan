@@ -1,6 +1,6 @@
 {
   "name": "soundplan",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -25,7 +25,7 @@
     "render": "node tools/render.mjs",
     "listen": "node tools/listen.mjs",
     "schema": "node tools/schema.mjs",
-    "review": "node tools/review.mjs && node tools/transition-test.mjs && node tools/route.mjs && node tools/voice-test.mjs"
+    "review": "node tools/review.mjs && node tools/transition-test.mjs && node tools/stream-test.mjs && node tools/route.mjs && node tools/voice-test.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

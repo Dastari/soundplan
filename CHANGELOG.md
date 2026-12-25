@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- Stream recorded phrases. `player.load(score, { ahead: 8 })` decodes phrases eight seconds before they sound and releases them afterwards. The PCM budget then covers that window instead of every layer and take in the score.
+- `Player.missed` counts streamed phrases that started late or could not be loaded. A late phrase joins at the right place in the bar and playback continues.
+- Render phrase scores of any length, and several passes of a repeat with `--passes=n`.
+- Without `ahead` nothing changes. Existing scores need no changes.
+
 ## 0.8.0
 
 - Join clips from different performances with `join`. The crossfade ends on the step, so the attack on the downbeat stays whole.

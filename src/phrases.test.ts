@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Player, phraseTake } from './player.js';
 import type { SongSource } from './types.js';
 
@@ -6,6 +6,7 @@ type Ramp = [type: string, value: number, time: number];
 /** Just enough of Web Audio to record when each clip starts and how its gain moves. */
 function bench() {
   const played: { file: string; at: number; offset: number; length: number; ramps: Ramp[] }[] = [];
+  const ending: { time: number; done: () => void }[] = [];
   const param = () => {
     const ramps: Ramp[] = [];
     const add = (type: string) => (value: number, time: number) => void ramps.push([type, value, time]);
@@ -43,6 +44,7 @@ function bench() {
       node({
         buffer: undefined as unknown as { file: string },
         start(this: { to: { gain: { ramps: Ramp[] } }; buffer: { file: string } }, ...a: number[]) {
+          ending.push({ time: a[0]! + a[2]!, done: () => (this as { onended?: () => void }).onended?.() });
           played.push({
             file: this.buffer.file,
             at: a[0]!,
@@ -54,7 +56,12 @@ function bench() {
         stop() {},
       }),
   };
-  return { context: context as unknown as BaseAudioContext, played };
+  const end = (now: number) => {
+    for (const e of ending.splice(0))
+      if (e.time <= now) e.done();
+      else ending.push(e);
+  };
+  return { context: context as unknown as BaseAudioContext, played, end };
 }
 const score = {
   name: 'phrases',
@@ -123,4 +130,54 @@ it('plays the next take on each pass and starts over after the last one', async 
 it('rejects a join without enough recording before the step', async () => {
   const clip = { step: 16, file: 'a', frames: 96000, offset: 0.01, join: 0.02 };
   await expect(play([clip], 4)).rejects.toThrow(/lead-in/);
+});
+
+describe('streaming', () => {
+  const clips = [0, 16].map((step, i) => ({
+    step,
+    file: 'ab'[i]!,
+    frames: 96000,
+    takes: [{ file: 'cd'[i]! }],
+  }));
+  async function stream(missing?: string) {
+    vi.stubGlobal(
+      'fetch',
+      async (file: string) => new Response(file, { status: file === missing ? 404 : 200 }),
+    );
+    const { context, played, end } = bench();
+    const player = new Player(context, {} as AudioNode, (f) => f, 2 * 144000 * 2 * 4);
+    const layer = { name: 'guitar', floor: 1, quantize: 'bar', fadeBeats: 1, clips };
+    await player.load({ ...score, recording: [layer] } as unknown as SongSource, { ahead: 1.5 });
+    return { player, played, end, context: context as { currentTime: number } };
+  }
+  it('decodes only what is about to sound and stays inside a small budget', async () => {
+    const { player, played, end, context } = await stream();
+    expect(player.bytes).toBe(144000 * 8);
+    player.play({ at: 0, repeat: true, offlineSeconds: 16 });
+    for (let t = 0; t <= 14; t += 0.5) {
+      context.currentTime = t;
+      end(t);
+      await player.fill();
+      expect(player.bytes).toBeLessThanOrEqual(2 * 144000 * 8);
+    }
+    expect(played.map((p) => p.file).join('')).toBe('abcdabcd');
+    expect(played.map((p) => p.at)).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);
+    expect(player.missed).toBe(0);
+    player.dispose();
+  });
+  it('joins a late phrase in the right place and keeps going after a failed one', async () => {
+    const { player, played, end, context } = await stream('b');
+    player.play({ at: 0, repeat: true, offlineSeconds: 16 });
+    context.currentTime = 1;
+    await player.fill();
+    expect(player.missed).toBe(1);
+    context.currentTime = 4.5;
+    end(4.5);
+    await player.fill();
+    expect(played.map((p) => p.file).join('')).toBe('acd');
+    expect(played[1]!.at).toBeCloseTo(4.51);
+    expect(played[1]!.offset).toBeCloseTo(0.51);
+    expect(player.missed).toBe(2);
+    player.dispose();
+  });
 });

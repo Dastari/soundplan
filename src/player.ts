@@ -15,6 +15,8 @@ type Layer = {
   gate: AudioParam;
   params: Map<string, AudioParam>;
 };
+/** A streamed clip waiting for its decoded audio. */
+type Job = { file: string; at: number; start: () => void };
 type Repeat = { entry: number; exit: number };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export const PCM_BUDGET = 96 * 1024 * 1024;
@@ -83,6 +85,13 @@ export class Player {
   private sequences: { seq: Sequencer; until: number }[] = [];
   private pending = new Map<AudioParam, { from: number; to: number; t: number; end: number }[]>();
   bytes = 0;
+  /** Streamed clips that started late or could not be loaded. */
+  missed = 0;
+  private ahead?: number;
+  private jobs: Job[] = [];
+  private raw = new Map<string, ArrayBuffer>();
+  private decoding = new Map<string, Promise<void>>();
+  private sounding = new Map<string, number>();
   constructor(
     private context: BaseAudioContext,
     output: AudioNode,
@@ -95,8 +104,19 @@ export class Player {
     this.gain.connect(this.fader);
     this.fader.connect(output);
   }
-  async load(score: SongSource) {
+  /**
+   * With `ahead`, phrases are decoded that many seconds before they sound and released afterwards,
+   * so the PCM budget covers a window of the score instead of all of it.
+   * `from` is the playback position to prepare for.
+   */
+  async load(score: SongSource, options: { ahead?: number; from?: number } = {}) {
+    const { ahead, from = 0 } = options;
+    if (ahead !== undefined && !(ahead >= 1 && Number.isFinite(ahead)))
+      throw Error('Expected at least one second ahead');
     this.stop();
+    this.ahead = ahead;
+    this.missed = 0;
+    if (score !== this.song?.source) this.raw.clear();
     this.song = undefined;
     this.overlay = undefined;
     const gen = this.generation;
@@ -134,7 +154,11 @@ export class Player {
         throw Error('Invalid dynamics for ' + layer.name);
       for (const clip of layer.clips) {
         checkClip(song, clip);
-        for (const file of clipFiles(clip)) files.add(file);
+        if (ahead === undefined) for (const file of clipFiles(clip)) files.add(file);
+        else {
+          const t = song.secondsAt(clip.step);
+          if (t < from + ahead && t + clip.frames / 48000 > from) files.add(clip.file);
+        }
       }
     }
     for (const clip of Object.values(score.stingers ?? {})) files.add(clip.file);
@@ -144,11 +168,7 @@ export class Player {
     const worker = async () => {
       while (gen === this.generation && queue.length) {
         const file = queue.shift()!;
-        const response = await fetch(this.resolve(file), {
-          signal: AbortSignal.timeout(20000),
-        });
-        if (!response.ok) throw Error('Missing phrase ' + file);
-        const buffer = await decodeClip(this.context, await response.arrayBuffer());
+        const buffer = await decodeClip(this.context, await this.fetchPhrase(file));
         if (gen !== this.generation) return;
         const size = buffer.length * buffer.numberOfChannels * 4;
         if (this.bytes + size > this.budget) throw Error('Decoded phrase budget exceeded');
@@ -192,22 +212,19 @@ export class Player {
       !r ||
       r.entry !== 0 ||
       r.exit !== song.lengthSeconds ||
+      this.ahead !== undefined ||
       this.intensity !== 0 ||
       def.floor !== 0 ||
       !def.clips.length ||
       !(def.fadeBeats > 0)
     )
-      throw Error('Expected a silent layer and a full loop at zero intensity');
+      throw Error('Expected a silent layer and a preloaded full loop at zero intensity');
     const added = new Map<string, AudioBuffer>();
     let size = 0;
     for (const clip of def.clips) checkClip(song, clip);
     for (const file of new Set(def.clips.flatMap(clipFiles))) {
       if (this.buffers.has(file)) continue;
-      const res = await fetch(this.resolve(file), {
-        signal: AbortSignal.timeout(20000),
-      });
-      if (!res.ok) throw Error('Missing phrase ' + file);
-      const buffer = await decodeClip(this.context, await res.arrayBuffer());
+      const buffer = await decodeClip(this.context, await this.fetchPhrase(file));
       if (gen !== this.generation) return false;
       size += buffer.length * buffer.numberOfChannels * 4;
       if (size + this.bytes + this.bank.decodedBytes > this.budget)
@@ -227,6 +244,80 @@ export class Player {
     for (let t = start + r.exit; t <= this.start + this.pass * r.exit + 1e-6; t += r.exit)
       this.schedule(t, 0, r.exit, layer);
     return true;
+  }
+  private async fetchPhrase(file: string) {
+    const response = await fetch(this.resolve(file), { signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw Error('Missing phrase ' + file);
+    const bytes = await response.arrayBuffer();
+    // Decoding detaches the bytes. A streamed phrase is decoded again on a later pass.
+    if (this.ahead !== undefined) this.raw.set(file, bytes.slice(0));
+    return bytes;
+  }
+  private decode(file: string) {
+    let job = this.decoding.get(file);
+    if (job) return job;
+    const gen = this.generation;
+    job = (async () => {
+      const buffer = await decodeClip(
+        this.context,
+        this.raw.get(file)?.slice(0) ?? (await this.fetchPhrase(file)),
+      );
+      if (gen !== this.generation) return;
+      const size = buffer.length * buffer.numberOfChannels * 4;
+      if (this.bytes + size + this.bank.decodedBytes > this.budget)
+        throw Error('Decoded phrase budget exceeded');
+      this.buffers.set(file, buffer);
+      this.bytes += size;
+    })()
+      .catch(() => {
+        // The transport keeps running. The phrase is tried again on the next pass that needs it.
+        if (gen !== this.generation) return;
+        const due = this.context.currentTime + this.ahead!;
+        this.jobs = this.jobs.filter((j) => {
+          if (j.file !== file || j.at > due) return true;
+          this.missed++;
+          return false;
+        });
+      })
+      .finally(() => {
+        if (this.decoding.get(file) === job) this.decoding.delete(file);
+      });
+    this.decoding.set(file, job);
+    return job;
+  }
+  /**
+   * Decode and schedule the streamed phrases of the next `ahead` seconds. Playback does this by itself.
+   * An offline render has to suspend the context and wait for it at least once per `ahead` seconds.
+   */
+  async fill() {
+    if (this.ahead === undefined || !this.playing) return;
+    const gen = this.generation;
+    const place = () => {
+      const horizon = this.context.currentTime + this.ahead!;
+      this.jobs = this.jobs.filter((job) => {
+        if (job.at > horizon || !this.buffers.has(job.file)) return true;
+        job.start();
+        return false;
+      });
+      const keep = new Set(this.jobs.filter((j) => j.at <= horizon).map((j) => j.file));
+      const stingers = new Set(Object.values(this.song?.source.stingers ?? {}).map((c) => c.file));
+      for (const [file, buffer] of this.buffers)
+        if (!keep.has(file) && !stingers.has(file) && !this.sounding.get(file)) {
+          this.buffers.delete(file);
+          this.bytes -= buffer.length * buffer.numberOfChannels * 4;
+        }
+    };
+    place();
+    const horizon = this.context.currentTime + this.ahead;
+    const next = this.jobs.filter((j) => j.at <= horizon).sort((a, b) => a.at - b.at);
+    const files = [...new Set(next.map((j) => j.file))];
+    const worker = async () => {
+      for (let file = files.shift(); file && gen === this.generation; file = files.shift()) {
+        await this.decode(file);
+        if (gen === this.generation) place();
+      }
+    };
+    await Promise.all([worker(), worker()]);
   }
   private wire(def: PhraseLayer): Layer {
     const c = this.context,
@@ -308,7 +399,10 @@ export class Player {
     }
     src.connect(gain).connect(destination);
     this.sources.add(src);
+    const gen = this.generation;
+    this.sounding.set(file, (this.sounding.get(file) ?? 0) + 1);
     src.onended = () => {
+      if (gen === this.generation) this.sounding.set(file, this.sounding.get(file)! - 1);
       this.sources.delete(src);
       src.disconnect();
       gain.disconnect();
@@ -354,19 +448,30 @@ export class Player {
           r && r.exit < song.lengthSeconds && Math.abs(first - r.entry) < 1e-6 && from === r.entry
             ? 0.024
             : Math.max(0, t - first);
-        const spare = join ? this.buffers.get(take.file)!.duration - (take.offset + last - t) : end - last;
-        const tail = Math.min(cross, Math.max(0, spare));
-        this.run(
-          take.file,
-          layer.input,
-          origin + first,
-          take.offset + first - t,
-          last - first + tail,
-          inTime,
-          // Without a repeat, or before another clip, a join closes the clip.
-          tail || (wraps || end > until ? 0 : Math.min(join, last - first)),
-          take.gain,
-        );
+        const start = () => {
+          const spare = join ? this.buffers.get(take.file)!.duration - (take.offset + last - t) : end - last;
+          const tail = Math.min(cross, Math.max(0, spare));
+          const length = last - first + tail;
+          // A streamed phrase that arrives late joins at the right place in the bar.
+          const late =
+            this.ahead === undefined ? 0 : Math.max(0, this.context.currentTime - (origin + first));
+          const skip = late ? late + 0.01 : 0;
+          if (late) this.missed++;
+          if (skip > length - 0.05) return;
+          this.run(
+            take.file,
+            layer.input,
+            origin + first + skip,
+            take.offset + first - t + skip,
+            length - skip,
+            skip ? 0.01 : inTime,
+            // Without a repeat, or before another clip, a join closes the clip.
+            tail || (wraps || end > until ? 0 : Math.min(join, last - first)),
+            take.gain,
+          );
+        };
+        if (this.ahead === undefined) start();
+        else this.jobs.push({ file: take.file, at: origin + first, start });
       }
       for (const [name, points] of Object.entries(layer.def.automation ?? {})) {
         const param = layer.params.get(name);
@@ -444,13 +549,18 @@ export class Player {
           return;
         }
         this.tick(this.context.currentTime + 2);
+        void this.fill();
       }, 250);
     this.tick(at + 2);
+    void this.fill();
   }
   private tick(until: number) {
     const r = this.repeat;
     if (r)
-      while (this.start + r.exit + this.pass * (r.exit - r.entry) < until) {
+      while (
+        this.start + r.exit + this.pass * (r.exit - r.entry) <
+        Math.max(until, until - 2 + (this.ahead ?? 0))
+      ) {
         this.pass++;
         this.schedule(this.start + this.pass * (r.exit - r.entry), r.entry, r.exit);
       }
@@ -677,6 +787,9 @@ export class Player {
     this.deck = undefined;
     this.mixer = undefined;
     this.sources.clear();
+    this.jobs = [];
+    this.decoding.clear();
+    this.sounding.clear();
     this.layers = [];
     this.holdUntil = 0;
     this.duckUntil = 0;
@@ -692,6 +805,7 @@ export class Player {
       this.fader.disconnect();
     }, 40);
     this.buffers.clear();
+    this.raw.clear();
     this.bytes = 0;
   }
 }
