@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- Soundplan is released under the MIT licence. No code or score changes. The recorded instrument bank stays CC0.
+
 ## 0.7.1
 
 - Restore the changing sustain under the opening plucks in example 18. The optional recipe matches eleven note envelopes to the original performance.
