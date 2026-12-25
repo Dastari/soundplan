@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1
+
+- `tools/arrange.py`: a pass can fade in over the ringing chord with `in`. The repeat may begin after any earlier pass, so a piece can return without its opening note.
+- The player and existing scores are unchanged.
+
 ## 0.11.0
 
 - Turn recordings of a minute into scores for a long stay with `tools/arrange.py`. It plays several performances in sequence while the last chord of each rings on, or brings single phrases back in other orders with rests between them.

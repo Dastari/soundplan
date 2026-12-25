@@ -112,7 +112,7 @@ A recording of one minute that repeats for ten soon gives itself away. Many piec
 }
 ```
 
-`from` and `bars` count bars of the source. `out` limits the ringing chord in seconds, for a take that is still at full level where it is left. `like` gives a take the tone, width and level of the recording beside it. `gain` is in dB. The last pass must be the first one again. The score plays it once as `arrive` and repeats everything after it, so the join of the repeat is the same join as inside the score.
+`from` and `bars` count bars of the source. `in` fades a pass in over the ringing chord. `out` limits the ringing chord in seconds, for a take that is still at full level where it is left. `like` gives a take the tone, width and level of the recording beside it. `gain` is in dB. The last pass must be one of the earlier ones again. The score plays up to the end of that earlier pass once, as `arrive`, and repeats everything after it. The join of the repeat is then the same as the join inside the score. If a piece opens with a bright note, let it return `from` its second bar.
 
 **Single phrases with rests.** Dark or sparse music is often a set of gestures with silence between them. `arrange.py quiet file.wav` lists the silent places. Play the recording once as it is, then bring the same phrases back in other orders and with other rests.
 
