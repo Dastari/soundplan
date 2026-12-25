@@ -173,7 +173,11 @@ export interface SongChannel {
   )[];
   readonly locked?: boolean;
   /** Cycle through overlapping pitches from the same row. */
-  readonly arp?: { every: number; gate?: number; order?: 'up' | 'down' | 'bounce' };
+  readonly arp?: {
+    every: number;
+    gate?: number;
+    order?: 'up' | 'down' | 'bounce';
+  };
   readonly inserts?: readonly Insert[];
   readonly bus?: string;
   readonly automation?: Record<string, readonly (readonly [step: number, value: number])[]>;
@@ -202,7 +206,12 @@ export interface SongSource {
   /** Notes sharing a row share one timing gesture. Piano hands also share a seat and sends. */
   readonly buses?: Record<
     string,
-    { gain: number; inserts?: readonly Insert[]; duckBy?: number; depth?: number }
+    {
+      gain: number;
+      inserts?: readonly Insert[];
+      duckBy?: number;
+      depth?: number;
+    }
   >;
   readonly sharedPulse?: boolean;
   readonly kind?: 'theme' | 'piece' | 'combat' | 'sting';
@@ -210,7 +219,11 @@ export interface SongSource {
   readonly pedal?: readonly (readonly [step: number, depth: 'down' | 'half' | 'up'])[];
   readonly articulation?: 'flowing' | 'tight';
   readonly markers?: CueMarkers;
-  readonly fragment?: { readonly zone: string; readonly affinity: string; readonly reply?: number };
+  readonly fragment?: {
+    readonly zone: string;
+    readonly affinity: string;
+    readonly reply?: number;
+  };
   readonly character?: 'dark' | 'boss' | 'combat';
   /** Optional 'linear' interpolates BPM in score space from the previous point. */
   readonly tempo?: readonly (readonly [step: number, bpm: number, curve?: 'linear'])[];
@@ -254,6 +267,21 @@ export interface Section {
     release?: Record<string, { delayBeats: number; fadeBeats: number }>;
   };
 }
+/** A stretch of a performance placed on the score. */
+export interface PhraseClip {
+  step: number;
+  file: string;
+  /** Length heard from the step onwards, at 48 kHz. */
+  frames: number;
+  /** Seconds into the file where the step falls. */
+  offset?: number;
+  /** Level of this clip (default 1). */
+  gain?: number;
+  /** Crossfade in seconds that ends on the step, so the first attack stays whole. Needs offset >= join. */
+  join?: number;
+  /** Other performances of the same bars. Each pass of a repeat plays the next one. */
+  takes?: readonly { file: string; offset?: number; gain?: number }[];
+}
 export interface PhraseLayer {
   name: string;
   /** At intensity 0 the layer retains this fraction of its level. */
@@ -269,5 +297,5 @@ export interface PhraseLayer {
   gain?: number;
   inserts?: readonly Insert[];
   automation?: Record<string, readonly (readonly [step: number, value: number])[]>;
-  clips: readonly { step: number; file: string; frames: number; offset?: number }[];
+  clips: readonly PhraseClip[];
 }

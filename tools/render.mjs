@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks';
 const [input, output, ...flags] = process.argv.slice(2);
 if (!input || !output)
   throw Error(
-    'Usage: npm run render -- song.json mix.wav [--phrases|--demo|--ship] [--level=0..3] [--stems] [--flat] [--bank=bank]',
+    'Usage: npm run render -- song.json mix.wav [--phrases[=folder]|--demo|--ship] [--level=0..3] [--stems] [--flat] [--bank=bank]',
   );
 const option = (name) => flags.find((x) => x.startsWith('--' + name + '='))?.split('=')[1];
 const level = option('level') === undefined ? null : Number(option('level'));
@@ -25,7 +25,8 @@ if (ship) {
 const song = compileSong(score);
 const files = new SampleBank(map).files(song);
 const demo = ship || flags.includes('--demo');
-const phrases = demo || flags.includes('--phrases');
+const phraseRoot = option('phrases');
+const phrases = demo || phraseRoot !== undefined || flags.includes('--phrases');
 const flat = flags.includes('--flat');
 if (flat && phrases) throw Error('--flat applies to the note mixer only');
 const browser = await chromium.launch();
@@ -34,8 +35,14 @@ try {
   const page = await browser.newPage();
   await page.route('**/*', async (route) => {
     const path = new URL(route.request().url()).pathname.slice(1);
+    if (phraseRoot && /^phrases\/[a-zA-Z0-9_.-]+\.(wav|mp3|flac|opus)$/.test(path))
+      return route.fulfill({ path: resolve(phraseRoot, path.slice(8)) });
     if (path.startsWith('phrases/') || path === 'dist/peak.js') return route.continue();
-    if (path === '') return route.fulfill({ body: '<!doctype html>', contentType: 'text/html' });
+    if (path === '')
+      return route.fulfill({
+        body: '<!doctype html>',
+        contentType: 'text/html',
+      });
     if (/^dist\/[a-z-]+\.js$/.test(path)) return route.fulfill({ path, contentType: 'text/javascript' });
     if (/^[a-zA-Z0-9_.-]+\.(wav|mp3|flac|opus)$/.test(path) && files.has(path))
       return route.fulfill({ path: resolve(root, path) });

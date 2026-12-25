@@ -3,7 +3,7 @@ import { SampleBank } from './sample-bank.js';
 import { Sequencer, compileSong, type CompiledSong } from './sequencer.js';
 import { decodeClip } from './decode.js';
 import { inserts } from './inserts.js';
-import type { PhraseLayer, SongSource } from './types.js';
+import type { PhraseClip, PhraseLayer, SongSource } from './types.js';
 
 type Layer = {
   def: PhraseLayer;
@@ -39,6 +39,23 @@ export function boundary(song: CompiledSong, seconds: number, rule: PhraseLayer[
         ]!;
   return song.secondsAt(Math.min(next, song.lengthSteps));
 }
+
+/** The performance of a clip heard on a given pass of the repeat. */
+export function phraseTake(clip: PhraseClip, pass: number) {
+  const n = pass % (1 + (clip.takes?.length ?? 0));
+  const take = n ? clip.takes![n - 1]! : clip;
+  return { file: take.file, offset: take.offset ?? 0, gain: take.gain ?? 1 };
+}
+function checkClip(song: CompiledSong, clip: PhraseClip) {
+  if (!(clip.step >= 0 && clip.step < song.lengthSteps && clip.frames > 0 && (clip.join ?? 0) >= 0))
+    throw Error('Invalid phrase ' + clip.file);
+  for (let i = 0; i <= (clip.takes?.length ?? 0); i++) {
+    const take = phraseTake(clip, i);
+    if (!(take.offset >= 0 && take.gain >= 0)) throw Error('Invalid phrase ' + take.file);
+    if (take.offset < (clip.join ?? 0) - 1e-9) throw Error('Missing lead-in for the join in ' + take.file);
+  }
+}
+const clipFiles = (clip: PhraseClip) => [clip.file, ...(clip.takes ?? []).map((t) => t.file)];
 
 /** One transport. Changes of state never replace its sources or reset the playhead. */
 export class Player {
@@ -116,9 +133,8 @@ export class Player {
       )
         throw Error('Invalid dynamics for ' + layer.name);
       for (const clip of layer.clips) {
-        if (!(clip.step >= 0 && clip.step < song.lengthSteps && clip.frames > 0 && (clip.offset ?? 0) >= 0))
-          throw Error('Invalid phrase ' + clip.file);
-        files.add(clip.file);
+        checkClip(song, clip);
+        for (const file of clipFiles(clip)) files.add(file);
       }
     }
     for (const clip of Object.values(score.stingers ?? {})) files.add(clip.file);
@@ -128,7 +144,9 @@ export class Player {
     const worker = async () => {
       while (gen === this.generation && queue.length) {
         const file = queue.shift()!;
-        const response = await fetch(this.resolve(file), { signal: AbortSignal.timeout(20000) });
+        const response = await fetch(this.resolve(file), {
+          signal: AbortSignal.timeout(20000),
+        });
         if (!response.ok) throw Error('Missing phrase ' + file);
         const buffer = await decodeClip(this.context, await response.arrayBuffer());
         if (gen !== this.generation) return;
@@ -142,7 +160,10 @@ export class Player {
       await Promise.all([worker(), worker()]);
       if (gen !== this.generation) return;
       if (score.channels.some((ch) => ch.alongside)) {
-        const overlay = compileSong({ ...score, channels: score.channels.filter((ch) => ch.alongside) });
+        const overlay = compileSong({
+          ...score,
+          channels: score.channels.filter((ch) => ch.alongside),
+        });
         await this.bank.prepare(this.context, overlay);
         if (gen !== this.generation) return;
         if (this.bytes + this.bank.decodedBytes > this.budget) throw Error('Combined PCM budget exceeded');
@@ -179,17 +200,19 @@ export class Player {
       throw Error('Expected a silent layer and a full loop at zero intensity');
     const added = new Map<string, AudioBuffer>();
     let size = 0;
-    for (const clip of def.clips) {
-      if (!(clip.step >= 0 && clip.step < song.lengthSteps && clip.frames > 0)) throw Error('Invalid phrase');
-      if (this.buffers.has(clip.file) || added.has(clip.file)) continue;
-      const res = await fetch(this.resolve(clip.file), { signal: AbortSignal.timeout(20000) });
-      if (!res.ok) throw Error('Missing phrase ' + clip.file);
+    for (const clip of def.clips) checkClip(song, clip);
+    for (const file of new Set(def.clips.flatMap(clipFiles))) {
+      if (this.buffers.has(file)) continue;
+      const res = await fetch(this.resolve(file), {
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) throw Error('Missing phrase ' + file);
       const buffer = await decodeClip(this.context, await res.arrayBuffer());
       if (gen !== this.generation) return false;
       size += buffer.length * buffer.numberOfChannels * 4;
       if (size + this.bytes + this.bank.decodedBytes > this.budget)
         throw Error('Decoded phrase budget exceeded');
-      added.set(clip.file, buffer);
+      added.set(file, buffer);
     }
     if (!this.playing || this.intensity !== 0 || gen !== this.generation) return false;
     for (const [name, buffer] of added) this.buffers.set(name, buffer);
@@ -235,7 +258,16 @@ export class Player {
       high = dry.gain;
       params.set('cutoff', filter.frequency);
     } else gate.connect(level);
-    return { input, tap, level: level.gain, low, high, def, params, gate: gate.gain };
+    return {
+      input,
+      tap,
+      level: level.gain,
+      low,
+      high,
+      def,
+      params,
+      gate: gate.gain,
+    };
   }
   /** Connect an external source before a playing layer's inserts and intensity envelope. */
   layerInput(index: number) {
@@ -286,6 +318,7 @@ export class Player {
   private schedule(origin: number, from: number, until: number, only?: Layer) {
     const song = this.song!,
       r = this.repeat;
+    const pass = r ? Math.max(0, Math.round((origin - this.start) / (r.exit - r.entry))) : 0;
     if (!only && this.deck && this.overlay) {
       const deck = this.deck;
       const seq = new Sequencer(
@@ -298,30 +331,41 @@ export class Player {
         },
         0,
       );
-      seq.start(this.overlay, { at: origin + from, fromStep: song.stepAt(from), loop: false });
+      seq.start(this.overlay, {
+        at: origin + from,
+        fromStep: song.stepAt(from),
+        loop: false,
+      });
       this.sequences.push({ seq, until: origin + until });
     }
     for (const layer of only ? [only] : this.layers) {
       for (const clip of layer.def.clips) {
         const t = Math.round(song.secondsAt(clip.step) * 48000) / 48000,
-          end = t + clip.frames / 48000;
-        const first = Math.max(t, from),
-          last = Math.min(end, until);
-        if (last - first < 1 / 48000) continue;
-        const cross = r && Math.abs(last - r.exit) < 1e-6 ? 0.024 : 0;
+          end = t + clip.frames / 48000,
+          take = phraseTake(clip, pass),
+          join = clip.join ?? 0;
+        const last = Math.min(end, until);
+        if (last - Math.max(t, from) < 1 / 48000) continue;
+        // The previous clip fades out while this one's lead-in fades in.
+        const first = Math.max(t - join, from);
+        const wraps = r && Math.abs(last - r.exit) < 1e-6;
+        const cross = wraps ? 0.024 : 0;
         const inTime =
           r && r.exit < song.lengthSeconds && Math.abs(first - r.entry) < 1e-6 && from === r.entry
             ? 0.024
-            : 0;
-        const tail = Math.min(cross, Math.max(0, end - last));
+            : Math.max(0, t - first);
+        const spare = join ? this.buffers.get(take.file)!.duration - (take.offset + last - t) : end - last;
+        const tail = Math.min(cross, Math.max(0, spare));
         this.run(
-          clip.file,
+          take.file,
           layer.input,
           origin + first,
-          (clip.offset ?? 0) + first - t,
+          take.offset + first - t,
           last - first + tail,
           inTime,
-          tail,
+          // Without a repeat, or before another clip, a join closes the clip.
+          tail || (wraps || end > until ? 0 : Math.min(join, last - first)),
+          take.gain,
         );
       }
       for (const [name, points] of Object.entries(layer.def.automation ?? {})) {
