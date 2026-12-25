@@ -90,6 +90,54 @@ A bar is `"own"`, `"silent"`, null or a bar of a take, counted from 0. A list gi
 
 Keep the parts that carry the tune from the recording. In listening tests a new lead, a new piano answer or a new drum fill was recognised at once, and a new rhythm guitar and bass were the hardest to notice. Follow the stops of the recording exactly. A cymbal or pedal that continues through a rest gives the edit away.
 
+## Music for a long stay
+
+A recording of one minute that repeats for ten soon gives itself away. Many pieces also fade at the end, so the music stops and starts again each time. `tools/arrange.py` writes a score that lasts several minutes from the same material. Use it in one of two ways.
+
+**Performances in sequence.** Play two or three pieces, or new takes of the same chords, one after the other. End each pass before its own fade. Its last chord rings on in a second layer under the next pass.
+
+```json
+{
+  "name": "flight-long",
+  "bpm": 80,
+  "sources": {
+    "main": { "file": "flight.wav", "gain": -2 },
+    "take2": { "file": "take2.wav", "from": 1, "like": { "file": "flight.wav" }, "gain": -2 }
+  },
+  "passes": [
+    { "source": "main", "bars": 18 },
+    { "source": "take2", "from": 1, "bars": 18, "out": 0.5 },
+    { "source": "main", "bars": 18 }
+  ]
+}
+```
+
+`from` and `bars` count bars of the source. `out` limits the ringing chord in seconds, for a take that is still at full level where it is left. `like` gives a take the tone, width and level of the recording beside it. `gain` is in dB. The last pass must be the first one again. The score plays it once as `arrive` and repeats everything after it, so the join of the repeat is the same join as inside the score.
+
+**Single phrases with rests.** Dark or sparse music is often a set of gestures with silence between them. `arrange.py quiet file.wav` lists the silent places. Play the recording once as it is, then bring the same phrases back in other orders and with other rests.
+
+```json
+{
+  "name": "dark-long",
+  "bpm": 60,
+  "bars": 58,
+  "layers": [{ "name": "far" }, { "name": "near", "floor": 0, "quantize": "beat" }],
+  "sources": {
+    "far": { "file": "uneasy.wav" },
+    "near": { "file": "close.wav", "minus": "uneasy.wav" }
+  },
+  "clips": [
+    { "layer": "far", "source": "far", "from": 0, "to": 11.7, "at": 0 },
+    { "layer": "near", "source": "near", "from": 0, "to": 11.7, "at": 0 },
+    { "layer": "far", "source": "far", "from": 48, "to": 60, "at": 20, "in": 0.3, "out": 0.3 }
+  ]
+}
+```
+
+All times of a clip are seconds, `in` and `out` are its fades. `minus` keeps only what one version adds to another. Both layers together are then exactly the second version, and intensity moves smoothly between the two. This needs two versions of one performance with the same timing. `wrap` marks a source that loops without a join, such as a low room tone. `sections` and `stingers` are copied into the score. A stinger names its `source`, `from` and `to`.
+
+A layer is silent at intensity zero unless its `floor` is 1. The tool sets that by default, because most games play calm music at intensity zero.
+
 ## Per-note expression
 
 On a sampled channel, add `pitchCurve` or `gainCurve` to a note's effects. Each curve is a nonempty list of pairs. The first number in each pair is an offset in steps from the attack, including fractional steps. The second is the target value. Offsets must increase strictly from zero or later and fit the sounding length of each retrigger after delay. Curves restart at each retrigger. They interpolate in step space through tempo changes, then hold the final value through pedal sustain and release.

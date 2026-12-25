@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+
+- Turn recordings of a minute into scores for a long stay with `tools/arrange.py`. It plays several performances in sequence while the last chord of each rings on, or brings single phrases back in other orders with rests between them.
+- Two versions of one performance can become two layers that add up exactly, for example a distant and a close one.
+- Describe both in COMPOSER.md. The player and existing scores are unchanged.
+
 ## 0.10.0
 
 - Build a second performance of a recording with `tools/takes.py`. It finds the real bar starts, checks new takes for timing, level and root, cuts them to the bars of the recording and writes the score.
