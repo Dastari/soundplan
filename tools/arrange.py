@@ -60,7 +60,8 @@ def passes(plan, length, bar):
         for k in range(0, count, size):
             n = min(size, count - k)
             clips.append(dict(layer='music', source=q['source'], at=(at + k) * bar, gain=q.get('gain', 0)))
-            clips[-1].update({'from': (first + k) * bar, 'to': (first + k + n) * bar, 'in': 0, 'out': 0})
+            clips[-1].update({'from': (first + k) * bar, 'to': (first + k + n) * bar, 'out': 0})
+            clips[-1]['in'] = 0 if k else q.get('in', 0)
         at += count
         end, rest = (first + count) * bar, length[q['source']] - (first + count) * bar
         rest = min(rest, plan['passes'][i + 1]['bars'] * bar if i + 1 < len(plan['passes']) else 1e9)
@@ -89,7 +90,7 @@ def build(plan_file, folder):
         if key not in files:
             # A musical length is kept to the sample. A free phrase ends on the grid.
             whole = round((c['to'] - c['from']) * RATE)
-            frames = whole if key[3:] == (0, 0) else whole // GRID * GRID
+            frames = whole if key[4] == 0 else whole // GRID * GRID
             x = cut(audio[c['source']], round(c['from'] * RATE), frames, key[3], key[4], s.get('wrap'))
             peak = max(1, abs(x).max() / 0.98)
             name = f'{c["source"]}-{len(files):03d}.flac'
@@ -108,11 +109,16 @@ def build(plan_file, folder):
     score.update(swing=0, humanize=0, masterGainDb=0, loop=False, channels=[], patterns={})
     score['sections'] = plan.get('sections') or [dict(name='stay', entry=0, exit=bars, repeat=True)]
     if 'passes' in plan and 'sections' not in plan:
-        # The last pass is the first one again. The repeat starts after it, with its tail already sounding.
-        first = plan['passes'][0]['bars']
-        if {**plan['passes'][-1], 'out': 0} != {**plan['passes'][0], 'out': 0}:
-            raise SystemExit('End the passes with the first one, so that the repeat has a place to join.')
-        score['sections'] = [dict(name='arrive', entry=0, exit=first), dict(name='stay', entry=first, exit=bars, repeat=True)]
+        # The last pass is an earlier one again. The repeat starts after that one, with its tail already sounding.
+        order = [{**q, 'out': 0} for q in plan['passes']]
+        i = order.index(order[-1])
+        if i == len(order) - 1:
+            raise SystemExit('End the passes with an earlier one, so that the repeat has a place to join.')
+        entry = sum(q['bars'] for q in order[: i + 1])
+        score['sections'] = [
+            dict(name='arrive', entry=0, exit=entry),
+            dict(name='stay', entry=entry, exit=bars, repeat=True),
+        ]
     for name, c in plan.get('stingers', {}).items():
         x = audio[c['source']][round(c['from'] * RATE) : round(c['to'] * RATE)]
         sf.write(out / 'phrases' / f'stinger-{name}.flac', x, RATE, subtype='PCM_24')
