@@ -1,8 +1,9 @@
 {
   "name": "soundplan",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "Sample-based Web Audio tracker for games",
   "exports": {
     ".": {

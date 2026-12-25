@@ -72,7 +72,7 @@ Create or resume the context from a user gesture. For overlapping decks, share o
 
 ## Origins and rights
 
-The tracker adapts the owner's Web Audio code and tests from [the reference revision](https://github.com/Dastari/orchard-cellar/tree/c2b97c1696cf76b0278a5b4d41d95f1e8dd31f48/packages/engine/src/audio). No licence has been chosen for this code or the example scores. Public visibility alone grants no general reuse licence.
+The tracker adapts the owner's Web Audio code and tests from [the reference revision](https://github.com/Dastari/orchard-cellar/tree/c2b97c1696cf76b0278a5b4d41d95f1e8dd31f48/packages/engine/src/audio). Soundplan is released under the [MIT licence](LICENSE), which covers the code, tools, documentation and example scores. Sample recordings and generated performances keep their own terms, described below.
 
 The recordings in the core `bank/` directory are CC0. See [the per-file ledger](bank/ledger.json) for source URLs, authors, licence evidence, modifications and hashes. Direct electric guitar and bass retain their original mono signal. Acoustic instruments retain stereo. The example performances originated with OpenAI Sound. Their sample-based transcriptions are estimates, with timing and dynamics recovered from the recordings. The [phrase ledger](phrases/ledger.json) identifies the generated source and edits for each short FLAC. The long reference files and continuation data are excluded. See the [OpenAI terms](https://openai.com/policies/terms-of-use/) for output rights and limitations. The generated performances and arrangements are separate from the CC0 instrument bank.
 
