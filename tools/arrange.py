@@ -15,6 +15,7 @@ import soundfile as sf
 
 from takes import LEAD, RATE, STEPS, TAIL, db, load, match
 
+LIMIT = 65536  # steps of a score in the sequencer
 GRID = 4800  # clips are whole tenths of a second, which Opus encodes exactly
 
 
@@ -69,19 +70,36 @@ def passes(plan, length, bar):
         if out >= 0.1 and i + 1 < len(plan['passes']):
             clips.append(dict(layer='tail', source=q['source'], at=at * bar, gain=q.get('gain', 0)))
             clips[-1].update({'from': end, 'to': end + out, 'in': 0, 'out': out if 'out' in q else 0.05})
-    return clips, at
+    return clips
+
+
+def grid(plan, bars):
+    """Steps per beat: the usual number, or the largest part of it that a long score has room for."""
+    fits = [n for n in (STEPS, 48, 32, 24, 16, 12, 8, 6, 4, 3, 2, 1) if bars * 4 * n <= LIMIT]
+    steps = plan.get('stepsPerBeat') or (fits[0] if fits else 1)
+    if bars * 4 * steps > LIMIT:
+        room = f'Use {fits[0]} steps per beat' if fits else f'Use at most {LIMIT // 4} bars'
+        raise SystemExit(f'{bars} bars at {steps} steps per beat need {bars * 4 * steps} steps of {LIMIT}. {room}.')
+    return steps
+
+
+def place(step, steps):
+    """A step of the usual grid on the grid of this score."""
+    step = step * steps / STEPS
+    return int(step) if step == int(step) else step
 
 
 def build(plan_file, folder):
     plan, out = json.loads(Path(plan_file).read_text()), Path(folder)
+    bars = sum(q['bars'] for q in plan['passes']) if 'passes' in plan else plan.get('bars', 0)
+    steps = grid(plan, bars)
     (out / 'phrases').mkdir(parents=True, exist_ok=True)
     bar = 240 / plan['bpm']
     step = 60 / plan['bpm'] / STEPS
     audio = {k: source(s, bar) for k, s in plan['sources'].items()}
-    clips, bars = list(plan.get('clips', [])), plan.get('bars', 0)
+    clips = list(plan.get('clips', []))
     if 'passes' in plan:
-        more, bars = passes(plan, {k: len(x) / RATE for k, x in audio.items()}, bar)
-        clips += more
+        clips += passes(plan, {k: len(x) / RATE for k, x in audio.items()}, bar)
     layers = plan.get('layers') or [{'name': n} for n in dict.fromkeys(c['layer'] for c in clips)]
     files, rows = {}, {layer['name']: [] for layer in layers}
     for c in clips:
@@ -99,13 +117,14 @@ def build(plan_file, folder):
         name, frames, peak = files[key]
         gain = round(10 ** (c.get('gain', 0) / 20) * peak, 4)
         rows[c['layer']].append(
-            dict(step=round(c['at'] / step), file=name, frames=frames, offset=LEAD / RATE, join=0.012, gain=gain)
+            # A coarser grid keeps the exact place, as a fraction of a step.
+            dict(step=place(round(c['at'] / step), steps), file=name, frames=frames, offset=LEAD / RATE, join=0.012, gain=gain)
         )
     recording = [
         dict(dict(floor=1, threshold=0, quantize='bar', fadeBeats=4), **layer, clips=sorted(rows[layer['name']], key=lambda c: c['step']))
         for layer in layers
     ]
-    score = dict(name=plan['name'], bpm=plan['bpm'], stepsPerBeat=STEPS, beatsPerBar=4, loopBars=bars)
+    score = dict(name=plan['name'], bpm=plan['bpm'], stepsPerBeat=steps, beatsPerBar=4, loopBars=bars)
     score.update(swing=0, humanize=0, masterGainDb=0, loop=False, channels=[], patterns={})
     score['sections'] = plan.get('sections') or [dict(name='stay', entry=0, exit=bars, repeat=True)]
     if 'passes' in plan and 'sections' not in plan:

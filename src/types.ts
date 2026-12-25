@@ -259,6 +259,8 @@ export interface Section {
   entry: number;
   exit: number;
   repeat?: boolean;
+  /** Played by name, the section repeats from this bar to its exit until another one follows. */
+  hold?: number;
   transition?: {
     /** Start opening the layer filters this many beats before their entries, capped at one bar. */
     leadBeats?: number;

@@ -422,6 +422,7 @@ export function playInstrumentVoice(
   const stopAt = heldUntil + amp.release * 1.6 + 0.05;
 
   const output = context.createGain();
+  output.gain.value = 0;
   output.gain.setValueAtTime(0, start);
   output.gain.linearRampToValueAtTime(attackPeak, attackEnd);
   if (heldUntil > attackEnd)

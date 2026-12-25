@@ -554,6 +554,10 @@
         "repeat": {
           "type": "boolean"
         },
+        "hold": {
+          "type": "number",
+          "description": "Played by name, the section repeats from this bar to its exit until another one follows."
+        },
         "transition": {
           "type": "object",
           "properties": {
