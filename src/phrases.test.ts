@@ -5,7 +5,8 @@ import type { SongSource } from './types.js';
 type Ramp = [type: string, value: number, time: number];
 /** Just enough of Web Audio to record when each clip starts and how its gain moves. */
 function bench() {
-  const played: { file: string; at: number; offset: number; length: number; ramps: Ramp[] }[] = [];
+  const played: { file: string; at: number; offset: number; length: number; first: number; ramps: Ramp[] }[] =
+    [];
   const ending: { time: number; done: () => void }[] = [];
   const param = () => {
     const ramps: Ramp[] = [];
@@ -43,13 +44,17 @@ function bench() {
     createBufferSource: () =>
       node({
         buffer: undefined as unknown as { file: string },
-        start(this: { to: { gain: { ramps: Ramp[] } }; buffer: { file: string } }, ...a: number[]) {
+        start(
+          this: { to: { gain: { value: number; ramps: Ramp[] } }; buffer: { file: string } },
+          ...a: number[]
+        ) {
           ending.push({ time: a[0]! + a[2]!, done: () => (this as { onended?: () => void }).onended?.() });
           played.push({
             file: this.buffer.file,
             at: a[0]!,
             offset: a[1]!,
             length: a[2]!,
+            first: this.to.gain.value,
             ramps: this.to.gain.ramps,
           });
         },
@@ -105,6 +110,7 @@ it('crossfades joined clips before the bar line and leaves the first attack whol
   expect(a!.ramps.at(-2)![2]).toBeCloseTo(2.98);
   expect(b!.at).toBeCloseTo(2.98);
   expect(b!.offset).toBeCloseTo(0.08);
+  expect([a!.first, b!.first]).toEqual([1, 0]);
   expect(b!.ramps[0]![1]).toBe(0);
   expect(b!.ramps[1]![1]).toBe(0.5);
   expect(b!.ramps[1]![2]).toBeCloseTo(3);
@@ -132,7 +138,55 @@ it('rejects a join without enough recording before the step', async () => {
   await expect(play([clip], 4)).rejects.toThrow(/lead-in/);
 });
 
+it('waits in the hold of a named section and ends one without a hold', async () => {
+  const clips = [
+    { step: 0, file: 'greet', frames: 96000 },
+    { step: 16, file: 'hold', frames: 96000 },
+    { step: 32, file: 'bye', frames: 192000 },
+  ];
+  const sections = [
+    { name: 'greet', entry: 0, exit: 2, hold: 1 },
+    { name: 'bye', entry: 2, exit: 3 },
+  ];
+  const layer = { name: 'piano', floor: 1, quantize: 'bar', fadeBeats: 1, clips };
+  const story = { ...score, loopBars: 4, sections, recording: [layer] } as unknown as SongSource;
+  const { context, played } = bench();
+  const player = new Player(context, {} as AudioNode, (f) => f);
+  await player.load(story);
+  player.play({ at: 0, section: 'greet', repeat: true, offlineSeconds: 7 });
+  expect(played.map((p) => [p.file, p.at])).toEqual([
+    ['greet', 0],
+    ['hold', 2],
+    ['hold', 4],
+    ['hold', 6],
+  ]);
+  expect(player.holding).toBe(false);
+  (context as { currentTime: number }).currentTime = 5;
+  expect(player.holding).toBe(true);
+  expect(player.position).toBe(3);
+  played.length = 0;
+  player.play({ at: 5, section: 'bye', repeat: true, offlineSeconds: 7 });
+  // The clip runs on past the section, so it is faded where the section ends.
+  expect(played).toMatchObject([{ file: 'bye', at: 5, length: 2 }]);
+  expect(played[0]!.ramps.at(-1)).toEqual(['ramp', 0, 7]);
+  expect(() => player.play({ section: 'other' })).toThrow('Unknown section other');
+  player.dispose();
+});
+
 describe('streaming', () => {
+  it('loads the same score again without the network, and another one with it', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (file: string) => (asked.push(file), new Response(file)));
+    const player = new Player(bench().context, {} as AudioNode, (f) => f);
+    const layer = { name: 'guitar', floor: 1, quantize: 'bar', fadeBeats: 1, clips };
+    const song = { ...score, recording: [layer] } as unknown as SongSource;
+    await player.load(song, { ahead: 1 });
+    await player.load(song, { ahead: 1, from: 1.5 });
+    expect(asked).toEqual(['a', 'b']);
+    await player.load({ ...song }, { ahead: 1 });
+    expect(asked).toEqual(['a', 'b', 'a']);
+    player.dispose();
+  });
   const clips = [0, 16].map((step, i) => ({
     step,
     file: 'ab'[i]!,

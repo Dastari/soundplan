@@ -18,6 +18,12 @@ type Layer = {
 /** A streamed clip waiting for its decoded audio. */
 type Job = { file: string; at: number; start: () => void };
 type Repeat = { entry: number; exit: number };
+/** A section by its name, for example the part of a story that belongs to one line of a conversation. */
+function named(score: SongSource, name: string) {
+  const section = score.sections?.find((s) => s.name === name);
+  if (!section) throw Error('Unknown section ' + name);
+  return section;
+}
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export const PCM_BUDGET = 96 * 1024 * 1024;
 
@@ -73,6 +79,7 @@ export class Player {
   private start = 0;
   private beginsAt = 0;
   private repeat?: Repeat;
+  private end = 0;
   private pass = 0;
   private playing = false;
   private generation = 0;
@@ -107,10 +114,10 @@ export class Player {
   /**
    * With `ahead`, phrases are decoded that many seconds before they sound and released afterwards,
    * so the PCM budget covers a window of the score instead of all of it.
-   * `from` is the playback position to prepare for.
+   * `from` is the playback position to prepare for, or `section` the name of a section.
    */
-  async load(score: SongSource, options: { ahead?: number; from?: number } = {}) {
-    const { ahead, from = 0 } = options;
+  async load(score: SongSource, options: { ahead?: number; from?: number; section?: string } = {}) {
+    const { ahead } = options;
     if (ahead !== undefined && !(ahead >= 1 && Number.isFinite(ahead)))
       throw Error('Expected at least one second ahead');
     this.stop();
@@ -121,6 +128,11 @@ export class Player {
     this.overlay = undefined;
     const gen = this.generation;
     const song = compileSong(score);
+    const from =
+      options.from ??
+      (options.section === undefined
+        ? 0
+        : song.secondsAt(song.barSteps[named(score, options.section).entry]!));
     const files = new Set<string>();
     for (const s of score.sections ?? []) {
       if (
@@ -128,7 +140,8 @@ export class Player {
         !Number.isInteger(s.exit) ||
         s.exit <= s.entry ||
         s.entry < 0 ||
-        s.exit > score.loopBars
+        s.exit > score.loopBars ||
+        (s.hold !== undefined && !(Number.isInteger(s.hold) && s.hold >= s.entry && s.hold < s.exit))
       )
         throw Error('Invalid section ' + s.name);
       const tr = s.transition;
@@ -168,7 +181,7 @@ export class Player {
     const worker = async () => {
       while (gen === this.generation && queue.length) {
         const file = queue.shift()!;
-        const buffer = await decodeClip(this.context, await this.fetchPhrase(file));
+        const buffer = await decodeClip(this.context, await this.phraseBytes(file));
         if (gen !== this.generation) return;
         const size = buffer.length * buffer.numberOfChannels * 4;
         if (this.bytes + size > this.budget) throw Error('Decoded phrase budget exceeded');
@@ -253,15 +266,16 @@ export class Player {
     if (this.ahead !== undefined) this.raw.set(file, bytes.slice(0));
     return bytes;
   }
+  /** A streamed score keeps its compressed files, also for another load of the same score. */
+  private async phraseBytes(file: string) {
+    return this.raw.get(file)?.slice(0) ?? (await this.fetchPhrase(file));
+  }
   private decode(file: string) {
     let job = this.decoding.get(file);
     if (job) return job;
     const gen = this.generation;
     job = (async () => {
-      const buffer = await decodeClip(
-        this.context,
-        this.raw.get(file)?.slice(0) ?? (await this.fetchPhrase(file)),
-      );
+      const buffer = await decodeClip(this.context, await this.phraseBytes(file));
       if (gen !== this.generation) return;
       const size = buffer.length * buffer.numberOfChannels * 4;
       if (this.bytes + size + this.bank.decodedBytes > this.budget)
@@ -370,12 +384,14 @@ export class Player {
   get position() {
     return this.local(this.context.currentTime);
   }
+  /** True once a repeat goes round, for example while a story waits for the next line. */
+  get holding() {
+    return this.playing && !!this.repeat && this.context.currentTime - this.start >= this.repeat.entry;
+  }
   private local(at: number) {
     const t = Math.max(0, at - this.start),
       r = this.repeat;
-    return r && t >= r.exit
-      ? r.entry + ((t - r.exit) % (r.exit - r.entry))
-      : Math.min(t, this.song?.lengthSeconds ?? 0);
+    return r && t >= r.exit ? r.entry + ((t - r.exit) % (r.exit - r.entry)) : Math.min(t, this.end);
   }
   private run(
     file: string,
@@ -390,6 +406,8 @@ export class Player {
     const c = this.context,
       src = c.createBufferSource(),
       gain = c.createGain();
+    // Rounding can start the source a sample before the events below count. It must not sound at full level.
+    gain.gain.value = fadeIn ? 0 : volume;
     src.buffer = this.buffers.get(file)!;
     gain.gain.setValueAtTime(fadeIn ? 0 : volume, at);
     if (fadeIn) gain.gain.linearRampToValueAtTime(volume, at + fadeIn);
@@ -466,7 +484,7 @@ export class Player {
             length - skip,
             skip ? 0.01 : inTime,
             // Without a repeat, or before another clip, a join closes the clip.
-            tail || (wraps || end > until ? 0 : Math.min(join, last - first)),
+            tail || (wraps ? 0 : Math.min(end > until ? 0.024 : join, last - first)),
             take.gain,
           );
         };
@@ -495,6 +513,8 @@ export class Player {
     options: {
       at?: number;
       from?: number;
+      /** Start at this section. With repeat it waits in its `hold`, and without one it ends at its exit. */
+      section?: string;
       repeat?: boolean;
       intensity?: number;
       offlineSeconds?: number;
@@ -505,16 +525,17 @@ export class Player {
     this.stop();
     const song = this.song,
       at = options.at ?? this.context.currentTime + 0.05,
-      from = options.from ?? 0;
+      seconds = (bar: number) => song.secondsAt(song.barSteps[bar]!),
+      part = options.section === undefined ? undefined : named(song.source, options.section),
+      from = options.from ?? (part ? seconds(part.entry) : 0);
     if (!Number.isFinite(at) || at < 0 || !(from >= 0 && from < song.lengthSeconds))
       throw Error('Invalid playback position');
-    const section = options.repeat ? song.source.sections?.find((s) => s.repeat) : undefined;
-    this.repeat = section
-      ? {
-          entry: song.secondsAt(song.barSteps[section.entry]!),
-          exit: song.secondsAt(song.barSteps[section.exit]!),
-        }
-      : undefined;
+    const section = options.repeat ? (part ?? song.source.sections?.find((s) => s.repeat)) : undefined;
+    const back = part ? (part.hold ?? (part.repeat ? part.entry : undefined)) : section?.entry;
+    this.repeat =
+      section && back !== undefined ? { entry: seconds(back), exit: seconds(section.exit) } : undefined;
+    this.end = part ? seconds(part.exit) : song.lengthSeconds;
+    if (from >= this.end) throw Error('Invalid playback position');
     if (
       this.repeat &&
       (!(this.repeat.entry >= 0 && this.repeat.exit > this.repeat.entry) || from >= this.repeat.exit)
@@ -537,12 +558,12 @@ export class Player {
       this.deck.fadeTo(1, 0.01, at, 0);
     }
     this.change(this.intensity, at, true);
-    this.schedule(this.start, from, this.repeat?.exit ?? song.lengthSeconds);
+    this.schedule(this.start, from, this.repeat?.exit ?? this.end);
 
     if (options.offlineSeconds !== undefined) this.tick(at + options.offlineSeconds);
     else
       this.timer = setInterval(() => {
-        if (!this.repeat && this.position >= song.lengthSeconds) {
+        if (!this.repeat && this.position >= this.end) {
           this.playing = false;
           clearInterval(this.timer);
           options.onEnded?.();
@@ -713,6 +734,7 @@ export class Player {
       intensity?: number;
       offlineSeconds?: number;
       from?: number;
+      section?: string;
     } = {},
   ) {
     if (!this.playing || next === this || this.context !== next.context || !next.song || next.playing)
@@ -725,11 +747,14 @@ export class Player {
     next.play({
       at,
       from: options.from,
+      section: options.section,
       repeat: options.repeat,
       intensity: options.intensity,
       offlineSeconds: options.offlineSeconds,
     });
     next.fadeInEnd = at + overlap;
+    // Silent from now on, because rounding can start a source a sample before `at`.
+    next.fader.gain.setValueAtTime(0, this.context.currentTime);
     next.fader.gain.setValueAtTime(0, at);
     this.fader.gain.setValueAtTime(1, at);
     // Piecewise equal-power fades can be interrupted without a curve conflict.

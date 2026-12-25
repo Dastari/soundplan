@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0
+
+- Music for conversations. A section can have a `hold`. `play({ section: 'news', repeat: true })` plays that part once and then repeats from its hold until you go on to another part with `transitionTo`. A section without a hold ends at its exit. `player.holding` tells whether the part is waiting. `load` accepts `section` as well. See "Music for a conversation" in COMPOSER.md.
+- Fix a click of one sample at the start of a fade. Rounding could start a phrase or a note one sample before its fade in began, and that sample sounded at full level.
+- A second `load` of the same streamed score uses the phrases it has already fetched (#20).
+- `tools/arrange.py` chooses fewer steps per beat for a score that is too long for the usual grid, accepts `stepsPerBeat`, and says how many steps a plan needs before it writes any audio (#24). Shorter scores are unchanged.
+
 ## 0.11.1
 
 - `tools/arrange.py`: a pass can fade in over the ringing chord with `in`. The repeat may begin after any earlier pass, so a piece can return without its opening note.

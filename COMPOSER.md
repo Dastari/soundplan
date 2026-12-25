@@ -136,7 +136,23 @@ A recording of one minute that repeats for ten soon gives itself away. Many piec
 
 All times of a clip are seconds, `in` and `out` are its fades. `minus` keeps only what one version adds to another. Both layers together are then exactly the second version, and intensity moves smoothly between the two. This needs two versions of one performance with the same timing. `wrap` marks a source that loops without a join, such as a low room tone. `sections` and `stingers` are copied into the score. A stinger names its `source`, `from` and `to`.
 
+A score has room for 65,536 steps. The tool uses 96 steps per beat, and fewer for a longer score. Clips keep their exact places. Set `stepsPerBeat` in the plan to choose it yourself.
+
 A layer is silent at intensity zero unless its `floor` is 1. The tool sets that by default, because most games play calm music at intensity zero.
+
+## Music for a conversation
+
+A listener reads at their own speed, so every line gets its own part of the score, and the part waits. Write a phrase of about four bars for the line, then four calm bars that lead back into themselves. Put all parts into one score, each as a section with a `hold`.
+
+```json
+"sections": [
+  { "name": "greet", "entry": 0, "exit": 8, "hold": 4 },
+  { "name": "news", "entry": 8, "exit": 16, "hold": 12 },
+  { "name": "farewell", "entry": 16, "exit": 21 }
+]
+```
+
+`player.play({ section: 'greet', repeat: true })` plays bars 1 to 4 once and repeats bars 5 to 8. When the listener goes on, load a second player with `{ ahead: 6, section: 'news' }` and call `transitionTo`. Leave a part on the next beat while `player.holding` is true, and on the next bar while its phrase is still playing. An overlap of about a second suits both. A part without a hold ends by itself, which suits a farewell. Any part can follow any other, so keep them in one key and at one tempo, and let every hold end on a chord that opens.
 
 ## Per-note expression
 

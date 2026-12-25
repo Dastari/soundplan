@@ -217,6 +217,7 @@ export class SampleBank {
     this.voices.push({ group, owner: sources, end, stop, peak: velocity * voice.channel.level, trim });
     this.peakVoices = Math.max(this.peakVoices, this.voices.length);
     const gain = context.createGain();
+    gain.gain.value = 0;
     gain.gain.setValueAtTime(0, start);
     const elapsed = voice.elapsed ?? 0;
     const attack = note.bowJoin ? 0.085 : instrument.attack;
