@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Join clips from different performances with `join`. The crossfade ends on the step, so the attack on the downbeat stays whole.
+- List alternate `takes` on a clip. Each pass of a repeat plays the next one. A clip or take can also set its own `gain`.
+- Render phrase layers from any folder with `--phrases=folder`.
+- Clips are now checked for a negative offset or a missing lead-in when a layer is added. Existing scores need no changes.
+
 ## 0.7.2
 
 - Soundplan is released under the MIT licence. No code or score changes. The recorded instrument bank stays CC0.
