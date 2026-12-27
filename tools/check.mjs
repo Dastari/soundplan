@@ -1,13 +1,47 @@
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import Ajv from 'ajv';
 import { readFileSync } from 'node:fs';
-import { SampleBank, compileSong } from '../dist/index.js';
+import { SampleBank, compileSong, durationWarnings } from '../dist/index.js';
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const validate = new Ajv({ allErrors: true, strictTuples: false }).compile(read('song.schema.json'));
 const args = process.argv.slice(2);
 const root = args.find((a) => a.startsWith('--bank='))?.slice(7) ?? 'bank';
-const filesToCheck = args.filter((a) => !a.startsWith('--bank='));
-if (!filesToCheck.length) throw Error('Usage: npm run validate -- [--bank=bank] score.song.json ...');
+const filesToCheck = args.filter((a) => a !== '--check-duration' && !a.startsWith('--bank='));
+if (!filesToCheck.length)
+  throw Error('Usage: npm run validate -- [--bank=bank] [--check-duration] score.song.json ...');
 const bank = new SampleBank(read(root + '/instruments.json'));
+// Decode through EOF so Opus pre-skip and encoder padding do not count as sustain.
+const lengths = new Map();
+function seconds(file) {
+  if (!lengths.has(file)) {
+    const output = execFileSync(
+      'ffmpeg',
+      [
+        '-nostdin',
+        '-v',
+        'error',
+        '-xerror',
+        '-i',
+        resolve(root, file),
+        '-map',
+        '0:a:0',
+        '-af',
+        'asetpts=N/SR/TB',
+        '-progress',
+        'pipe:1',
+        '-f',
+        'null',
+        '-',
+      ],
+      { encoding: 'utf8' },
+    );
+    const end = [...output.matchAll(/^out_time_us=(\d+)$/gm)].at(-1);
+    if (!end) throw Error('No decoded audio in ' + file);
+    lengths.set(file, Number(end[1]) / 1e6);
+  }
+  return lengths.get(file);
+}
 for (const file of filesToCheck) {
   try {
     const score = read(file);
@@ -26,6 +60,29 @@ for (const file of filesToCheck) {
         throw Error('channels[' + i + '] unknown bus ' + ch.bus);
     }
     const files = bank.files(song);
+    if (args.includes('--check-duration'))
+      for (const w of durationWarnings(song, bank.map, seconds))
+        console.warn(
+          file,
+          'channel',
+          w.channel,
+          'step',
+          w.step,
+          'take',
+          w.take,
+          w.file,
+          'required',
+          w.required.toFixed(3),
+          's (gate',
+          w.gate.toFixed(3),
+          '+ pedal',
+          w.hold.toFixed(3),
+          's), available',
+          w.available.toFixed(3),
+          's, shortfall',
+          w.shortfall.toFixed(3),
+          's',
+        );
     const distant = song.notes.filter((n) => {
       const sample = song.channels[n.channel].sample;
       return sample && Math.abs(bank.zone(sample, n.midi, n.velocity, n.take).root - n.midi) > 4;

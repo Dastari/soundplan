@@ -338,3 +338,20 @@ it('pins an alternate independently of velocity and preserves subsequent round r
   for (const value of [0, -1, 0.5, 65536, NaN]) expect(() => make(value, 'upright')).toThrow(/take/);
   expect(() => make(1)).toThrow(/requires a sample/);
 });
+
+it('omits only the intervening lift of a connected pair', () => {
+  const song = compileSong({
+    ...source,
+    channels: [{ ...source.channels[0]!, patterns: ['a'], articulation: 'bowed' }],
+    patterns: {
+      a: {
+        steps: 16,
+        notes: [
+          [0, 'C4', 4, 1],
+          [4, 'D4', 4, 1],
+        ],
+      },
+    },
+  });
+  expect(song.notes.map((n) => !!n.joinedToNext)).toEqual([true, false]);
+});
