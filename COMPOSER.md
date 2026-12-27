@@ -258,7 +258,7 @@ python tools/note_pack.py session small --compression .84 --compact
 npm run render -- web/notes.song.json web.wav --packed --bank=web --level=3 --flat
 ```
 
-The score uses pitched rows, per-row sample selection and fractional attack delays. It contains no recording layer. A harmonic mask splits a chord into candidate voices. A gate change without a new attack keeps the transition into the next pitch in the sampled sound. Natural movement stays in the sample. The two guitar channels are estimated separately from the sides of the stereo stem. The optional parallel amp and cabinet sit under the original pickups or already amplified tone. The kit uses three crossover bands to locate overlapping hits, with a second, wider virtual overhead path and shared hat choke groups. The piano mixes a quiet copy of the last cycles with a sampled key release. Longer notes have finite crossfaded tails. Audition them after slowing the score.
+The score uses pitched rows, per-row sample selection and fractional attack delays. It contains no recording layer. A harmonic mask splits a chord into candidate voices. A gate change without a new attack keeps the transition into the next pitch in the sampled sound. Natural movement stays in the sample. The two guitar channels are estimated separately from the sides of the stereo stem. The optional parallel amp and cabinet sit under the original pickups or already amplified tone. The kit uses three crossover bands to locate overlapping hits, with a second, wider virtual overhead path and shared hat choke groups. The piano mixes a quiet copy of the last cycles with a sampled key release. Long notes ending at the stem boundary have finite crossfaded tails. Audition them after slowing the score.
 
 These are estimates. There can be bleed between pitches, chord overtones mistaken for extra notes, incorrectly labelled attacks and missed hits. A joined sample is specific to that performance. It does not supply a complete library of interval transitions. Sparse drum layers use filtered variations marked `variant` in the ledger. Five layers with at least four choices per detected kit piece do not imply twenty independent recordings. The piano tail approximates resonance without modelling interaction between keys.
 
@@ -297,3 +297,37 @@ await bank.prepare(context, part)
 Import `noteWindow` from Soundplan. In a running game, prepare ahead of the sequencer deadline, retain every overlapping deck, and preload the next pass before a loop wraps. Active sources keep their own buffers after eviction. The reported bank size excludes those buffers, the encoded pack, decoder overhead and the audio graph. Offline suspension is no guarantee of real-time performance.
 
 Run `python -m unittest discover -s tools` for the offline tests.
+
+## Plan a change of pace
+
+Use `arrangeEncounter` to author a single change and return in a note score. It is a planning step before compilation. For an unplanned live intensity change on a playing deck, use the existing intensity controls. The planner does not reschedule Web Audio sources that have already started.
+
+```sh
+npm run build
+node tools/encounter.mjs encounter.song.json
+npm run render -- encounter.song.json encounter.wav
+```
+
+The example uses a bass and riff at rest. The kit comes in on the next bar, with a snare and tom fill on the first bar and extra offbeat hats throughout the encounter. It takes one bar to move from 80 to 92 BPM. The original pitched rows stay on the score and keep their sample tuning. After the clear request, the extra rows stop on the next bar line and the tempo takes one bar to return. Do not force a render level if you want to hear the intensity track.
+
+```js
+import { arrangeEncounter, compileSong } from 'soundplan'
+
+const cue = arrangeEncounter(score, {
+  engageAt: 10.75, clearAt: 40.2, combatBpm: 92,
+  calmLevel: 1, combatLevel: 3,
+  fill: [{ channel: { patch: 'wavetable', sample: 'snare', vol: 0.55 },
+           notes: [[0, 'C3', 1, 0.75]] }],
+  layers: [{ channel: { patch: 'wavetable', sample: 'kick', vol: 0.48 },
+             notes: [[0, 'C3', 1, 0.8]] }]
+})
+const performance = compileSong(cue)
+```
+
+Both requests use elapsed seconds from the start of the performance. A request exactly on a bar line uses that line. The return uses the changed clock, with at least one full bar between entry and exit. Leave space for the return ramp and a calm ending. Use a constant starting tempo, a fixed meter and no phrase layers. The planner replaces the intensity track, keeping the input score intact. Levels are integers from 0 to 3. Choose a higher level for combat. Each added part supplies channel settings and one bar of relative tracker rows. The planner assigns its patterns and layer. Existing buses and samples must be available to the playback bank. Tails may ring across a boundary. When changing tempo, check that the source takes cover sustained notes at the slowest tempo.
+
+### Preparing the attacks and the stereo field
+
+When `strings.wav` is the remainder of a band split, try `--separate-residual` with `tools/note_bank.py`. This needs aligned bass and drum tracks too. It estimates sustained partials across adjacent frames, returns low and transient energy to bass and drums, and distributes competing partials among the other instruments. Both sides use the same masks. Check the individual tracks, especially low strings and overlapping cymbals. Leave this option off for a clean string stem.
+
+The exporter keeps a short broadband attack on one pitch of a synth or guitar chord. It uses mono lift contacts so a stereo release cannot double a hard-panned mono guitar. At overlapping pitch changes, the original taper runs to its end. The extra finite sustain is reserved for long notes at the end of a stem. Slower playback can expose gaps at internal joins.

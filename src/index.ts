@@ -8,3 +8,4 @@ export * from './decode.js';
 export * from './output.js';
 export * from './player.js';
 export * from './duration.js';
+export * from './encounter.js';

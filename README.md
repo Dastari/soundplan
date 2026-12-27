@@ -12,6 +12,8 @@ The [performance recipes](COMPOSER.md#performance-recipes) compare three scores 
 
 ## Adaptive playback
 
+For a note score with a bar-aligned drum fill, extra layers and a tempo change that returns to the original pulse, see [Plan a change of pace](COMPOSER.md#plan-a-change-of-pace).
+
 ```js
 import { Player, protectOutput } from 'soundplan'
 

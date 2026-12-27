@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0
+
+- Plan a bar-aligned tempo and intensity change with `arrangeEncounter`, a one-bar fill, repeating parts and a return on the new clock. Run the example in `tools/encounter.mjs`.
+- Preserve guitar and synth attacks, keep hard-panned lift contacts mono, reduce the extra room return and avoid restarting a fading take at an internal join.
+- Optionally separate sustained strings from a residual band stem with `tools/note_bank.py --separate-residual`. Existing exported banks stay unchanged.
+
 ## 0.16.0
 
 - Prepare a note score and a private instrument bank from aligned local stems with `tools/note_bank.py`. Separate guitar sides, sample key releases and choose drum variations by level.

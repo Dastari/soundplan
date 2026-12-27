@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from note_bank import RATE, build, pitch_tracks, roots, sustain, voice_name, voices
+from note_bank import RATE, build, pitch_tracks, roots, split_residual, sustain, voice_name, voices
 from note_pack import pack
 
 
@@ -30,6 +30,26 @@ class NoteBankTest(unittest.TestCase):
         self.assertLess(np.max(abs(np.diff(held[:, 0]))), 0.08)
         self.assertAlmostEqual(held[-1, 0], 0)
 
+    def test_split_rejects_low_bleed_and_conserves_stereo(self):
+        residual = np.column_stack((self.tone(55) + self.tone(440), self.tone(329)))
+        stems = {"strings": residual, "drums": residual * 0, "bass": residual * 0}
+        parts = split_residual(stems)
+        np.testing.assert_allclose(sum(parts.values()), residual, atol=1e-6)
+        levels = abs(np.fft.rfft(parts["strings"][:, 0]))
+        self.assertGreater(levels[440], 30 * levels[55])
+        self.assertGreater(abs(np.fft.rfft(parts["bass"][:, 0]))[55], 20000)
+        with self.assertRaisesRegex(ValueError, "aligned"):
+            split_residual({"strings": residual})
+
+    def test_synth_pick_is_not_duplicated_on_chord_notes(self):
+        x = (self.tone(220) + self.tone(330))[:, None]
+        x[720] += 1
+        lead, other = voices(x, [57, 64], keep_attack=True)
+        dry = voices(x, [57, 64])
+        np.testing.assert_allclose((lead + other)[:1900], x[:1900], atol=1e-6)
+        np.testing.assert_array_equal(other, dry[1])
+        np.testing.assert_allclose(lead[RATE // 2 :], dry[0][RATE // 2 :], atol=1e-5)
+
     def test_stereo_tracks_and_release_sources(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
@@ -47,6 +67,8 @@ class NoteBankTest(unittest.TestCase):
             zone = next(z for z in bank["piano-key"]["zones"] if voice_name(z["root"]) == note[1])
             self.assertAlmostEqual(zone["releaseSample"]["gain"], 0.095 * note[4]["gainCurve"][0][1])
             self.assertTrue(any(z["root"] == 57 for z in bank["lift"]["zones"]))
+            for z in bank["lift"]["zones"]:
+                self.assertEqual(sf.info(raw / z["file"].replace(".opus", ".flac")).channels, 1)
             ledger = json.loads((root / "small/ledger.json").read_text())
             for item in bank.values():
                 for z in item["zones"]:
