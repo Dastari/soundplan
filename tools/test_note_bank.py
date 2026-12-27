@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from note_bank import RATE, build, pitch_tracks, roots, sustain, voices
+from note_bank import RATE, build, pitch_tracks, roots, sustain, voice_name, voices
 from note_pack import pack
 
 
@@ -43,6 +43,9 @@ class NoteBankTest(unittest.TestCase):
             self.assertNotEqual(song["patterns"]["guitarL"], song["patterns"]["guitarR"])
             bank = json.loads((root / "small/instruments.json").read_text())
             self.assertEqual(bank["piano-key"]["zones"][0]["releaseSample"]["instrument"], "piano-key-tail")
+            note = song["patterns"]["piano"]["notes"][0]
+            zone = next(z for z in bank["piano-key"]["zones"] if voice_name(z["root"]) == note[1])
+            self.assertAlmostEqual(zone["releaseSample"]["gain"], 0.095 * note[4]["gainCurve"][0][1])
             self.assertTrue(any(z["root"] == 57 for z in bank["lift"]["zones"]))
             ledger = json.loads((root / "small/ledger.json").read_text())
             for item in bank.values():

@@ -419,9 +419,13 @@ it('prepares only overlapping attacks and holds without mutating the scheduled s
   const song = compileSong(source);
   const held = { ...song.notes[0]!, holdSeconds: 1 };
   const fixture = { ...song, notes: [held, ...song.notes.slice(1)] };
-  expect(noteWindow(fixture, 1, 0.5).notes).toEqual([held]);
-  expect(noteWindow(fixture, 2, 0.0625).notes).toEqual([]);
-  expect(noteWindow(fixture, 2, 1).notes).toEqual(song.notes.slice(2));
+  // The upright pedal holds the second retrigger until the bar ends.
+  const second = song.notes[1]!;
+  expect(second.holdSeconds).toBe(2);
+  expect(noteWindow(fixture, 1, 0.5).notes).toEqual([held, second]);
+  expect(noteWindow(fixture, 2, 0.0625).notes).toEqual([second]);
+  expect(noteWindow(fixture, 2, 1).notes).toEqual(song.notes.slice(1));
+  expect(noteWindow(fixture, 3, 1).notes).toEqual([]);
   expect(fixture.notes).toHaveLength(4);
   expect(() => noteWindow(fixture, -1, 2)).toThrow(/window/);
   expect(() => noteWindow(fixture, 0, NaN)).toThrow(/window/);

@@ -294,6 +294,9 @@ def build(directory, out, bars):
                 peak = float(abs(audio).max())
                 velocity = (j + 0.1 + 0.85 * (index + 0.5) / count) / layers
                 level = peak / 0.76
+                # Gain curves act on the held sample only. Carry the same
+                # performance level into the separately scheduled release.
+                expression = level / velocity
                 audio /= level
                 if not actual:
                     # Fill sparse kit cells with labelled variations of other
@@ -342,16 +345,16 @@ def build(directory, out, bars):
                             keyOffLicence="CC0-1.0",
                         ),
                     )
-                    zone["releaseSample"] = {"instrument": name + "-tail", "gain": 0.095}
+                    zone["releaseSample"] = {"instrument": name + "-tail", "gain": 0.095 * expression}
                 if part.startswith("guitar") or part == "bass":
-                    zone["releaseSample"] = {"instrument": "lift", "gain": 0.009}
+                    zone["releaseSample"] = {"instrument": "lift", "gain": 0.009 * expression}
                 at = start * steps / frames
                 end = min(steps, int(np.ceil((start + len(samples)) * steps / frames)))
                 fx = {
                     "delay": min(0.99, at - int(at)),
                     "take": index + 1,
                     "sample": name,
-                    "gainCurve": [[0, level / velocity]],
+                    "gainCurve": [[0, expression]],
                 }
                 rows[track].append([int(at), voice_name(pitch), end - int(at), velocity, fx])
 
@@ -407,7 +410,7 @@ def build(directory, out, bars):
             # The separated signal already contains a cabinet. Blend a quiet
             # parallel cabinet rather than driving the whole stem twice.
             channel["parallel"] = {
-                "mix": 0.055,
+                "mix": 0.012,
                 "inserts": [
                     {"type": "amp", "drive": 1.5, "tone": 6800},
                     {"type": "cabinet", "cutoff": 6200, "presence": -1},
