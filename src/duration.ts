@@ -6,8 +6,8 @@ import type { CompiledSong } from './sequencer.js';
 export function durationWarnings(song: CompiledSong, map: InstrumentMap, seconds: (file: string) => number) {
   const warnings = [];
   for (const note of song.notes) {
-    const name = song.channels[note.channel]!.sample;
-    if (!name) continue;
+    const name = note.effects?.sample ?? song.channels[note.channel]!.sample;
+    if (!name || song.source.channels[note.channel]?.articulation === 'oneShot') continue;
     const z = sampleZone(map, name, note.midi, note.velocity, note.take);
     if (z.oneShot ?? map[name]?.oneShot ?? map[map[name]?.alias ?? name]?.oneShot) continue;
     const length = seconds(z.file);

@@ -1,0 +1,27 @@
+{
+  "source": "OpenAI Sound",
+  "date": "2026-12-27",
+  "prompt": "Close dry studio Foley recording of fingers lifting off muted wound electric guitar strings. Six isolated soft release noises one second apart, each a brief muted woody tick with a little fingertip friction on a metal winding, dead silence between. Only the fretting hand lifting, no plucking, no pitched notes, no chords, no music, no voice, no amplifier hum or echo.",
+  "sourceSha256": "9b543384f92b4fd2aef2df2ad8ccd1f8e86a1affec0bccba42c48d9ef9e6ca1b",
+  "changes": "Stereo 48 kHz. Trim, 100 Hz high-pass, level, 1 ms entry and 25 ms tail fade. 24-bit FLAC.",
+  "files": [
+    {
+      "file": "lift-1.flac",
+      "sourceStartFrame": 13872,
+      "frames": 8688,
+      "sha256": "f07894d50300cf7488b9f8c6e65e4d24e92d07e3afce7db5e8255a00795fc874"
+    },
+    {
+      "file": "lift-2.flac",
+      "sourceStartFrame": 120866,
+      "frames": 8734,
+      "sha256": "b5b878af0eb877a9d7ab16b2c9c6b3a6e07140f80cf5b44a4655576c9cf4b3ba"
+    },
+    {
+      "file": "lift-3.flac",
+      "sourceStartFrame": 214080,
+      "frames": 9600,
+      "sha256": "e2f422b8d5ae27e66ffba1e7abf8a198f677d04c2d20870590e3c8965ed466a1"
+    }
+  ]
+}

@@ -451,12 +451,80 @@
             },
             "ratio": {
               "type": "number"
+            },
+            "attack": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "release": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "knee": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 40
             }
           },
           "required": [
             "type",
             "threshold",
             "ratio"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cabinet"
+            },
+            "resonance": {
+              "type": "number",
+              "minimum": 60,
+              "maximum": 200
+            },
+            "presence": {
+              "type": "number",
+              "minimum": -12,
+              "maximum": 12
+            },
+            "cutoff": {
+              "type": "number",
+              "minimum": 1800,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "room"
+            },
+            "size": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 3
+            },
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "type",
+            "size",
+            "mix"
           ],
           "additionalProperties": false
         },
@@ -1134,6 +1202,10 @@
     "RowEffects": {
       "type": "object",
       "properties": {
+        "sample": {
+          "$ref": "#/definitions/SampleName",
+          "description": "Select an alternate sample instrument on this row. Routing and timing stay on the channel."
+        },
         "grace": {
           "type": "number",
           "const": 1,

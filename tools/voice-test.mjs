@@ -17,6 +17,42 @@ try {
   await page.goto('http://127.0.0.1/');
   await page.evaluate(async () => {
     const { inserts } = await import('/dist/inserts.js');
+    // An impulse gives the room's direct path and first reflection to the sample.
+    const impulse = new OfflineAudioContext(2, 4800, 48000);
+    const hit = impulse.createBufferSource();
+    hit.buffer = impulse.createBuffer(1, 4800, 48000);
+    hit.buffer.getChannelData(0)[0] = 1;
+    inserts(impulse, hit, [{ type: 'room', size: 1, mix: 0.2 }], new Map(), new Set()).connect(
+      impulse.destination,
+    );
+    hit.start();
+    const taps = (await impulse.startRendering()).getChannelData(0);
+    if (
+      taps[0] !== 1 ||
+      taps.slice(1, 431).some((v) => Math.abs(v) > 1e-6) ||
+      Math.max(...taps.slice(431, 455)) < 0.001
+    )
+      throw Error('Room timing or dry gain changed');
+    const params = new Map();
+    const cabinet = new OfflineAudioContext(2, 4800, 48000);
+    const feed = cabinet.createGain();
+    inserts(
+      cabinet,
+      feed,
+      [
+        { type: 'cabinet', cutoff: 4200, presence: -3 },
+        { type: 'compressor', threshold: -22, ratio: 1.5, attack: 0.02, release: 0.15, knee: 8 },
+      ],
+      params,
+      new Set(),
+    );
+    if (
+      params.get('0.presence').value !== -3 ||
+      params.get('0.cutoff').value !== 4200 ||
+      Math.abs(params.get('1.attack').value - 0.02) > 1e-6 ||
+      params.get('1.knee').value !== 8
+    )
+      throw Error('Cabinet or compressor parameter mismatch');
     // Check the actual left and right samples, including a mono input.
     const raw = await (await fetch('/probe')).arrayBuffer();
     // Compare the flat master sample for sample against an unprocessed take.

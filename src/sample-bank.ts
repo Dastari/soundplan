@@ -98,7 +98,7 @@ export class SampleBank {
   files(song: CompiledSong) {
     const needed = new Set<string>();
     for (const n of song.notes) {
-      const sample = song.channels[n.channel]!.sample;
+      const sample = n.effects?.sample ?? song.channels[n.channel]!.sample;
       if (!sample) continue;
       const zone = this.zone(sample, n.midi, n.velocity, n.take);
       needed.add(zone.file);
@@ -115,7 +115,7 @@ export class SampleBank {
   }
   async prepare(context: BaseAudioContext, song: CompiledSong) {
     for (const note of song.notes) {
-      const name = song.channels[note.channel]!.sample;
+      const name = note.effects?.sample ?? song.channels[note.channel]!.sample;
       if (!name) continue;
       const z = this.zone(name, note.midi, note.velocity, note.take);
       // A release can share a file with a short attack. Keep its entire tail.
@@ -185,7 +185,8 @@ export class SampleBank {
     sources: Set<AudioScheduledSourceNode>,
   ): number {
     const { note, start, duration, velocity } = voice;
-    const selected = this.zone(voice.channel.sample!, note.midi, note.velocity, note.take);
+    const sample = note.effects?.sample ?? voice.channel.sample!;
+    const selected = this.zone(sample, note.midi, note.velocity, note.take);
     const { instrument, file, offset } = selected;
     const buffer = this.decoded.get(file);
     if (!buffer) {
@@ -218,7 +219,7 @@ export class SampleBank {
       this.steals++;
     }
     const trim = context.createGain();
-    if (voice.channel.sample === 'grand' && voice.channel.pan === 0) {
+    if (sample === 'grand' && voice.channel.pan === 0) {
       const seat = context.createStereoPanner();
       seat.pan.value = Math.min(0.065, Math.max(-0.065, (note.midi - 60) * 0.002));
       trim.connect(seat).connect(output);
@@ -266,7 +267,7 @@ export class SampleBank {
     const contact = this.contact(selected, note);
     const piano =
       !selected.releaseSample &&
-      voice.channel.sample === 'grand' &&
+      sample === 'grand' &&
       this.map.keyOff &&
       release > 0.6 &&
       end - start < buffer.duration / source.playbackRate.value;

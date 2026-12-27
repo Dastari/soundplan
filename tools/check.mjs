@@ -84,7 +84,7 @@ for (const file of filesToCheck) {
           's',
         );
     const distant = song.notes.filter((n) => {
-      const sample = song.channels[n.channel].sample;
+      const sample = n.effects?.sample ?? song.channels[n.channel].sample;
       return sample && Math.abs(bank.zone(sample, n.midi, n.velocity, n.take).root - n.midi) > 4;
     });
     if (distant.length)
