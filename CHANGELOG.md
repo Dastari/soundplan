@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0
+
+- Prepare a note score and a private instrument bank from aligned local stems with `tools/note_bank.py`. Separate guitar sides, sample key releases and choose drum variations by level.
+- Bundle independent takes as FLAC or Opus with `tools/note_pack.py`. Read them in the browser with `packedSamples` or render offline with `--packed`. Existing maps and scores are unchanged.
+
 ## 0.15.0
 
 - Change sampled articulations per row, shape an amp with a cabinet and add early reflections and compressor timing on buses. Existing scores are unchanged.
