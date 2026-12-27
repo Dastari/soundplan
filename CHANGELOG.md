@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0
+
+- Check selected sample duration against note-off with the optional `--check-duration` validator (#14).
+- Add a sampled note-off contact to any zone with `releaseSample`, respecting holds, joins and transport stops (#15).
+
 ## 0.12.0
 
 - Music for conversations. A section can have a `hold`. `play({ section: 'news', repeat: true })` plays that part once and then repeats from its hold until you go on to another part with `transitionTo`. A section without a hold ends at its exit. `player.holding` tells whether the part is waiting. `load` accepts `section` as well. See "Music for a conversation" in COMPOSER.md.

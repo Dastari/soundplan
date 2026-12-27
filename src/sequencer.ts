@@ -76,6 +76,8 @@ export interface CompiledNote {
   readonly holdSeconds?: number;
   readonly releaseSeconds?: number;
   readonly bowJoin?: boolean;
+  /** The following contact continues this gesture without a lift. */
+  readonly joinedToNext?: boolean;
   readonly effects?: RowEffects | undefined;
   readonly curves?: ReturnType<typeof noteCurves>;
   readonly channel: number;
@@ -253,7 +255,7 @@ function articulate(
   }
   const dramatic = song.kind === 'combat' || song.character === 'combat' || song.character === 'boss';
   const lastBow = new Map<number, number>();
-  return notes.map((note, index) => {
+  const result = notes.map((note, index) => {
     const name = song.channels[note.channel]!.sample;
     if (!name) return note;
     const bowed = bows.has(name) || song.channels[note.channel]!.articulation === 'bowed';
@@ -296,6 +298,17 @@ function articulate(
     }
     return { ...note, holdSeconds: hold, releaseSeconds: release };
   });
+  const last = new Map<number, number>();
+  for (const [i, next] of result.entries()) {
+    const index = last.get(next.channel);
+    last.set(next.channel, i);
+    if (index === undefined || !(next.bowJoin || next.effects?.legatoMs)) continue;
+    const prev = result[index]!;
+    const gap = next.startSeconds - prev.startSeconds - prev.durationSeconds;
+    if (next.bowJoin || (next.startSeconds > prev.startSeconds && Math.abs(gap) < 0.16))
+      result[index] = { ...prev, joinedToNext: true };
+  }
+  return result;
 }
 
 /** Arpeggiate only the pitches and duration supplied by the author. */

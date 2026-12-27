@@ -1,8 +1,11 @@
 import { scheduleCurve, sourceSeconds } from './curves.js';
 import { decodeClip } from './decode.js';
-import type { CompiledSong, ScheduledVoice } from './sequencer.js';
+import type { CompiledNote, CompiledSong, ScheduledVoice } from './sequencer.js';
 
 export interface Zone {
+  /** Skip gate-length diagnostics for intentional decays. */
+  oneShot?: boolean;
+  releaseSample?: { instrument: string; gain: number };
   file: string;
   root: number;
   min: number;
@@ -16,7 +19,7 @@ export interface Zone {
 }
 export type InstrumentMap = Record<
   string,
-  { alias?: string; zones?: Zone[]; attack: number; release: number }
+  { oneShot?: boolean; alias?: string; zones?: Zone[]; attack: number; release: number }
 >;
 
 export function sampleZone(map: InstrumentMap, name: string, midi: number, velocity: number, take = 1) {
@@ -86,13 +89,23 @@ export class SampleBank {
     for (const b of this.decoded.values()) total += b.length * b.numberOfChannels * 4;
     return total;
   }
+  private contact(zone: Zone, note: CompiledNote) {
+    const spec = zone.releaseSample;
+    if (!spec || note.joinedToNext) return;
+    if (!Number.isFinite(spec.gain) || spec.gain < 0) throw Error('Invalid release sample gain');
+    return { zone: this.zone(spec.instrument, note.midi, note.velocity, note.take), gain: spec.gain };
+  }
   files(song: CompiledSong) {
     const needed = new Set<string>();
     for (const n of song.notes) {
       const sample = song.channels[n.channel]!.sample;
       if (!sample) continue;
-      needed.add(this.zone(sample, n.midi, n.velocity, n.take).file);
-      if (sample === 'grand' && this.map.keyOff) needed.add(this.zone('keyOff', n.midi, 1).file);
+      const zone = this.zone(sample, n.midi, n.velocity, n.take);
+      needed.add(zone.file);
+      const contact = this.contact(zone, n);
+      if (contact) needed.add(contact.zone.file);
+      else if (!zone.releaseSample && sample === 'grand' && this.map.keyOff)
+        needed.add(this.zone('keyOff', n.midi, 1).file);
     }
     return needed;
   }
@@ -105,6 +118,12 @@ export class SampleBank {
       const name = song.channels[note.channel]!.sample;
       if (!name) continue;
       const z = this.zone(name, note.midi, note.velocity, note.take);
+      // A release can share a file with a short attack. Keep its entire tail.
+      const contact = this.contact(z, note);
+      if (contact && this.lengths.get(contact.zone.file) !== Infinity) {
+        this.lengths.set(contact.zone.file, Infinity);
+        this.decoded.delete(contact.zone.file);
+      }
       const fx = note.effects;
       const maxCents =
         note.curves?.pitch?.reduce((max, [, v]) => Math.max(max, v), 0) ??
@@ -244,22 +263,24 @@ export class SampleBank {
         end + (release * i) / 8,
       );
     }
-    if (
+    const contact = this.contact(selected, note);
+    const piano =
+      !selected.releaseSample &&
       voice.channel.sample === 'grand' &&
       this.map.keyOff &&
       release > 0.6 &&
-      end - start < buffer.duration / source.playbackRate.value
-    ) {
-      const zone = this.zone('keyOff', note.midi, 1);
+      end - start < buffer.duration / source.playbackRate.value;
+    const zone = contact?.zone ?? (piano ? this.zone('keyOff', note.midi, 1) : undefined);
+    if (zone) {
       const noise = this.decoded.get(zone.file);
       if (noise) {
         const off = context.createBufferSource();
         off.buffer = noise;
         off.playbackRate.value = zoneRate(zone, note.midi);
         const felt = context.createGain();
-        felt.gain.value = velocity * 0.042;
+        felt.gain.value = velocity * (contact?.gain ?? 0.042);
         off.connect(felt).connect(trim);
-        off.start(end);
+        off.start(end, contact ? zone.offset : 0);
         sources.add(off);
         off.onended = () => sources.delete(off);
       }
