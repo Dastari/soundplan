@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { SampleBank, sampleZone, type InstrumentMap } from './sample-bank.js';
+import { SampleBank, packedSamples, sampleZone, type InstrumentMap } from './sample-bank.js';
 import { compileSong, Sequencer } from './sequencer.js';
 import type { SongSource } from './types.js';
 
@@ -394,4 +394,23 @@ it('switches articulations per row and loads the matching recorded lift', () => 
   expect(() => compileSong({ ...music, channels: [{ ...music.channels[0]!, sample: undefined }] })).toThrow(
     /sampled channel/,
   );
+});
+
+it('keeps packed takes independent through decode, eviction and reload', async () => {
+  const data = Uint8Array.of(7, 8, 9, 10).buffer;
+  const read = packedSamples(data, { a: [0, 1], b: [1, 3] });
+  const b = await read('b');
+  structuredClone(b, { transfer: [b] });
+  expect(b.byteLength).toBe(0);
+  expect([...new Uint8Array(await read('b'))]).toEqual([8, 9, 10]);
+  expect([...new Uint8Array(await read('a'))]).toEqual([7]);
+  await expect(read('constructor')).rejects.toThrow('Missing packed sample');
+  for (const [offset, length] of [
+    [-1, 1],
+    [0, 0],
+    [1, 4],
+    [1.5, 2],
+    [0, NaN],
+  ] as const)
+    expect(() => packedSamples(data, { a: [offset, length] })).toThrow('Invalid packed sample');
 });
