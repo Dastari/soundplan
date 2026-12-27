@@ -8,6 +8,75 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
+  await page.route('**/nylon-*.opus', (route) =>
+    route.fulfill({ path: 'performance/' + new URL(route.request().url()).pathname.slice(1) }),
+  );
+  const deferred = await page.evaluate(async () => {
+    const { Player } = await import('/dist/index.js');
+    const layer = {
+      name: 'base',
+      floor: 1,
+      ceiling: 0,
+      fadeBeats: 0.25,
+      quantize: 'beat',
+      clips: [{ step: 0, frames: 96000, file: 'nylon-low-0.opus' }],
+    };
+    const extra = {
+      ...layer,
+      name: 'extra',
+      floor: 0,
+      ceiling: 1,
+      clips: [{ ...layer.clips[0], file: 'nylon-low-1.opus', takes: [{ file: 'nylon-low-4.opus' }] }],
+    };
+    const score = {
+      name: 'stream',
+      bpm: 120,
+      stepsPerBeat: 4,
+      beatsPerBar: 4,
+      loopBars: 1,
+      swing: 0,
+      masterGainDb: 0,
+      channels: [],
+      patterns: {},
+      sections: [{ name: 'loop', entry: 0, exit: 1, repeat: true }],
+      recording: [layer, extra],
+    };
+    async function render(defer) {
+      const c = new OfflineAudioContext(2, 6 * 48000, 48000);
+      const asked = [];
+      const player = new Player(c, c.destination, (f) => (asked.push(f), '/' + f));
+      await player.load(score, { ahead: 8, deferLayers: defer ? [1] : [] });
+      player.play({ at: 0, repeat: true, intensity: 0, offlineSeconds: 6 });
+      await player.fill();
+      const initial = asked.length;
+      const wait = c.suspend(2.25).then(async () => {
+        try {
+          if (defer) await player.prepareLayer(1);
+          player.setIntensity(1);
+        } finally {
+          await c.resume();
+        }
+      });
+      const [audio] = await Promise.all([c.startRendering(), wait]);
+      player.dispose();
+      return { audio, initial };
+    }
+    const eager = await render(false),
+      lazy = await render(true);
+    let peak = 0,
+      error = 0;
+    for (const ch of [0, 1]) {
+      const a = eager.audio.getChannelData(ch),
+        b = lazy.audio.getChannelData(ch);
+      for (let i = 0; i < a.length; i++) {
+        if (i > 3 * 48000) peak = Math.max(peak, Math.abs(a[i]));
+        error = Math.max(error, Math.abs(a[i] - b[i]));
+      }
+    }
+    return { peak, error, eager: eager.initial, lazy: lazy.initial };
+  });
+  console.log(deferred);
+  assert(deferred.peak > 0.001 && deferred.error < 1e-6 && deferred.eager === 3 && deferred.lazy === 1);
   const result = await page.evaluate(async () => {
     const { Player } = await import('/dist/index.js');
     const score = await fetch('/examples/11-scifi-b-pulse.song.json').then((r) => r.json());

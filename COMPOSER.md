@@ -214,3 +214,14 @@ The comparison measures 100 ms non-overlapping mono windows at 48 kHz. Rise is t
 Use `npm run validate -- --bank=bank --check-duration score.song.json` with ffmpeg installed to warn about a recording running out before the pedal lifts. This uses the selected take and its entry offset, tuning, pitch curves, bends and slides. It measures authored gates, excluding random humanisation, vibrato and the release fade. Use `"oneShot": true` on a percussion instrument or individual zone to opt out. Valid sustain loops are exempt. Default validation needs no decoder.
 
 Add `"releaseSample": {"instrument": "fingerOff", "gain": 0.04}` to an attack zone. Define fingerOff as another instrument in the map. A lift plays once after any pedal hold, even if the recording has ended. Its pitch, velocity layer and take follow the original note. Gain multiplies played velocity. The contact plays from its own offset to EOF, independently of the ordinary release fade. Bow joins and adjacent legato entries skip the intervening lift. Disposing the deck cancels pending lifts. An explicit contact replaces the grand piano fallback.
+
+### Prepare a silent streamed layer
+
+```js
+await player.load(score, { ahead: 8, deferLayers: [1] })
+player.play({ intensity: 0, repeat: true })
+await player.prepareLayer(1)
+player.setIntensity(1)
+```
+
+Indices are zero-based. Only layers with zero floor can be deferred. Each stays off the network and out of decoded memory until requested, except files shared with active parts. Call prepareLayer while playing. It stages the current window, joins any sounding clip at its current offset and follows the same repeat takes. Await it before raising intensity above that layer's threshold. An early rise throws before changing gains. A failed fetch or budget check rejects the promise without changing playback. Retry while still playing. Stop or reload cancels an outstanding preparation. Without deferLayers, preparation stays eager.

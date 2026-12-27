@@ -235,3 +235,90 @@ describe('streaming', () => {
     player.dispose();
   });
 });
+
+describe('deferred layers', () => {
+  const base = {
+    name: 'base',
+    floor: 1,
+    ceiling: 0,
+    quantize: 'beat',
+    fadeBeats: 1,
+    clips: [{ step: 0, file: 'base', frames: 192000 }],
+  };
+  const extra = {
+    ...base,
+    name: 'extra',
+    floor: 0,
+    ceiling: 1,
+    clips: [
+      { step: 0, file: 'first', frames: 192000, offset: 0.2, takes: [{ file: 'second', offset: 0.3 }] },
+    ],
+  };
+  const music = { ...score, recording: [base, extra] } as unknown as SongSource;
+  it('joins the current take, keeps alternate passes and does not download a silent layer', async () => {
+    const { context, played } = bench();
+    const asked: string[] = [];
+    const player = new Player(context, {} as AudioNode, (f) => (asked.push(f), f));
+    await player.load(music, { ahead: 8, deferLayers: [1] });
+    expect(player.bytes).toBe(144000 * 8);
+    player.play({ at: 0, intensity: 0, repeat: true, offlineSeconds: 16 });
+    await player.fill();
+    expect(asked).toEqual(['base']);
+    (context as { currentTime: number }).currentTime = 4.5;
+    await Promise.all([player.prepareLayer(1), player.prepareLayer(1)]);
+    player.setIntensity(1);
+    expect(played.filter((p) => p.file !== 'base').map((p) => [p.file, p.at, p.offset])).toEqual([
+      ['second', 4.5, 0.8],
+      ['first', 8, 0.2],
+      ['second', 12, 0.3],
+    ]);
+    expect(asked).toEqual(['base', 'second', 'first']);
+    expect(player.missed).toBe(0);
+    player.dispose();
+  });
+  it('keeps the base intact on failure and allows a retry', async () => {
+    const { context, played } = bench();
+    const player = new Player(context, {} as AudioNode, (f) => f);
+    await expect(player.load(music, { ahead: 8, deferLayers: [0] })).rejects.toThrow(/zero floor/);
+    await player.load(music, { ahead: 8, deferLayers: [1] });
+    player.play({ at: 0, intensity: 0, repeat: true, offlineSeconds: 8 });
+    vi.stubGlobal(
+      'fetch',
+      async (file: string) => new Response(file, { status: file === 'second' ? 404 : 200 }),
+    );
+    await expect(player.prepareLayer(1)).rejects.toThrow(/Missing phrase/);
+    expect(() => player.setIntensity(1)).toThrow(/prepareLayer/);
+    expect(player.bytes).toBe(144000 * 8);
+    expect(played.every((p) => p.file === 'base')).toBe(true);
+    vi.stubGlobal('fetch', async (file: string) => new Response(file));
+    await player.prepareLayer(1);
+    expect(played.some((p) => p.file === 'second')).toBe(true);
+    player.dispose();
+  });
+});
+
+it('discards a deferred fetch that outlives its transport', async () => {
+  const { context, played } = bench();
+  const player = new Player(context, {} as AudioNode, (f) => f);
+  const layer = {
+    name: 'base',
+    floor: 1,
+    quantize: 'beat',
+    fadeBeats: 1,
+    clips: [{ step: 0, file: 'base', frames: 96000 }],
+  };
+  const song = {
+    ...score,
+    recording: [layer, { ...layer, floor: 0, clips: [{ step: 0, file: 'extra', frames: 96000 }] }],
+  } as unknown as SongSource;
+  await player.load(song, { ahead: 8, deferLayers: [1] });
+  player.play({ at: 0, intensity: 0, offlineSeconds: 4 });
+  const pending = Promise.withResolvers<Response>();
+  vi.stubGlobal('fetch', () => pending.promise);
+  const preparation = player.prepareLayer(1);
+  player.stop();
+  pending.resolve(new Response('extra'));
+  await expect(preparation).rejects.toThrow(/cancelled/);
+  expect(played.map((p) => p.file)).toEqual(['base']);
+  player.dispose();
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0
+
+- Defer initially silent streamed layers with `load(score, {ahead: 8, deferLayers: [1]})` and bring them onto the running timeline with `await player.prepareLayer(1)` (#22). The default stays eager.
+
 ## 0.13.0
 
 - Check selected sample duration against note-off with the optional `--check-duration` validator (#14).
