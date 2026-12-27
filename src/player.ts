@@ -16,7 +16,7 @@ type Layer = {
   params: Map<string, AudioParam>;
 };
 /** A streamed clip waiting for its decoded audio. */
-type Job = { file: string; at: number; start: () => void };
+type Job = { file: string; at: number; end: number; start: (joining?: boolean) => void };
 type Repeat = { entry: number; exit: number };
 /** A section by its name, for example the part of a story that belongs to one line of a conversation. */
 function named(score: SongSource, name: string) {
@@ -96,6 +96,9 @@ export class Player {
   missed = 0;
   private ahead?: number;
   private jobs: Job[] = [];
+  private deferred = new Set<number>();
+  private waiting = new Map<Layer, Job[]>();
+  private preparing = new Map<number, Promise<void>>();
   private raw = new Map<string, ArrayBuffer>();
   private decoding = new Map<string, Promise<void>>();
   private sounding = new Map<string, number>();
@@ -116,7 +119,10 @@ export class Player {
    * so the PCM budget covers a window of the score instead of all of it.
    * `from` is the playback position to prepare for, or `section` the name of a section.
    */
-  async load(score: SongSource, options: { ahead?: number; from?: number; section?: string } = {}) {
+  async load(
+    score: SongSource,
+    options: { ahead?: number; from?: number; section?: string; deferLayers?: readonly number[] } = {},
+  ) {
     const { ahead } = options;
     if (ahead !== undefined && !(ahead >= 1 && Number.isFinite(ahead)))
       throw Error('Expected at least one second ahead');
@@ -152,7 +158,11 @@ export class Player {
           throw Error('Invalid release ' + name);
     }
     if (!score.recording?.length) throw Error('Expected phrase layers');
-    for (const layer of score.recording) {
+    this.deferred = new Set(options.deferLayers);
+    for (const index of this.deferred)
+      if (ahead === undefined || !Number.isInteger(index) || score.recording[index]?.floor !== 0)
+        throw Error('Only streamed layers with zero floor can be deferred');
+    for (const [index, layer] of score.recording.entries()) {
       if (
         !(
           layer.floor >= 0 &&
@@ -167,6 +177,7 @@ export class Player {
         throw Error('Invalid dynamics for ' + layer.name);
       for (const clip of layer.clips) {
         checkClip(song, clip);
+        if (this.deferred.has(index)) continue;
         if (ahead === undefined) for (const file of clipFiles(clip)) files.add(file);
         else {
           const t = song.secondsAt(clip.step);
@@ -258,12 +269,65 @@ export class Player {
       this.schedule(t, 0, r.exit, layer);
     return true;
   }
+  /** Prepare a silent streamed layer without moving the transport. A failure can be retried. */
+  async prepareLayer(index: number) {
+    const layer = this.layers[index];
+    if (!this.playing || !layer || this.ahead === undefined || !Number.isInteger(index))
+      throw Error('Expected a playing streamed layer');
+    if (!this.deferred.has(index)) return;
+    const existing = this.preparing.get(index);
+    if (existing) return existing;
+    const job = this.prepareWindow(index, layer);
+    this.preparing.set(index, job);
+    try {
+      await job;
+    } finally {
+      if (this.preparing.get(index) === job) this.preparing.delete(index);
+    }
+  }
+  private async prepareWindow(index: number, layer: Layer) {
+    const gen = this.generation;
+    const added = new Map<string, AudioBuffer>();
+    // Stage privately. A slow fetch may cross a repeat or the end of the current clip.
+    for (;;) {
+      if (gen !== this.generation || !this.playing) throw Error('Layer preparation cancelled');
+      const now = this.context.currentTime;
+      const jobs = this.waiting.get(layer) ?? [];
+      const window = jobs.filter((j) => j.end > now && j.at <= now + this.ahead!);
+      const files = new Set(window.map((j) => j.file));
+      for (const file of added.keys()) if (!files.has(file) || this.buffers.has(file)) added.delete(file);
+      let size = this.bytes + this.bank.decodedBytes;
+      for (const b of added.values()) size += b.length * b.numberOfChannels * 4;
+      if (size > this.budget) throw Error('Decoded phrase budget exceeded');
+      const missing = [...files].find((f) => !this.buffers.has(f) && !added.has(f));
+      if (missing) {
+        const bytes = await this.phraseBytes(missing);
+        if (gen !== this.generation) throw Error('Layer preparation cancelled');
+        added.set(missing, await decodeClip(this.context, bytes));
+        continue;
+      }
+      if (!this.repeat && now >= this.start + this.end) throw Error('Layer preparation too late');
+      for (const [file, b] of added) {
+        this.buffers.set(file, b);
+        this.bytes += b.length * b.numberOfChannels * 4;
+      }
+      this.deferred.delete(index);
+      this.waiting.delete(layer);
+      for (const job of jobs) {
+        if (job.end <= now) continue;
+        if (job.at <= now + this.ahead!) job.start(true);
+        else this.jobs.push(job);
+      }
+      return;
+    }
+  }
   private async fetchPhrase(file: string) {
+    const gen = this.generation;
     const response = await fetch(this.resolve(file), { signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw Error('Missing phrase ' + file);
     const bytes = await response.arrayBuffer();
     // Decoding detaches the bytes. A streamed phrase is decoded again on a later pass.
-    if (this.ahead !== undefined) this.raw.set(file, bytes.slice(0));
+    if (this.ahead !== undefined && gen === this.generation) this.raw.set(file, bytes.slice(0));
     return bytes;
   }
   /** A streamed score keeps its compressed files, also for another load of the same score. */
@@ -276,7 +340,7 @@ export class Player {
     const gen = this.generation;
     job = (async () => {
       const buffer = await decodeClip(this.context, await this.phraseBytes(file));
-      if (gen !== this.generation) return;
+      if (gen !== this.generation || this.buffers.has(file)) return;
       const size = buffer.length * buffer.numberOfChannels * 4;
       if (this.bytes + size + this.bank.decodedBytes > this.budget)
         throw Error('Decoded phrase budget exceeded');
@@ -466,30 +530,36 @@ export class Player {
           r && r.exit < song.lengthSeconds && Math.abs(first - r.entry) < 1e-6 && from === r.entry
             ? 0.024
             : Math.max(0, t - first);
-        const start = () => {
+        const start = (joining = false) => {
           const spare = join ? this.buffers.get(take.file)!.duration - (take.offset + last - t) : end - last;
           const tail = Math.min(cross, Math.max(0, spare));
           const length = last - first + tail;
           // A streamed phrase that arrives late joins at the right place in the bar.
           const late =
             this.ahead === undefined ? 0 : Math.max(0, this.context.currentTime - (origin + first));
-          const skip = late ? late + 0.01 : 0;
-          if (late) this.missed++;
-          if (skip > length - 0.05) return;
+          const skip = late ? late + (joining ? 0 : 0.01) : 0;
+          if (late && !joining) this.missed++;
+          if (joining ? skip >= length : skip > length - 0.05) return;
           this.run(
             take.file,
             layer.input,
             origin + first + skip,
             take.offset + first - t + skip,
             length - skip,
-            skip ? 0.01 : inTime,
+            skip ? (joining ? 0 : 0.01) : inTime,
             // Without a repeat, or before another clip, a join closes the clip.
             tail || (wraps ? 0 : Math.min(end > until ? 0.024 : join, last - first)),
             take.gain,
           );
         };
         if (this.ahead === undefined) start();
-        else this.jobs.push({ file: take.file, at: origin + first, start });
+        else
+          (this.waiting.get(layer) ?? this.jobs).push({
+            file: take.file,
+            at: origin + first,
+            end: origin + last,
+            start,
+          });
       }
       for (const [name, points] of Object.entries(layer.def.automation ?? {})) {
         const param = layer.params.get(name);
@@ -522,6 +592,8 @@ export class Player {
     } = {},
   ) {
     if (!this.song) throw Error('Load a score first');
+    if (this.deferred.size && clamp(options.intensity ?? 1) !== 0)
+      throw Error('Start deferred layers at zero intensity');
     this.stop();
     const song = this.song,
       at = options.at ?? this.context.currentTime + 0.05,
@@ -552,6 +624,7 @@ export class Player {
     this.gain.gain.cancelScheduledValues(this.context.currentTime);
     this.gain.gain.setValueAtTime(1, at);
     this.layers = song.source.recording!.map((layer) => this.wire(layer));
+    for (const index of this.deferred) this.waiting.set(this.layers[index]!, []);
     if (this.overlay) {
       this.mixer = new MusicMixer(this.context, this.gain, this.bank);
       this.deck = this.mixer.createDeck(this.overlay);
@@ -576,6 +649,11 @@ export class Player {
     void this.fill();
   }
   private tick(until: number) {
+    for (const [layer, jobs] of this.waiting)
+      this.waiting.set(
+        layer,
+        jobs.filter((j) => j.end > this.context.currentTime),
+      );
     const r = this.repeat;
     if (r)
       while (
@@ -693,6 +771,11 @@ export class Player {
     at = Math.max(at, this.beginsAt, this.context.currentTime);
     const next = clamp(value);
     if (next === this.intensity) return;
+    for (const index of this.deferred) {
+      const def = this.layers[index]!.def;
+      if (next > (def.threshold ?? 0) && (def.ceiling ?? 1) > 0)
+        throw Error('Call prepareLayer(' + index + ') before raising intensity');
+    }
     const down = next < this.intensity;
     if (!down) this.holdUntil = at + (this.transition(at)?.holdSeconds ?? 2);
     this.change(next, down ? Math.max(at, this.holdUntil) : at);
@@ -813,6 +896,8 @@ export class Player {
     this.mixer = undefined;
     this.sources.clear();
     this.jobs = [];
+    this.waiting.clear();
+    this.preparing.clear();
     this.decoding.clear();
     this.sounding.clear();
     this.layers = [];
