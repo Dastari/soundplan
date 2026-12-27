@@ -274,8 +274,18 @@ export class MusicDeck {
         ['volume', volume.gain],
         ['pan', panner.pan],
       ]);
-      inserts(context, input, def.inserts, params, this.sources)
-        .connect(volume)
+      const main = inserts(context, input, def.inserts, params, this.sources);
+      if (def.parallel) {
+        const { mix, inserts: chain } = def.parallel;
+        if (!(Number.isFinite(mix) && mix >= 0 && mix <= 1)) throw Error('Invalid parallel mix');
+        const dry = context.createGain(),
+          wet = context.createGain();
+        dry.gain.value = 1 - mix;
+        wet.gain.value = mix;
+        main.connect(dry).connect(volume);
+        inserts(context, input, chain, undefined, this.sources).connect(wet).connect(volume);
+      } else main.connect(volume);
+      volume
         .connect(monitor)
         .connect(panner)
         .connect(buses.get(def.bus ?? '') ?? dryFade);

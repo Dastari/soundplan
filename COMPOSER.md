@@ -262,7 +262,7 @@ The score uses pitched rows, per-row sample selection and fractional attack dela
 
 These are estimates. There can be bleed between pitches, chord overtones mistaken for extra notes, incorrectly labelled attacks and missed hits. A joined sample is specific to that performance. It does not supply a complete library of interval transitions. Sparse drum layers use filtered variations marked `variant` in the ledger. Five layers with at least four choices per detected kit piece do not imply twenty independent recordings. The piano tail approximates resonance without modelling interaction between keys.
 
-Change `bpm` for tempo. Use `pitchCurve: [[0, 200]]` on each pitched row for a whole tone up while keeping its selected take. Leave percussion alone. For larger changes, revoice against the available roots and verify sample duration. Set intensity from zero through three to bring parts in and out. The channels marked optional double existing notes and can be removed on smaller devices.
+Change `bpm` for tempo. Use `pitchCurve: [[0, 200]]` on each pitched row for a whole tone up while keeping its selected take. Leave percussion alone. For larger changes, revoice against the available roots and verify sample duration. Set intensity from zero through three to bring parts in and out. For a parallel effect, set a channel's `parallel` to a `mix` from 0 through 1 and an `inserts` array. The second chain receives the same input as the main chain. The two return at gains of 1 − mix and mix before channel volume, stereo positioning and sends. This uses one sample voice per note. Remove the parallel chain to hear the close signal alone. Insert automation controls the main chain.
 
 ### One download for the takes
 
@@ -286,4 +286,14 @@ await bank.prepare(context, song)
 console.log(bytes.byteLength, bank.decodedBytes)
 ```
 
-Use this bank with MusicMixer and Sequencer. The reader holds the encoded bytes until released and returns a fresh slice for each decoder call. Decoded audio can use much more memory than the transfer. Check `bank.decodedBytes` on the intended device. Run `python -m unittest discover -s tools` for the offline tests.
+Use this bank with MusicMixer and Sequencer. The reader holds the encoded bytes until released and returns a fresh slice for each decoder call. Decoded audio can use much more memory than the transfer. Check `bank.decodedBytes` on the intended device. For a single pass, `noteWindow(song, fromSeconds, aheadSeconds)` returns a selection for loading. Schedule the original song. The offline packed renderer uses four seconds of lookahead and reports the peak decoded bank size. On each suspended second it calls the following before scheduling more notes.
+
+```js
+const part = noteWindow(song, context.currentTime, 4)
+bank.retain([part])
+await bank.prepare(context, part)
+```
+
+Import `noteWindow` from Soundplan. In a running game, prepare ahead of the sequencer deadline, retain every overlapping deck, and preload the next pass before a loop wraps. Active sources keep their own buffers after eviction. The reported bank size excludes those buffers, the encoded pack, decoder overhead and the audio graph. Offline suspension is no guarantee of real-time performance.
+
+Run `python -m unittest discover -s tools` for the offline tests.

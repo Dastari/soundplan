@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { SampleBank, packedSamples, sampleZone, type InstrumentMap } from './sample-bank.js';
+import { SampleBank, noteWindow, packedSamples, sampleZone, type InstrumentMap } from './sample-bank.js';
 import { compileSong, Sequencer } from './sequencer.js';
 import type { SongSource } from './types.js';
 
@@ -413,4 +413,16 @@ it('keeps packed takes independent through decode, eviction and reload', async (
     [0, NaN],
   ] as const)
     expect(() => packedSamples(data, { a: [offset, length] })).toThrow('Invalid packed sample');
+});
+
+it('prepares only overlapping attacks and holds without mutating the scheduled score', () => {
+  const song = compileSong(source);
+  const held = { ...song.notes[0]!, holdSeconds: 1 };
+  const fixture = { ...song, notes: [held, ...song.notes.slice(1)] };
+  expect(noteWindow(fixture, 1, 0.5).notes).toEqual([held]);
+  expect(noteWindow(fixture, 2, 0.0625).notes).toEqual([]);
+  expect(noteWindow(fixture, 2, 1).notes).toEqual(song.notes.slice(2));
+  expect(fixture.notes).toHaveLength(4);
+  expect(() => noteWindow(fixture, -1, 2)).toThrow(/window/);
+  expect(() => noteWindow(fixture, 0, NaN)).toThrow(/window/);
 });

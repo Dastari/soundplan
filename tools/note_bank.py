@@ -406,30 +406,18 @@ def build(directory, out, bars):
         if guitar:
             # The separated signal already contains a cabinet. Blend a quiet
             # parallel cabinet rather than driving the whole stem twice.
-            channel["vol"] = 0.94
-            channels.append(
-                dict(
-                    channel,
-                    vol=0.052,
-                    optional=True,
-                    inserts=[
-                        {"type": "amp", "drive": 1.5, "tone": 6800},
-                        {"type": "cabinet", "cutoff": 6200, "presence": -1},
-                    ],
-                )
-            )
+            channel["parallel"] = {
+                "mix": 0.055,
+                "inserts": [
+                    {"type": "amp", "drive": 1.5, "tone": 6800},
+                    {"type": "cabinet", "cutoff": 6200, "presence": -1},
+                ],
+            }
         if kit:
-            # Virtual overhead pair. Keep the kick centred in the close path.
-            channel["vol"] = 0.84
-            overhead = dict(
-                channel,
-                vol=0.16,
-                optional=True,
-                inserts=[{"type": "width", "width": 1.35}, {"type": "room", "size": 1.25, "mix": 0.23}],
-            )
-            if "chokeGroup" in channel:
-                overhead["chokeGroup"] = 2
-            channels.append(overhead)
+            channel["parallel"] = {
+                "mix": 0.16,
+                "inserts": [{"type": "width", "width": 1.35}, {"type": "room", "size": 1.25, "mix": 0.23}],
+            }
         channels.append(channel)
     glue = {
         "type": "compressor",

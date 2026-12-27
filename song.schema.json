@@ -811,6 +811,28 @@
             "$ref": "#/definitions/Insert"
           }
         },
+        "parallel": {
+          "type": "object",
+          "properties": {
+            "mix": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "inserts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Insert"
+              }
+            }
+          },
+          "required": [
+            "mix",
+            "inserts"
+          ],
+          "additionalProperties": false,
+          "description": "Blend a second insert chain from the same channel input, before volume, pan and sends."
+        },
         "bus": {
           "type": "string"
         },

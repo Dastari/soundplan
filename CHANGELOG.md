@@ -4,6 +4,7 @@
 
 - Prepare a note score and a private instrument bank from aligned local stems with `tools/note_bank.py`. Separate guitar sides, sample key releases and choose drum variations by level.
 - Bundle independent takes as FLAC or Opus with `tools/note_pack.py`. Read them in the browser with `packedSamples` or render offline with `--packed`. Existing maps and scores are unchanged.
+- Blend a parallel insert chain on one channel without doubling the voice count. Prepare a moving selection with `noteWindow`. Packed offline renders now decode four seconds ahead.
 
 ## 0.15.0
 

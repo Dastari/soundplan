@@ -27,6 +27,7 @@ Object.assign(d.RowEffects.properties.take, { type: 'integer', minimum: 1, maxim
 d.RowEffects.not = {
   anyOf: [{ required: ['pitchCurve', 'bendCents'] }, { required: ['pitchCurve', 'slideCents'] }],
 };
+Object.assign(d.SongChannel.properties.parallel.properties.mix, { minimum: 0, maximum: 1 });
 const width = d.Insert.anyOf.find((item) => item.properties.width);
 Object.assign(width.properties.width, { minimum: 0, maximum: 4 });
 for (const [type, ranges] of Object.entries({

@@ -181,6 +181,8 @@ export interface SongChannel {
     order?: 'up' | 'down' | 'bounce';
   };
   readonly inserts?: readonly Insert[];
+  /** Blend a second insert chain from the same channel input, before volume, pan and sends. */
+  readonly parallel?: { readonly mix: number; readonly inserts: readonly Insert[] };
   readonly bus?: string;
   readonly automation?: Record<string, readonly (readonly [step: number, value: number])[]>;
   /** Stereo position -1 … 1; defaults to the patch pan. */
