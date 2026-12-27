@@ -225,3 +225,19 @@ player.setIntensity(1)
 ```
 
 Indices are zero-based. Only layers with zero floor can be deferred. Each stays off the network and out of decoded memory until requested, except files shared with active parts. Call prepareLayer while playing. It stages the current window, joins any sounding clip at its current offset and follows the same repeat takes. Await it before raising intensity above that layer's threshold. An early rise throws before changing gains. A failed fetch or budget check rejects the promise without changing playback. Retry while still playing. Stop or reload cancels an outstanding preparation. Without deferLayers, preparation stays eager.
+
+### Alternate articulations and ensemble mix
+
+A sampled row can set `{"sample":"palmMute"}` in its effects. It uses the chosen instrument for that attack and its retriggers, on the same channel, through the same inserts. The channel still supplies the default for the next row. Use sample instruments that share a playing style and routing.
+
+After an amp try `{"type":"cabinet","resonance":110,"presence":-1.5,"cutoff":5300}`. The resonance is in Hz (60–200), the presence gain in dB (−12 to 12) and cutoff in Hz (1800–10000). A `room` insert adds four damped early reflections to the dry signal. Set `size` from 0.25 to 3 and `mix` from 0 to 1. Compressor inserts accept optional `attack` and `release` in seconds (0–1) and `knee` in dB (0–40).
+
+Run `node tools/ensemble.mjs /tmp/my-ensemble` in a built checkout with a new output directory. This copies the existing multi-take, velocity-layered instruments and adds the generated finger lifts from performance/contacts, with a separate ledger and the same terms as the other generated performances. It prepares examples 03, 06 and 19, keeping the note events. Render with `npm run render -- /tmp/my-ensemble/19-riff-combat.song.json mix.wav --bank=/tmp/my-ensemble --level=3`.
+
+### Compare two stereo bounces
+
+With NumPy, SciPy, SoundFile and ffmpeg, run `python tools/calibrate.py original.wav tracker.wav fresh-folder`. Supply two aligned, equal-length stereo renders at 48 kHz. It writes level-matched 24-bit FLACs (original, before, tracker) and measurements. Only the tracker supplies audio to the calibrated version. Mid and side gains follow ten broad bands with a slow level ride and a bounded attack adjustment. For different arrangements use `--static` to match average tone only. The output is an offline listening mix. No score or instrument file is changed.
+
+The report measures absolute level, width (side/mid), local peak-to-level and spectrum errors in dB, ignoring shared rests below −60 dB. Attack F1 matches spectral-flux peaks once each within 40 ms. Different arrangements and rests affect these values. Listen before choosing a version. Run `python tools/test_calibrate.py` for the identity, silence and envelope checks.
+
+For a layered score, compute `change = gain_map(reference, tracker)` from two aligned, level-matched stereo arrays and call `apply_gain(phrase, change, start_frame)` for each instrument. Use 48 kHz floating-point arrays with left and right columns. The signed start frame includes any lead-in before the grid. Share one correction across the layers to preserve their balance. Write to fresh files, allow peak headroom and keep the old score available.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0
+
+- Change sampled articulations per row, shape an amp with a cabinet and add early reflections and compressor timing on buses. Existing scores are unchanged.
+- Try the separate ensemble recipe with three generated lift contacts. Compare and calibrate aligned stereo renders offline using ten broad bands.
+
 ## 0.14.0
 
 - Defer initially silent streamed layers with `load(score, {ahead: 8, deferLayers: [1]})` and bring them onto the running timeline with `await player.prepareLayer(1)` (#22). The default stays eager.

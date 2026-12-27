@@ -118,6 +118,8 @@ export interface InstrumentOverrides {
 
 /** `[step, note, lengthInSteps, velocity?]`; velocity is 0–1 and defaults to 0.8. */
 export interface RowEffects {
+  /** Select an alternate sample instrument on this row. Routing and timing stay on the channel. */
+  readonly sample?: SampleName;
   /** Deliberate pickup or rolled chord that may brush a neighbouring row. */
   readonly grace?: 1;
   /** Fractions of one step, then number of evenly spaced attacks. */
@@ -251,7 +253,9 @@ export type Insert =
   | { type: 'eq'; hz: number; db: number; q?: number }
   | { type: 'filter'; hz: number; q?: number; depth?: number; rate?: number }
   | { type: 'saturation' | 'amp'; drive: number; tone?: number }
-  | { type: 'compressor'; threshold: number; ratio: number }
+  | { type: 'compressor'; threshold: number; ratio: number; attack?: number; release?: number; knee?: number }
+  | { type: 'cabinet'; resonance?: number; presence?: number; cutoff?: number }
+  | { type: 'room'; size: number; mix: number }
   | { type: 'tremolo'; rate: number; depth: number };
 
 export interface Section {

@@ -451,12 +451,64 @@
             },
             "ratio": {
               "type": "number"
+            },
+            "attack": {
+              "type": "number"
+            },
+            "release": {
+              "type": "number"
+            },
+            "knee": {
+              "type": "number"
             }
           },
           "required": [
             "type",
             "threshold",
             "ratio"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "cabinet"
+            },
+            "resonance": {
+              "type": "number"
+            },
+            "presence": {
+              "type": "number"
+            },
+            "cutoff": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "room"
+            },
+            "size": {
+              "type": "number"
+            },
+            "mix": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "size",
+            "mix"
           ],
           "additionalProperties": false
         },
@@ -1134,6 +1186,10 @@
     "RowEffects": {
       "type": "object",
       "properties": {
+        "sample": {
+          "$ref": "#/definitions/SampleName",
+          "description": "Select an alternate sample instrument on this row. Routing and timing stay on the channel."
+        },
         "grace": {
           "type": "number",
           "const": 1,

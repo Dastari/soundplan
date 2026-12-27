@@ -120,6 +120,7 @@ function validateEffects(effects: RowEffects): void {
     endVolume: [0, 2],
   } as const;
   for (const [key, value] of Object.entries(effects)) {
+    if (key === 'sample' && typeof value === 'string' && value.trim()) continue;
     if (key === 'gainCurve' || key === 'pitchCurve') continue;
     const range = bounds[key as keyof typeof bounds];
     if (
@@ -256,7 +257,7 @@ function articulate(
   const dramatic = song.kind === 'combat' || song.character === 'combat' || song.character === 'boss';
   const lastBow = new Map<number, number>();
   const result = notes.map((note, index) => {
-    const name = song.channels[note.channel]!.sample;
+    const name = note.effects?.sample ?? song.channels[note.channel]!.sample;
     if (!name) return note;
     const bowed = bows.has(name) || song.channels[note.channel]!.articulation === 'bowed';
     if (!pianos.has(name) && !bowed) return note;
@@ -287,7 +288,7 @@ function articulate(
     for (let i = index + 1; i < notes.length; i++) {
       const next = notes[i]!;
       if (next.startSeconds > end + hold + release) break;
-      const sample = song.channels[next.channel]!.sample;
+      const sample = next.effects?.sample ?? song.channels[next.channel]!.sample;
       if (!sample || !pianos.has(sample) || next.startSeconds < end - 0.01) continue;
       const interval = Math.abs(next.midi - note.midi) % 12;
       if (interval === 1 || interval === 11 || (note.midi < 53 && next.midi < 53 && interval !== 0)) {
@@ -419,6 +420,8 @@ export function compileSong(
             throw Error('Grace, sample legato and per-note vibrato require a sample');
           if (!channel.sample && (effects.pitchCurve !== undefined || effects.gainCurve !== undefined))
             throw Error('pitchCurve and gainCurve require a sample');
+          if (!channel.sample && effects.sample !== undefined)
+            throw Error('Row sample requires a sampled channel');
           if (!channel.sample && effects.take !== undefined) throw Error('take requires a sample');
           validateEffects(effects);
         }
@@ -484,7 +487,7 @@ export function humanizeNote(
   pass: number,
 ): { offsetSeconds: number; velocity: number } {
   const amount = song.source.humanize ?? 1;
-  const sample = song.channels[note.channel]?.sample;
+  const sample = note.effects?.sample ?? song.channels[note.channel]?.sample;
   const locked =
     song.source.channels[note.channel]?.locked ||
     (sample &&

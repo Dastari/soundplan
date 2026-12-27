@@ -63,10 +63,66 @@ export function inserts(
       bind('q', node.Q);
       if (fx.type === 'eq') bind('db', node.gain);
       else if (fx.depth) bind('rate', modulate(node.detune, fx.rate ?? 0.2, fx.depth));
+    } else if (fx.type === 'cabinet') {
+      // A closed cabinet after the amp. Broad low resonance and a steep top roll-off.
+      const resonance = fx.resonance ?? 110,
+        presence = fx.presence ?? 1,
+        cutoff = fx.cutoff ?? 4900;
+      if (
+        !(
+          resonance >= 60 &&
+          resonance <= 200 &&
+          presence >= -12 &&
+          presence <= 12 &&
+          cutoff >= 1800 &&
+          cutoff <= 10000
+        )
+      )
+        throw Error('Invalid cabinet settings');
+      bind('resonance', filter('peaking', resonance, 1.2, 2.4).frequency);
+      filter('peaking', 370, 0.8, -1.8);
+      bind('presence', filter('peaking', 2200, 0.9, presence).gain);
+      filter('peaking', 3900, 1.8, -2.5);
+      bind('cutoff', filter('lowpass', cutoff, -3).frequency);
+      filter('lowpass', Math.min(12000, cutoff * 1.25), -3);
+    } else if (fx.type === 'room') {
+      if (!(fx.size >= 0.25 && fx.size <= 3 && fx.mix >= 0 && fx.mix <= 1))
+        throw Error('Invalid room settings');
+      // Feed-forward taps only. Keep the direct sound and avoid feedback tails between states.
+      const dry = output,
+        sum = context.createGain(),
+        wet = context.createGain();
+      dry.connect(sum);
+      const damp = filter('lowpass', 5200, -3);
+      for (const [seconds, pan, level] of [
+        [0.009, -0.6, 0.33],
+        [0.014, 0.5, 0.28],
+        [0.021, 0.2, 0.21],
+        [0.032, -0.3, 0.16],
+      ] as const) {
+        const delay = context.createDelay(0.11),
+          seat = context.createStereoPanner(),
+          gain = context.createGain();
+        delay.delayTime.value = seconds * fx.size;
+        seat.pan.value = pan;
+        gain.gain.value = level;
+        damp.connect(delay).connect(seat).connect(gain).connect(wet);
+      }
+      wet.gain.value = fx.mix;
+      bind('mix', wet.gain);
+      wet.connect(sum);
+      output = sum;
     } else if (fx.type === 'compressor') {
       const comp = context.createDynamicsCompressor();
       comp.threshold.value = fx.threshold;
       comp.ratio.value = fx.ratio;
+      for (const name of ['attack', 'release', 'knee'] as const) {
+        const value = fx[name];
+        if (value === undefined) continue;
+        if (!(value >= 0 && value <= (name === 'knee' ? 40 : 1))) throw Error('Invalid compressor ' + name);
+        comp[name].value = value;
+        bind(name, comp[name]);
+      }
       bind('threshold', comp.threshold);
       bind('ratio', comp.ratio);
       output = output.connect(comp);

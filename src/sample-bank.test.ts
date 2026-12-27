@@ -355,3 +355,43 @@ it('omits only the intervening lift of a connected pair', () => {
   });
   expect(song.notes.map((n) => !!n.joinedToNext)).toEqual([true, false]);
 });
+
+it('switches articulations per row and loads the matching recorded lift', () => {
+  const contacts = JSON.parse(readFileSync('performance/contacts/ledger.json', 'utf8')).files;
+  for (const row of contacts)
+    expect(
+      createHash('sha256')
+        .update(readFileSync('performance/contacts/' + row.file))
+        .digest('hex'),
+    ).toBe(row.sha256);
+  const map: InstrumentMap = {
+    upright: { attack: 0, release: 0, zones: [{ file: 'ring', root: 60, min: 0 }] },
+    muted: {
+      attack: 0,
+      release: 0,
+      zones: [{ file: 'mute', root: 60, min: 0, releaseSample: { instrument: 'lift', gain: 0.04 } }],
+    },
+    lift: {
+      attack: 0,
+      release: 0,
+      zones: contacts.map((r: { file: string }) => ({ file: r.file, root: 60, min: 0 })),
+    },
+  };
+  const music = {
+    ...source,
+    channels: [{ ...source.channels[0]!, patterns: ['a'] }],
+    patterns: {
+      a: {
+        steps: 16,
+        notes: [
+          [0, 'C4', 4, 1],
+          [4, 'C4', 4, 1, { sample: 'muted' }],
+        ],
+      },
+    },
+  } as SongSource;
+  expect([...new SampleBank(map).files(compileSong(music))]).toEqual(['ring', 'mute', 'lift-2.flac']);
+  expect(() => compileSong({ ...music, channels: [{ ...music.channels[0]!, sample: undefined }] })).toThrow(
+    /sampled channel/,
+  );
+});

@@ -29,4 +29,13 @@ d.RowEffects.not = {
 };
 const width = d.Insert.anyOf.find((item) => item.properties.width);
 Object.assign(width.properties.width, { minimum: 0, maximum: 4 });
+for (const [type, ranges] of Object.entries({
+  room: { size: [0.25, 3], mix: [0, 1] },
+  cabinet: { resonance: [60, 200], presence: [-12, 12], cutoff: [1800, 10000] },
+  compressor: { attack: [0, 1], release: [0, 1], knee: [0, 40] },
+})) {
+  const insert = d.Insert.anyOf.find((item) => item.properties.type.const === type);
+  for (const [key, [minimum, maximum]] of Object.entries(ranges))
+    Object.assign(insert.properties[key], { minimum, maximum });
+}
 writeFileSync('song.schema.json', JSON.stringify(schema, null, 2) + '\n');
