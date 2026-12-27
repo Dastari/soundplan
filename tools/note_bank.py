@@ -95,10 +95,11 @@ def roots(midi, score, count):
     return result
 
 
-def voices(x, pitches):
+def voices(x, pitches, *, keep_attack=False):
     """Separate simultaneous notes by soft harmonic masks, retaining stereo phase.
 
-    Leave unrelated energy out of pitched samples. Long events use overlapping
+    Keep broadband pick and synth attacks on the lead root when requested.
+    Long events use overlapping
     windows so a moving partial is never quantised to a fixed oscillator.
     """
     size, hop = 4096, 960
@@ -122,7 +123,13 @@ def voices(x, pitches):
         block = rfft(pad[frames].T * win)
         result[:, frames] += (irfft(block * masks[:, None]) * win).transpose(0, 2, 1)
         norm[frames] += win**2
-    return result[:, size:-size] / norm[None, size:-size, None]
+    notes = result[:, size:-size] / norm[None, size:-size, None]
+    if keep_attack:
+        # The non-periodic click belongs to the onset, not to every partial.
+        # Decay it as the pitched body takes over.
+        t = np.arange(len(x), dtype="f") / RATE
+        notes[0] += (x - notes.sum(0)) * np.exp(-np.maximum(0, t - 0.04) / 0.045)[:, None]
+    return notes
 
 
 def rms(x):
@@ -134,7 +141,8 @@ def pitched(part, x):
     guitar = part.startswith("guitar")
     midi, strength = pitch_tracks(x, *((24, 54) if bass else (39, 79) if guitar else (36, 91)))
     primary = midi[strength.argmax(1)]
-    strikes = attacks(x, 0.075 if guitar or bass else 0.13, 0.32 if guitar else 0.42)
+    synth = part == "synth"
+    strikes = attacks(x, 0.075 if guitar or bass or synth else 0.13, 0.32 if guitar or synth else 0.42)
     edges = boundaries(x, primary, strikes)
     for a, b in itertools.pairwise(edges):
         if b - a < 1200 or rms(x[a:b]) < 0.00015:
@@ -143,7 +151,7 @@ def pitched(part, x):
         pitches = roots(midi, local, 1 if bass else 3 if guitar else 4)
         start = max(0, a - 480)
         stop = min(len(x), b + 480)
-        notes = voices(x[start:stop], pitches)
+        notes = voices(x[start:stop], pitches, keep_attack=(guitar or synth) and (a == 0 or a in strikes))
         for index, (pitch, audio) in enumerate(zip(pitches, notes)):
             if rms(audio) < 0.00012:
                 continue
@@ -225,7 +233,63 @@ def sustain(audio, pitch, tail):
     return np.concatenate([audio[:-blend], extra])
 
 
-def build(directory, out, bars):
+def split_residual(tracks):
+    """Separate an estimated residual into sustained strings and band bleed.
+
+    Apply the same soft mask to both channels. Assign short, broadband events
+    to the kit and bass energy below the bowed register to the bass. Competing
+    pitched stems absorb energy where their harmonics dominate the residual.
+    """
+    required = {"bass", "drums", "strings"}
+    if not required.issubset(tracks) or any(x.shape != tracks["strings"].shape for x in tracks.values()):
+        raise ValueError("Expected aligned strings, drums and bass")
+    n = len(tracks["strings"])
+    size, hop = 4096, 960
+    window = np.hanning(size).astype("f")
+    hz = np.fft.rfftfreq(size, 1 / RATE)
+    bass = np.clip((132 - hz) / 60, 0, 1).astype("f")
+    others = [name for name in tracks if name != "strings"]
+    result = {name: np.zeros((n + size, 2), "f") for name in others}
+    norm = np.zeros(n + size, "f")
+    blocks = {
+        name: np.lib.stride_tricks.sliding_window_view(
+            np.pad(track, ((size // 2, size // 2), (0, 0))), size, axis=0
+        )[::hop]
+        for name, track in tracks.items()
+    }
+    for start in range(0, n // hop + 1, 96):
+        left = max(0, start - 6)
+        section = slice(left, start + 102)
+        core = slice(start - left, start - left + 96)
+        z = rfft(blocks["strings"][section] * window)
+        amplitude = abs(z).mean(1)
+        sustained = median_filter(amplitude, (13, 1))[core]
+        transient = median_filter(amplitude[core], (1, 15))
+        strength = amplitude[core]
+        keep = sustained**2 / (sustained**2 + transient**2 + 1e-12)
+        weights = {name: abs(rfft(blocks[name][section][core] * window)).mean(1) for name in others}
+        support = sum(weights.values())
+        share = keep * (1 - bass) * strength / (strength + 0.15 * support + 1e-9)
+        weights["bass"] += bass * (strength + support)
+        weights["drums"] += (1 - keep) * strength + 1e-9
+        total = sum(weights.values())
+        for name in others:
+            mask = (1 - share) * weights[name] / total
+            samples = irfft(z[core] * mask[:, None]) * window
+            for j, block in enumerate(samples):
+                i = (start + j) * hop
+                result[name][i : i + size] += block.T
+                if name == others[0]:
+                    norm[i : i + size] += window**2
+    region = slice(size // 2, size // 2 + n)
+    moved = {name: track[region] / norm[region, None] for name, track in result.items()}
+    return {
+        **{name: tracks[name] + bleed for name, bleed in moved.items()},
+        "strings": tracks["strings"] - sum(moved.values()),
+    }
+
+
+def build(directory, out, bars, *, separate=False):
     paths = sorted(directory.glob("*.wav"))
     if not paths or bars < 1 or bars * 384 > 65536:
         raise ValueError("Supply aligned stems and a valid bar count")
@@ -239,8 +303,11 @@ def build(directory, out, bars):
     out.mkdir(parents=True, exist_ok=False)
     groups = defaultdict(list)
     sources = {}
+    stems = {p.stem: read(p) for p in paths} if separate else {}
+    if separate:
+        stems = split_residual(stems)
     for path in paths:
-        x = read(path)
+        x = stems[path.stem] if separate else read(path)
         part = path.stem
         if len(x) != frames or part not in ("guitar", "drums", "bass", "strings", "piano", "synth"):
             raise ValueError("Unexpected stem name or length: " + path.name)
@@ -306,7 +373,9 @@ def build(directory, out, bars):
                     filt = signal.butter(2, cutoff, fs=RATE, output="sos")
                     audio = signal.sosfilt(filt, audio, axis=0)
                     audio *= np.exp(-np.arange(len(audio))[:, None] * (1 - strength + 0.02 * index) / 12000)
-                if not kit and len(audio) >= 4800:
+                # Pitched overlaps already taper to silence. Replacing the last
+                # cycles there would introduce a second attack at the join.
+                if not kit and len(audio) >= 4800 and start + len(samples) == frames:
                     audio = sustain(audio, pitch, min(28800, int(0.4 * len(audio)) + 2400))
                 for view, size in [(audio, 28), (audio[::-1], 144)]:
                     view[:size] *= np.linspace(0, 1, size)[:, None]
@@ -368,7 +437,9 @@ def build(directory, out, bars):
         contacts = Path(__file__).resolve().parents[1] / "performance/contacts"
         for entry in json.loads((contacts / "ledger.json").read_text())["files"]:
             path = contacts / entry["file"]
-            audio = read(path)
+            # A stereo contact upmixes every mono guitar feeding the same
+            # panner. At a hard pan the duplicated channels then sum at +6 dB.
+            audio = read(path).mean(1, keepdims=True)
             for pitch in sorted({p for part, _, p in groups if part.startswith("guitar") or part == "bass"}):
                 write(
                     "lift",
@@ -432,7 +503,7 @@ def build(directory, out, bars):
     }
     buses = {
         k: {"gain": 1, "inserts": [glue, {"type": "room", "size": 0.87, "mix": wet}]}
-        for k, wet in [("kit", 0.09), ("band", 0.035)]
+        for k, wet in [("kit", 0.035), ("band", 0.012)]
     }
     song = {
         "name": directory.name + " notes",
@@ -454,6 +525,7 @@ def build(directory, out, bars):
         out / "ledger.json",
         {
             "sources": sources,
+            "separateResidual": separate,
             "files": ledger,
             "method": "Harmonic masks or three drum bands, attack-aligned fades, level normalization, cycle-crossfaded pitched tails",
             "rights": "Inherit input rights. See bank/ledger.json for key-off and performance/contacts/ledger.json for lifts.",
@@ -467,5 +539,6 @@ if __name__ == "__main__":
     parser.add_argument("stems", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--bars", type=int, required=True)
+    parser.add_argument("--separate-residual", action="store_true", help="Redistribute band bleed in strings.wav")
     args = parser.parse_args()
-    build(args.stems, args.out, args.bars)
+    build(args.stems, args.out, args.bars, separate=args.separate_residual)
