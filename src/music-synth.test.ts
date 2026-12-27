@@ -361,3 +361,24 @@ it('routes external audio through layer gain before the post-intensity tap', asy
   expect(next(level)).toBe(player.tap(0));
   player.dispose();
 });
+
+it('blends parallel channel inserts from one voice and validates the return level', () => {
+  const song = everyPatchSong();
+  const ctx = new FakeContext();
+  const mixer = new MusicMixer(ctx as unknown as BaseAudioContext, new FakeNode() as unknown as AudioNode);
+  const create = (mix: number) =>
+    mixer.createDeck(
+      compileSong({
+        ...song,
+        channels: [{ ...song.channels[0]!, parallel: { mix, inserts: [] } }],
+      }),
+    );
+  const deck = create(0.16);
+  const strip = (deck as unknown as { strips: { input: FakeNode }[] }).strips[0]!;
+  const returns = strip.input.connections as (FakeNode & { gain: FakeParam })[];
+  expect(returns.map((node) => node.gain.value)).toEqual([0.84, 0.16]);
+  expect(returns[0]!.connections[0]).toBe(returns[1]!.connections[0]);
+  deck.dispose();
+  for (const mix of [-0.1, 1.01, NaN]) expect(() => create(mix)).toThrow(/parallel mix/);
+  mixer.dispose();
+});

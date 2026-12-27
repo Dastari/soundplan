@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks';
 const [input, output, ...flags] = process.argv.slice(2);
 if (!input || !output)
   throw Error(
-    'Usage: npm run render -- song.json mix.wav [--phrases[=folder]|--demo|--ship] [--level=0..3] [--passes=n] [--stems] [--flat] [--bank=bank]',
+    'Usage: npm run render -- song.json mix.wav [--phrases[=folder]|--demo|--ship] [--level=0..3] [--passes=n] [--stems] [--flat] [--bank=bank] [--packed]',
   );
 const option = (name) => flags.find((x) => x.startsWith('--' + name + '='))?.split('=')[1];
 const level = option('level') === undefined ? null : Number(option('level'));
@@ -32,14 +32,18 @@ const phrases = demo || phraseRoot !== undefined || flags.includes('--phrases');
 const flat = flags.includes('--flat');
 if (passes > 1 && (!phrases || demo)) throw Error('--passes applies to recorded phrases');
 if (flat && phrases) throw Error('--flat applies to the note mixer only');
+const packed = flags.includes('--packed');
+if (packed && phrases) throw Error('--packed applies to the note mixer only');
 const browser = await chromium.launch();
-const server = await studio(0);
+const server = await studio(0, packed ? resolve(root, 'samples.bin') : undefined);
 try {
   const page = await browser.newPage();
   await page.route('**/*', async (route) => {
     const path = new URL(route.request().url()).pathname.slice(1);
     if (phraseRoot && /^phrases\/[a-zA-Z0-9_.-]+\.(wav|mp3|flac|opus)$/.test(path))
       return route.fulfill({ path: resolve(phraseRoot, path.slice(8)) });
+    if (packed && path === 'samples.bin') return route.continue();
+    if (packed && path === 'index.json') return route.fulfill({ path: resolve(root, path) });
     if (path.startsWith('phrases/') || path === 'dist/peak.js') return route.continue();
     if (path === '')
       return route.fulfill({
@@ -63,9 +67,17 @@ try {
     fd = await open(path, 'w');
     try {
       const stats = await page.evaluate(
-        async ({ score, map, level, solo, phrases, demo, ship, flat, passes }) => {
-          const { SampleBank, MusicMixer, Sequencer, compileSong, protectOutput, Player } =
-            await import('/dist/index.js');
+        async ({ score, map, level, solo, phrases, demo, ship, flat, passes, packed }) => {
+          const {
+            SampleBank,
+            noteWindow,
+            packedSamples,
+            MusicMixer,
+            Sequencer,
+            compileSong,
+            protectOutput,
+            Player,
+          } = await import('/dist/index.js');
           const song = compileSong(score);
           const encounter = demo && score.name === '19-riff-combat';
           const rate = 48000,
@@ -74,9 +86,16 @@ try {
                 rate,
             );
           const context = new OfflineAudioContext(2, frames, rate);
-          const bank = new SampleBank(map);
+          const reader = packed
+            ? packedSamples(
+                await (await fetch('/samples.bin')).arrayBuffer(),
+                await (await fetch('/index.json')).json(),
+              )
+            : undefined;
+          const bank = new SampleBank(map, undefined, reader);
           const output = await protectOutput(context, context.destination);
           const checkpoints = [];
+          let peakBankBytes = 0;
           let deck, mixer, player;
           if (phrases) {
             player = new Player(context, output.input, (f) => '/phrases/' + f, undefined, bank);
@@ -131,7 +150,15 @@ try {
               });
             }
           } else {
-            await bank.prepare(context, song);
+            // Only the offline transport can suspend until decode finishes.
+            // Keep the encoded pack available, and page the decoded takes.
+            const fill = async () => {
+              const part = packed ? noteWindow(song, context.currentTime, 4) : song;
+              bank.retain([part]);
+              await bank.prepare(context, part);
+              peakBankBytes = Math.max(peakBankBytes, bank.decodedBytes);
+            };
+            await fill();
             mixer = new MusicMixer(context, output.input, bank, undefined, flat ? 'flat' : 'standard');
             deck = mixer.createDeck(song);
             deck.fadeTo(1, 0.003, 0, 0);
@@ -153,7 +180,8 @@ try {
             // an offline pass makes dense cues disproportionately expensive.
             for (let t = 1; t < song.lengthSeconds; t += 1) {
               checkpoints.push(
-                context.suspend(t).then(() => {
+                context.suspend(t).then(async () => {
+                  if (packed) await fill();
                   seq.tick();
                   return context.resume();
                 }),
@@ -226,14 +254,14 @@ try {
             peakDb: 20 * Math.log10(peak),
             rmsDb: 10 * Math.log10(sum / (frames * 2)),
             clipped,
-            decodedBytes: player?.bytes ?? bank.decodedBytes,
+            decodedBytes: player?.bytes ?? peakBankBytes,
             voices: bank.peakVoices,
             steals: bank.steals,
             dropped: bank.dropped,
             missed: player?.missed ?? 0,
           };
         },
-        { score, map, level, solo, phrases, demo, ship, flat, passes },
+        { score, map, level, solo, phrases, demo, ship, flat, passes, packed },
       );
       console.log(JSON.stringify({ path, ...stats, wallMs: performance.now() - started }));
     } finally {

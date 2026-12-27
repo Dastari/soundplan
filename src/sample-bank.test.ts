@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { SampleBank, sampleZone, type InstrumentMap } from './sample-bank.js';
+import { SampleBank, noteWindow, packedSamples, sampleZone, type InstrumentMap } from './sample-bank.js';
 import { compileSong, Sequencer } from './sequencer.js';
 import type { SongSource } from './types.js';
 
@@ -394,4 +394,39 @@ it('switches articulations per row and loads the matching recorded lift', () => 
   expect(() => compileSong({ ...music, channels: [{ ...music.channels[0]!, sample: undefined }] })).toThrow(
     /sampled channel/,
   );
+});
+
+it('keeps packed takes independent through decode, eviction and reload', async () => {
+  const data = Uint8Array.of(7, 8, 9, 10).buffer;
+  const read = packedSamples(data, { a: [0, 1], b: [1, 3] });
+  const b = await read('b');
+  structuredClone(b, { transfer: [b] });
+  expect(b.byteLength).toBe(0);
+  expect([...new Uint8Array(await read('b'))]).toEqual([8, 9, 10]);
+  expect([...new Uint8Array(await read('a'))]).toEqual([7]);
+  await expect(read('constructor')).rejects.toThrow('Missing packed sample');
+  for (const [offset, length] of [
+    [-1, 1],
+    [0, 0],
+    [1, 4],
+    [1.5, 2],
+    [0, NaN],
+  ] as const)
+    expect(() => packedSamples(data, { a: [offset, length] })).toThrow('Invalid packed sample');
+});
+
+it('prepares only overlapping attacks and holds without mutating the scheduled score', () => {
+  const song = compileSong(source);
+  const held = { ...song.notes[0]!, holdSeconds: 1 };
+  const fixture = { ...song, notes: [held, ...song.notes.slice(1)] };
+  // The upright pedal holds the second retrigger until the bar ends.
+  const second = song.notes[1]!;
+  expect(second.holdSeconds).toBe(2);
+  expect(noteWindow(fixture, 1, 0.5).notes).toEqual([held, second]);
+  expect(noteWindow(fixture, 2, 0.0625).notes).toEqual([second]);
+  expect(noteWindow(fixture, 2, 1).notes).toEqual(song.notes.slice(1));
+  expect(noteWindow(fixture, 3, 1).notes).toEqual([]);
+  expect(fixture.notes).toHaveLength(4);
+  expect(() => noteWindow(fixture, -1, 2)).toThrow(/window/);
+  expect(() => noteWindow(fixture, 0, NaN)).toThrow(/window/);
 });

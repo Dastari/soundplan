@@ -241,3 +241,59 @@ With NumPy, SciPy, SoundFile and ffmpeg, run `python tools/calibrate.py original
 The report measures absolute level, width (side/mid), local peak-to-level and spectrum errors in dB, ignoring shared rests below −60 dB. Attack F1 matches spectral-flux peaks once each within 40 ms. Different arrangements and rests affect these values. Listen before choosing a version. Run `python tools/test_calibrate.py` for the identity, silence and envelope checks.
 
 For a layered score, compute `change = gain_map(reference, tracker)` from two aligned, level-matched stereo arrays and call `apply_gain(phrase, change, start_frame)` for each instrument. Use 48 kHz floating-point arrays with left and right columns. The signed start frame includes any lead-in before the grid. Share one correction across the layers to preserve their balance. Write to fresh files, allow peak headroom and keep the old score available.
+
+## Build a note bank from local stems
+
+Use recordings you have permission to sample. Keep the output with the source recordings. Neither the input nor the exported takes acquire the code licence. The checkout supplies the key releases listed in bank/ledger.json and the guitar and bass contacts listed in performance/contacts/ledger.json.
+
+Install Python 3.10 or newer with NumPy, SciPy and SoundFile with Opus support. Use equal-length, aligned stereo WAV files at 48 kHz in a directory of their own. Name the parts guitar.wav, drums.wav, bass.wav, strings.wav, piano.wav or synth.wav. Omit missing parts. Give the number of four-beat bars in the cut. The following example uses twenty bars. Each output directory must be new.
+
+```sh
+npm run build
+python tools/note_bank.py stems session --bars 20
+npm run validate -- --bank=session session/notes.song.json
+python tools/note_pack.py session full
+python tools/note_pack.py session web --compression .84
+python tools/note_pack.py session small --compression .84 --compact
+npm run render -- web/notes.song.json web.wav --packed --bank=web --level=3 --flat
+```
+
+The score uses pitched rows, per-row sample selection and fractional attack delays. It contains no recording layer. A harmonic mask splits a chord into candidate voices. A gate change without a new attack keeps the transition into the next pitch in the sampled sound. Natural movement stays in the sample. The two guitar channels are estimated separately from the sides of the stereo stem. The optional parallel amp and cabinet sit under the original pickups or already amplified tone. The kit uses three crossover bands to locate overlapping hits, with a second, wider virtual overhead path and shared hat choke groups. The piano mixes a quiet copy of the last cycles with a sampled key release. Longer notes have finite crossfaded tails. Audition them after slowing the score.
+
+These are estimates. There can be bleed between pitches, chord overtones mistaken for extra notes, incorrectly labelled attacks and missed hits. A joined sample is specific to that performance. It does not supply a complete library of interval transitions. Sparse drum layers use filtered variations marked `variant` in the ledger. Five layers with at least four choices per detected kit piece do not imply twenty independent recordings. The piano tail approximates resonance without modelling interaction between keys.
+
+Change `bpm` for tempo. Use `pitchCurve: [[0, 200]]` on each pitched row for a whole tone up while keeping its selected take. Leave percussion alone. For larger changes, revoice against the available roots and verify sample duration. Set intensity from zero through three to bring parts in and out. For a parallel effect, set a channel's `parallel` to a `mix` from 0 through 1 and an `inserts` array. The second chain receives the same input as the main chain. The two return at gains of 1 − mix and mix before channel volume, stereo positioning and sends. This uses one sample voice per note. Remove the parallel chain to hear the close signal alone. Insert automation controls the main chain.
+
+### One download for the takes
+
+A pack holds complete, independent streams in samples.bin with byte ranges in index.json. Identical input files share a range. An omitted compression setting preserves FLAC. Larger compression settings trade quality for size. The optional compact pass selects up to two duration representatives per pitched layer and up to four per drum layer, remapping explicit takes within that root and layer. Compare the results at equal loudness. Keep ledger.json for the source and output hashes. It is not needed by the player.
+
+```js
+import { SampleBank, compileSong, packedSamples } from 'soundplan'
+
+const load = async name => {
+  const response = await fetch('./web/' + name)
+  if (!response.ok) throw Error('Missing bank asset ' + name)
+  return response
+}
+const [bytes, index, map, score] = await Promise.all([
+  load('samples.bin').then(r => r.arrayBuffer()),
+  ...['index.json', 'instruments.json', 'notes.song.json'].map(name => load(name).then(r => r.json()))
+])
+const bank = new SampleBank(map, undefined, packedSamples(bytes, index))
+const song = compileSong(score)
+await bank.prepare(context, song)
+console.log(bytes.byteLength, bank.decodedBytes)
+```
+
+Use this bank with MusicMixer and Sequencer. The reader holds the encoded bytes until released and returns a fresh slice for each decoder call. Decoded audio can use much more memory than the transfer. Check `bank.decodedBytes` on the intended device. For a single pass, `noteWindow(song, fromSeconds, aheadSeconds)` returns a selection for loading. Schedule the original song. The offline packed renderer uses four seconds of lookahead and reports the peak decoded bank size. On each suspended second it calls the following before scheduling more notes.
+
+```js
+const part = noteWindow(song, context.currentTime, 4)
+bank.retain([part])
+await bank.prepare(context, part)
+```
+
+Import `noteWindow` from Soundplan. In a running game, prepare ahead of the sequencer deadline, retain every overlapping deck, and preload the next pass before a loop wraps. Active sources keep their own buffers after eviction. The reported bank size excludes those buffers, the encoded pack, decoder overhead and the audio graph. Offline suspension is no guarantee of real-time performance.
+
+Run `python -m unittest discover -s tools` for the offline tests.

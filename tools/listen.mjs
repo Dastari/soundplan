@@ -1,9 +1,10 @@
 import { referenceFile } from '../studio/files.js';
+import { createReadStream } from 'node:fs';
 import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { extname } from 'node:path';
 
-export async function studio(port = 4179) {
+export async function studio(port = 4179, packedFile) {
   const songs = (await readdir('examples')).filter((f) => f.endsWith('.song.json')).sort();
   const allowed = new Set([
     'studio/index.html',
@@ -22,6 +23,18 @@ export async function studio(port = 4179) {
   for (const file of references) allowed.add('references/' + file);
   const server = createServer(async (req, res) => {
     const path = req.url === '/' ? 'studio/index.html' : req.url.slice(1);
+    if (packedFile && path === 'samples.bin') {
+      // Avoid tunnelling large lossless sessions through the browser automation protocol.
+      res.setHeader('Content-Type', 'application/octet-stream');
+      const input = createReadStream(packedFile);
+      input.on('error', () => {
+        if (res.headersSent) res.destroy();
+        else res.writeHead(500).end();
+      });
+      res.once('close', () => input.destroy());
+      input.pipe(res);
+      return;
+    }
     if (path === 'references') {
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify(references));

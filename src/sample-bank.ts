@@ -327,3 +327,43 @@ export class SampleBank {
     return stop;
   }
 }
+
+/** Serve individually encoded takes from one download. Web Audio detaches the
+ * bytes it decodes, so every read (including a reload) must own its copy. */
+export function packedSamples(
+  bytes: ArrayBuffer,
+  index: Readonly<Record<string, readonly [offset: number, length: number]>>,
+) {
+  const ranges = new Map<string, [number, number]>();
+  for (const [file, [offset, length]] of Object.entries(index)) {
+    if (
+      !Number.isSafeInteger(offset) ||
+      offset < 0 ||
+      !Number.isSafeInteger(length) ||
+      length <= 0 ||
+      offset + length > bytes.byteLength
+    )
+      throw Error('Invalid packed sample range for ' + file);
+    ranges.set(file, [offset, offset + length]);
+  }
+  return async (file: string) => {
+    const range = ranges.get(file);
+    if (!range) throw Error('Missing packed sample ' + file);
+    return bytes.slice(...range);
+  };
+}
+
+/** Select notes for a single linear pass, including sustained notes at a seek.
+ * Use the result for prepare/retain only. Schedule the original compiled song. */
+export function noteWindow(song: CompiledSong, fromSeconds: number, ahead: number): CompiledSong {
+  if (!Number.isFinite(fromSeconds) || fromSeconds < 0 || !Number.isFinite(ahead) || ahead <= 0)
+    throw Error('Invalid note window');
+  const until = fromSeconds + ahead;
+  return {
+    ...song,
+    notes: song.notes.filter(
+      (n) =>
+        n.startSeconds < until && n.startSeconds + n.durationSeconds + (n.holdSeconds ?? 0) > fromSeconds,
+    ),
+  };
+}
