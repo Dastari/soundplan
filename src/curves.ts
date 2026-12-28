@@ -105,6 +105,22 @@ export function sourceSeconds(curve: Curve, elapsed: number) {
   return seconds;
 }
 
+/** Seconds a voice takes to play `source` seconds of its recording. */
+export function secondsUntil(curve: Curve, source: number) {
+  const last = curve.at(-1)!;
+  const through = sourceSeconds(curve, last[0]);
+  if (source >= through) return last[0] + (source - through) / 2 ** (last[1] / 1200);
+  // Invert the monotone source cursor, even for descending and multi-segment ramps.
+  let low = 0,
+    high = last[0];
+  for (let i = 0; i < 36; i++) {
+    const mid = (low + high) / 2;
+    if (sourceSeconds(curve, mid) <= source) low = mid;
+    else high = mid;
+  }
+  return low;
+}
+
 export function scheduleCurve(param: AudioParam, curve: Curve, start: number, elapsed: number) {
   param.setValueAtTime(valueAt(curve, elapsed), start);
   for (const [t, value] of curve)

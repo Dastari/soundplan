@@ -444,6 +444,51 @@
           "properties": {
             "type": {
               "type": "string",
+              "const": "highGain",
+              "description": "Two saturating stages for a clean guitar signal. Put a cabinet after it."
+            },
+            "drive": {
+              "type": "number",
+              "description": "Gain into the second stage in dB.",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "input": {
+              "type": "number",
+              "description": "Gain into the first stage in dB (default 0).",
+              "minimum": -36,
+              "maximum": 36
+            },
+            "output": {
+              "type": "number",
+              "description": "Level after the amp in dB (default 0).",
+              "minimum": -48,
+              "maximum": 24
+            },
+            "bassCut": {
+              "type": "number",
+              "description": "High-pass before the first stage in Hz (default 140).",
+              "minimum": 20,
+              "maximum": 1000
+            },
+            "tone": {
+              "type": "number",
+              "description": "Low-pass after the second stage in Hz (default 6000).",
+              "minimum": 1000,
+              "maximum": 16000
+            }
+          },
+          "required": [
+            "type",
+            "drive"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
               "const": "compressor"
             },
             "threshold": {
@@ -723,9 +768,10 @@
           "enum": [
             "short",
             "oneShot",
+            "ring",
             "bowed"
           ],
-          "description": "Short and oneShot skip held notes on seek. Bowed applies string joins and releases to custom banks."
+          "description": "Short, oneShot and ring skip held notes on seek. Ring also plays each recording to its end. Bowed applies string joins and releases to custom banks."
         },
         "chokeGroup": {
           "type": "number"
@@ -1311,6 +1357,24 @@
         "endVolume": {
           "type": "number",
           "description": "Gain multiplier at note off."
+        },
+        "pan": {
+          "type": "number",
+          "description": "Stereo position added to the channel's, -1 (left) to 1 (right).",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "releaseMs": {
+          "type": "number",
+          "description": "Fade after note off in milliseconds. Replaces the release of the take, the phrasing and the instrument.",
+          "minimum": 5,
+          "maximum": 10000
+        },
+        "damping": {
+          "type": "number",
+          "description": "The hand on the string, 0 to 1. The attack stays whole, then the highs and the level die away before the inserts.",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "additionalProperties": false,

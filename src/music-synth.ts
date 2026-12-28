@@ -2,6 +2,7 @@ import { inserts } from './inserts.js';
 import type { CompiledChannel, CompiledSong, ScheduledVoice } from './sequencer.js';
 import { SampleBank } from './sample-bank.js';
 import type { Instrument } from './types.js';
+import { seatVoice, type Place } from './voice.js';
 
 /**
  * Web Audio rendering for tracker songs: a shared effects mixer (hall reverb,
@@ -226,7 +227,10 @@ export class MusicMixer {
 interface ChannelStrip {
   readonly monitor: GainNode;
   readonly params: Map<string, AudioParam>;
-  readonly input: GainNode;
+  /** Level of the channel, before its inserts. */
+  readonly level: AudioParam;
+  readonly input: AudioNode;
+  readonly place: Place;
   readonly lfo: OscillatorNode | null;
 }
 
@@ -262,17 +266,27 @@ export class MusicDeck {
         this.ducks.push({ gain: gate.gain, trigger: def.duckBy, depth: def.depth ?? 0.4 });
       buses.set(name, input);
     }
+    const spread = mixer.samples.spread(song);
     this.strips = song.channels.map((channel, index) => {
       const input = context.createGain();
       input.gain.value = song.source.channels[index]?.layer ? 0 : channel.level;
-      const panner = context.createStereoPanner();
-      panner.pan.value = channel.pan;
       const def = song.source.channels[index]!;
+      const seats = spread.has(index)
+        ? seatVoices(context, input, channel.pan, !!def.automation?.pan, spread.get(index)!, this.sources)
+        : undefined;
+      const place = seats?.place ?? seatVoice(context, input);
+      let panner: AudioNode, position: AudioParam;
+      if (seats) [panner, position] = [seats.output, seats.pan];
+      else {
+        const node = context.createStereoPanner();
+        node.pan.value = channel.pan;
+        [panner, position] = [node, node.pan];
+      }
       const monitor = context.createGain(),
         volume = context.createGain();
       const params = new Map([
         ['volume', volume.gain],
-        ['pan', panner.pan],
+        ['pan', position],
       ]);
       const main = inserts(context, input, def.inserts, params, this.sources);
       if (def.parallel) {
@@ -308,7 +322,7 @@ export class MusicDeck {
         lfo.frequency.value = channel.instrument.vibrato.rateHz;
         lfo.start();
       }
-      return { input, lfo, monitor, params };
+      return { input: seats?.home ?? input, level: input.gain, place, lfo, monitor, params };
     });
   }
 
@@ -350,15 +364,11 @@ export class MusicDeck {
 
   /** One beat of smoothing on the same transport, before all sends. */
   setIntensity(level: number, at: number, beatSeconds: number, replace = false): void {
-    this.strips.forEach(({ input }, index) => {
+    this.strips.forEach(({ level: gain }, index) => {
       const threshold = this.song.source.channels[index]!.layer;
       if (!threshold) return;
-      if (replace) input.gain.cancelScheduledValues(at);
-      input.gain.setTargetAtTime(
-        level >= threshold ? this.song.channels[index]!.level : 0,
-        at,
-        beatSeconds / 5,
-      );
+      if (replace) gain.cancelScheduledValues(at);
+      gain.setTargetAtTime(level >= threshold ? this.song.channels[index]!.level : 0, at, beatSeconds / 5);
     });
   }
 
@@ -373,7 +383,7 @@ export class MusicDeck {
         d.gain.setTargetAtTime(1, voice.start + 0.055, 0.09);
       }
     if (voice.channel.sample) {
-      this.mixer.samples.play(this.mixer.context, voice, strip.input, this.sources);
+      this.mixer.samples.play(this.mixer.context, voice, strip.input, this.sources, strip.place);
       return;
     }
     playInstrumentVoice(this.mixer.context, this.mixer.noise, voice.channel, voice, strip, this.sources);
@@ -410,13 +420,54 @@ function clamp(value: number, minimum: number, maximum: number): number {
   return Math.max(minimum, Math.min(maximum, value));
 }
 
+/**
+ * Seats for the voices of one channel, for when a note or a take has a stereo position of its own.
+ * Every voice then takes its place before the inserts, which keep their working level. Voices without
+ * a position share one seat at the channel's, so they need no node and sound as on any other channel.
+ */
+function seatVoices(
+  context: BaseAudioContext,
+  strip: AudioNode,
+  pan: number,
+  moves: boolean,
+  stereo: boolean,
+  sources: Set<AudioScheduledSourceNode>,
+) {
+  // A mono voice loses 3 dB in a panner. Give that back for the inserts and take it away behind them.
+  const work = context.createGain(),
+    output = context.createGain();
+  work.gain.value = stereo ? 1 : Math.SQRT2;
+  output.gain.value = stereo ? 1 : Math.SQRT1_2;
+  work.connect(strip);
+  const home = context.createStereoPanner();
+  home.pan.value = pan;
+  home.connect(work);
+  if (!moves) {
+    const place = seatVoice(context, work);
+    return {
+      home,
+      output,
+      pan: home.pan,
+      place: (own: number) => place(Math.max(-1, Math.min(1, pan + own))),
+    };
+  }
+  // Automation moves the channel, and every voice with it.
+  const centre = context.createConstantSource();
+  centre.offset.value = pan;
+  centre.start();
+  sources.add(centre);
+  home.pan.value = 0;
+  centre.connect(home.pan);
+  return { home, output, pan: centre.offset, place: seatVoice(context, work, centre) };
+}
+
 /** Build and schedule one note voice. Exported for offline rendering and tests. */
 export function playInstrumentVoice(
   context: BaseAudioContext,
   noise: AudioBuffer,
   channel: CompiledChannel,
   voice: ScheduledVoice,
-  strip: { readonly input: AudioNode; readonly lfo: OscillatorNode | null },
+  strip: { readonly input: AudioNode; readonly place?: Place; readonly lfo: OscillatorNode | null },
   sources: Set<AudioScheduledSourceNode>,
 ): void {
   const instrument: Instrument = channel.instrument;
@@ -439,12 +490,14 @@ export function playInstrumentVoice(
     output.gain.setTargetAtTime(peak * amp.sustain, attackEnd, Math.max(0.001, amp.decay / 4));
   output.gain.setTargetAtTime(0, heldUntil, Math.max(0.001, amp.release / 4));
   const fx = voice.note.effects;
+  const seat = fx?.pan ? (strip.place ?? seatVoice(context, strip.input))(fx.pan) : undefined;
+  const destination = seat?.input ?? strip.input;
   if (fx?.endVolume !== undefined) {
     const expression = context.createGain();
     expression.gain.setValueAtTime(1, start);
     expression.gain.linearRampToValueAtTime(fx.endVolume, heldUntil);
-    output.connect(expression).connect(strip.input);
-  } else output.connect(strip.input);
+    output.connect(expression).connect(destination);
+  } else output.connect(destination);
 
   const filter = context.createBiquadFilter();
   filter.type = filterSpec.type;
@@ -586,6 +639,7 @@ export function playInstrumentVoice(
         }
       }
       output.disconnect();
+      seat?.leave();
     },
     { once: true },
   );

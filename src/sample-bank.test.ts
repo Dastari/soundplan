@@ -3,7 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { SampleBank, noteWindow, packedSamples, sampleZone, type InstrumentMap } from './sample-bank.js';
 import { compileSong, Sequencer } from './sequencer.js';
-import type { SongSource } from './types.js';
+import type { RowEffects, SongSource } from './types.js';
+import { releaseSeconds } from './voice.js';
 
 const source: SongSource = {
   name: 'study',
@@ -429,4 +430,102 @@ it('prepares only overlapping attacks and holds without mutating the scheduled s
   expect(fixture.notes).toHaveLength(4);
   expect(() => noteWindow(fixture, -1, 2)).toThrow(/window/);
   expect(() => noteWindow(fixture, 0, NaN)).toThrow(/window/);
+});
+
+it('gives each pad its own level, place and choke group, and the row its release', () => {
+  const zones = [
+    { file: 'hat', root: 42, min: 0, gain: 0.5, pan: -0.4, chokeGroup: 1 },
+    { file: 'crash', root: 49, min: 0, ring: true },
+  ];
+  const map: InstrumentMap = {
+    kit: { attack: 0, release: 0.2, zones },
+    room: { attack: 0, release: 0.3, ring: true, alias: 'kit' },
+  };
+  expect(sampleZone(map, 'kit', 42, 1)).toMatchObject({ gain: 0.5, pan: -0.4, chokeGroup: 1, ring: false });
+  expect(sampleZone(map, 'kit', 49, 1).ring).toBe(true);
+  expect(sampleZone(map, 'room', 42, 1).ring).toBe(true);
+  for (const wrong of [{ gain: -1 }, { gain: NaN }, { pan: 1.1 }, { chokeGroup: 0 }, { chokeGroup: 1.5 }])
+    expect(() =>
+      sampleZone({ kit: { attack: 0, release: 0, zones: [{ ...zones[0]!, ...wrong }] } }, 'kit', 42, 1),
+    ).toThrow(/Invalid zone/);
+
+  const song = compileSong({ ...source, patterns: { a: { steps: 8, notes: [[0, 'F#2', 2]] } } });
+  const note = { ...song.notes[0]!, releaseSeconds: 0.7 };
+  const zone = sampleZone(map, 'kit', 42, 1);
+  expect(releaseSeconds(zone, note)).toBe(0.7);
+  expect(releaseSeconds({ ...zone, release: 0.1 }, note)).toBe(0.1);
+  expect(releaseSeconds({ ...zone, release: 0.1 }, { ...note, effects: { releaseMs: 60 } })).toBe(0.06);
+});
+
+it('decodes what a release or a ringing take needs, and no more', async () => {
+  const bank = new SampleBank(
+    {
+      gut: { attack: 0, release: 0.2, zones: [{ file: 'low', root: 60, min: 0 }] },
+      bell: { attack: 0, release: 0.2, ring: true, zones: [{ file: 'bell', root: 60, min: 0 }] },
+    },
+    undefined,
+    async () => new ArrayBuffer(200),
+  );
+  const buffer = (length: number) => ({
+    length,
+    duration: length / 100,
+    numberOfChannels: 1,
+    sampleRate: 100,
+    getChannelData: () => new Float32Array(length),
+    copyToChannel() {},
+  });
+  const context = {
+    decodeAudioData: async () => buffer(3000),
+    createBuffer: (_: number, length: number) => buffer(length),
+  } as unknown as BaseAudioContext;
+  const channels = [{ ...source.channels[0]!, sample: 'gut', patterns: ['a'] }];
+  const bytes = async (effects: RowEffects) => {
+    const notes = [[0, 'C4', 2, 1, effects] as const];
+    await bank.prepare(
+      context,
+      compileSong({ ...source, channels, tempo: [], patterns: { a: { steps: 16, notes } } }),
+    );
+    return bank.decodedBytes / 400;
+  };
+  // Half a second of note, the release and 50 ms to spare.
+  expect(await bytes({ releaseMs: 60 })).toBeCloseTo(0.61, 1);
+  expect(await bytes({})).toBeCloseTo(0.75, 1);
+  expect(await bytes({ releaseMs: 1500 })).toBeCloseTo(2.05, 1);
+  expect(await bytes({ sample: 'bell' })).toBeCloseTo(2.05 + 30, 1);
+  // The bell starts at zero and rings for thirty seconds, past a song of two.
+  const last = compileSong({
+    ...source,
+    tempo: [],
+    patterns: { a: { steps: 8, notes: [[4, 'C4', 1, 1, { sample: 'bell' }]] } },
+    channels,
+  });
+  expect(await bank.tail(context, last)).toBeCloseTo(1 + 30 - last.lengthSeconds, 6);
+  expect(await bank.tail(context, { ...last, notes: [] })).toBe(0);
+});
+
+it('accepts a place, a release and damping per row within their ranges', () => {
+  const row = (effects: RowEffects, sample: string | undefined = 'upright') =>
+    compileSong({
+      ...source,
+      channels: [{ patch: 'pluck', ...(sample ? { sample } : {}), patterns: ['a'], vol: 1 }],
+      patterns: { a: { steps: 8, notes: [[0, 'C4', 2, 1, effects]] } },
+    });
+  expect(row({ pan: -1, releaseMs: 5, damping: 1 }).notes[0]!.effects).toMatchObject({ damping: 1 });
+  for (const wrong of [
+    { pan: 1.2 },
+    { releaseMs: 0 },
+    { releaseMs: 20000 },
+    { damping: -0.1 },
+    { damping: 2 },
+  ])
+    expect(() => row(wrong)).toThrow('Invalid tracker effect');
+  const synth = (effects: RowEffects) =>
+    compileSong({
+      ...source,
+      channels: [{ patch: 'pluck', patterns: ['a'], vol: 1 }],
+      patterns: { a: { steps: 8, notes: [[0, 'C4', 2, 1, effects]] } },
+    });
+  expect(synth({ pan: 0.5 }).notes).toHaveLength(1);
+  expect(() => synth({ damping: 0.5 })).toThrow('require a sample');
+  expect(() => synth({ releaseMs: 50 })).toThrow('require a sample');
 });

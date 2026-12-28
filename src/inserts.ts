@@ -1,5 +1,18 @@
 import type { Insert } from './types.js';
 
+/** The ranges a high-gain amp accepts. */
+const HIGH_GAIN = {
+  drive: [0, 60],
+  input: [-36, 36],
+  output: [-48, 24],
+  bassCut: [20, 1000],
+  tone: [1000, 16000],
+} as const;
+
+/** A curve for signals up to four times full scale. Silence in is silence out. */
+const shape = (f: (x: number) => number) =>
+  Float32Array.from({ length: 8193 }, (_, i) => f(i / 1024 - 4) - f(0));
+
 /** Build a native strip, exposing its AudioParams for score automation. */
 export function inserts(
   context: BaseAudioContext,
@@ -27,6 +40,16 @@ export function inserts(
     wave.start();
     sources.add(wave);
     return wave.frequency;
+  }
+  /** A gain in decibels, so that a ramp is even to the ear. A shelf from 0 Hz up is a plain gain. */
+  const decibels = (db: number) => filter('highshelf', 0, 0, db).gain;
+  function saturate(curve: Float32Array<ArrayBuffer>, oversample: OverSampleType) {
+    const node = context.createWaveShaper(),
+      scale = context.createGain();
+    node.oversample = oversample;
+    node.curve = curve;
+    scale.gain.value = 0.25;
+    output = output.connect(scale).connect(node);
   }
   for (const [i, fx] of chain.entries()) {
     const bind = (name: string, param: AudioParam) => params.set(i + '.' + name, param);
@@ -126,6 +149,34 @@ export function inserts(
       bind('threshold', comp.threshold);
       bind('ratio', comp.ratio);
       output = output.connect(comp);
+    } else if (fx.type === 'highGain') {
+      const { drive, input = 0, output: level = 0, bassCut = 140, tone = 6000 } = fx;
+      for (const [name, value] of Object.entries({ drive, input, output: level, bassCut, tone })) {
+        const [low, high] = HIGH_GAIN[name as keyof typeof HIGH_GAIN];
+        if (!(value >= low && value <= high)) throw Error('Invalid high-gain ' + name);
+      }
+      // Less bass into the first stage keeps low chords apart. The mids carry the pick.
+      bind('input', decibels(input));
+      bind('bassCut', filter('highpass', bassCut, -3).frequency);
+      filter('peaking', 850, 0.6, 5);
+      // One side saturates earlier, like a first valve. Its offset is gone before the second stage.
+      saturate(
+        shape((x) => Math.tanh(6 * x + 0.25)),
+        '2x',
+      );
+      filter('highpass', 85, -3);
+      filter('lowpass', 6500, -3);
+      bind('drive', decibels(drive));
+      saturate(shape(Math.tanh), '4x');
+      filter('highpass', 60, -3);
+      filter('peaking', 120, 0.9, 2.5);
+      filter('peaking', 420, 0.9, -3.5);
+      bind('tone', filter('lowpass', tone, -3).frequency);
+      filter('lowpass', 9000, -3);
+      const trim = context.createGain();
+      trim.gain.value = 0.35;
+      output = output.connect(trim);
+      bind('output', decibels(level));
     } else if (fx.type === 'tremolo') {
       const gain = context.createGain();
       gain.gain.value = 1 - fx.depth / 2;

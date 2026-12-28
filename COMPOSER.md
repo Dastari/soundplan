@@ -14,9 +14,21 @@ Use locked on rhythm parts. Deterministic humanization follows the song's humani
 
 The instrument file maps each sample name to attack and release seconds and zones. A zone contains file, root as a MIDI number, min as a velocity threshold, and optional offset and loop endpoints in seconds. An optional zone `cents` corrects tuning after selection. Positive values raise playback pitch. For a sample recorded 15 cents sharp, use −15. Aliases inherit the correction from the selected recording. Loop points stay in source seconds. Equal root and threshold entries cycle as alternate takes. Use `python tools/measure.py bank/riff-*.mp3` to inspect candidate edges and loops. Audition before adopting them. The bundled sustains have crossfades baked in. Key releases are separate recordings on grand.
 
+A drum kit fits in one instrument with a pad on each key. A zone's `gain` multiplies its level and its `pan` moves it from the channel's position, −1 to 1. Give the hats one `chokeGroup`. A zone's group takes over from the channel's and only stops voices of the same group on the same channel, so a closed hat ends the open one and leaves the kick and the crash alone.
+
+```json
+{ "kit": { "attack": 0.002, "release": 0.05, "ring": true, "zones": [
+  { "file": "kick.wav", "root": 36, "min": 0 },
+  { "file": "hat-closed.wav", "root": 42, "min": 0, "pan": 0.3, "chokeGroup": 1 },
+  { "file": "hat-open.wav", "root": 46, "min": 0, "pan": 0.3, "chokeGroup": 1 },
+  { "file": "crash.wav", "root": 49, "min": 0, "pan": -0.4, "gain": 0.8 } ] } }
+```
+
+`ring` plays a recording to its end, however short the note is written. Set it on a zone, on an instrument, or on a whole channel with `"articulation": "ring"`. A choke, a stop, a seek or a full voice limit still ends the sound. `oneShot` only switches off the length check and keeps the written length, so older scores sound the same. The render tool waits for the last cymbal. In your own renderer, add `await bank.tail(context, song)` seconds.
+
 Omit sample for synthesis. The patches include subtractive, wavetable and fm. Inside instrument, oscillators can carry a table of frames with harmonic amplitudes beginning at the fundamental, a scanHz, or an fm ratio, index and decay. The amplitude envelope has attack, decay, sustain and release. Filter motion combines envOctaves, envDecay and an optional lfo with rateHz, cents and wave.
 
-Use inserts in signal order. Choose eq, filter, saturation, amp, tremolo or compressor. The amp uses pre-emphasis, saturation, cabinet EQ and high-frequency rolloff. Set bus to a named group. A group can set duckBy to a zero-based channel and depth to the amount of note-triggered gain reduction. Sends go to the common reverb, chorus and tempo delay. The fourth MusicMixer argument accepts either a room duration in seconds or a decoded impulse response. The master uses a high-pass, shelf and compression. Attach protectOutput last for linked stereo lookahead limiting. It estimates true peaks at four times the sample rate and delays by 72 frames. Its fallback is a soft ceiling. Verify delivery peaks independently.
+Use inserts in signal order. Choose eq, filter, saturation, amp, highGain, tremolo or compressor. The amp uses pre-emphasis, saturation, cabinet EQ and high-frequency rolloff. Set bus to a named group. A group can set duckBy to a zero-based channel and depth to the amount of note-triggered gain reduction. Sends go to the common reverb, chorus and tempo delay. The fourth MusicMixer argument accepts either a room duration in seconds or a decoded impulse response. The master uses a high-pass, shelf and compression. Attach protectOutput last for linked stereo lookahead limiting. It estimates true peaks at four times the sample rate and delays by 72 frames. Its fallback is a soft ceiling. Verify delivery peaks independently.
 
 Channel automation maps an AudioParam name to ordered step and value pairs. Use volume, pan, reverb, chorus, delay or an insert index and parameter such as `0.hz`, `0.q`, `1.drive`, `1.tone`, `2.threshold` or `2.ratio`. Recorded layers have gain, pan, optional cutoff and insert controls. Parameters ramp linearly in elapsed seconds.
 
@@ -159,9 +171,30 @@ A listener reads at their own speed, so every line gets its own part of the scor
 On a sampled channel, add `pitchCurve` or `gainCurve` to a note's effects. Each curve is a nonempty list of pairs. The first number in each pair is an offset in steps from the attack, including fractional steps. The second is the target value. Offsets must increase strictly from zero or later and fit the sounding length of each retrigger after delay. Curves restart at each retrigger. They interpolate in step space through tempo changes, then hold the final value through pedal sustain and release.
 
 - `pitchCurve` takes signed cents from −1200 through +1200 relative to the selected zone's corrected pitch. The initial value defaults to zero. Do not combine this control with bendCents or slideCents. Vibrato adds to the result.
+- `pan` moves one note from the channel's position, −1 to 1. It works on synths too, follows pan automation and stays between hard left and hard right.
 - `gainCurve` takes nonnegative linear multipliers. The initial value defaults to one. A value of 0.5 lowers that voice by about 6 dB. The attack, endVolume and release envelope still apply, independently of every other note on the channel.
 
 Seeking evaluates both curves at the elapsed time. The source cursor accounts for zone tuning, pitch history and loop wrap. A brief fade protects the resumed attack. Vibrato depth resumes at the elapsed point. Its oscillator phase restarts, and the seek does not reconstruct modulation history or effect tails.
+
+### Palm mutes and short strings
+
+`damping`, from 0 to 1, lays a hand on the string. The pick passes untouched. Then the highs fall by up to 28 dB and the level dies away, in about a fifth of a second at 1. It works on the voice before the channel's inserts, so an amp sees a string that is really muted, and other strings on the channel ring on. `releaseMs`, from 5 to 10000, sets the fade after the written end of the note. It replaces the release of the zone, the pedal or bow and the instrument, also in sample loading and the length check. Both need a sampled channel and apply to every hit of a retrigger.
+
+```json
+[0, "E2", 2, 0.9, { "damping": 0.8, "releaseMs": 60 }]
+```
+
+### High-gain guitar
+
+`{"type":"highGain","drive":24}` is an amp for clean DI takes. Use it in place of `amp` and keep the `cabinet` insert after it. The signal passes a bass cut, a first stage that saturates one side sooner, filters between the stages and a second, harder stage. All five controls can be automated.
+
+- `drive`, 0 to 60 dB, is the gain into the second stage. Start with 12 for a crunch, 24 for rhythm and 36 for leads.
+- `input`, −36 to 36 dB, matches the level of the take to the first stage.
+- `bassCut`, 20 to 1000 Hz, defaults to 140. Raise it when fast low notes blur.
+- `tone`, 1000 to 16000 Hz, defaults to 6000.
+- `output`, −48 to 24 dB, comes last and does not change the sound. Move it against `drive` to keep a sweep at one level.
+
+The stages run at two and four times the sample rate. This delays the channel by about 7 ms, compared with 3 ms for `amp`. The older `amp` is unchanged. Run `node tools/guitar-test.mjs folder` to write both amps at one loudness for a hard pick, muted notes, an open fifth and a lead.
 
 Run `node tools/voice-test.mjs` after building to measure a short loop from the bundled sample bank in offline and real-time Chromium. The test reports signed cent shifts, a swept pitch, seek behaviour, gain changes, timing in frames and the change in a simultaneous held voice.
 

@@ -1,6 +1,12 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { durationWarnings, compileSong, type InstrumentMap, type SongSource } from './index.js';
+import {
+  durationWarnings,
+  compileSong,
+  type InstrumentMap,
+  type RowEffects,
+  type SongSource,
+} from './index.js';
 
 const source: SongSource = {
   name: 'duration',
@@ -55,4 +61,17 @@ it('accounts for entry, tuning, pitch, pedal and valid loops', () => {
   expect(durationWarnings(one, bank, () => 0.9)).toHaveLength(1);
   Object.assign(z, { oneShot: true });
   expect(durationWarnings(one, bank, () => 0.9)).toEqual([]);
+});
+it('counts a release of the row, and leaves ringing takes alone', () => {
+  const bank: InstrumentMap = {
+    alias: { zones: [{ file: 'sample', root: 43, min: 0 }], attack: 0, release: 2 },
+  };
+  const row = (effects: RowEffects) => ({ ...song, notes: [{ ...song.notes[1]!, effects }] });
+  expect(durationWarnings(row({}), bank, () => 2.1)).toEqual([]);
+  expect(durationWarnings(row({ releaseMs: 80 }), bank, () => 2.1)).toEqual([]);
+  const [warning] = durationWarnings(row({ releaseMs: 500 }), bank, () => 2.1);
+  expect(warning).toMatchObject({ gate: 2, release: 0.5, required: 2.5 });
+  expect(warning!.shortfall).toBeCloseTo(0.4);
+  bank.alias!.ring = true;
+  expect(durationWarnings(row({ releaseMs: 500 }), bank, () => 0.5)).toEqual([]);
 });

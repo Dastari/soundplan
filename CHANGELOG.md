@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.0
+
+- Keep a drum kit in one instrument. Every zone can have its own `gain`, `pan` and `chokeGroup` (#31).
+- Let cymbals and bells ring past the written note with `ring` on a zone or an instrument, or `"articulation": "ring"` on a channel. The render tool waits for the last one, and `bank.tail` gives the seconds (#32). `oneShot` keeps its meaning.
+- Drive clean guitar takes with the `highGain` insert, two oversampled stages with input, drive, bass cut, tone and output (#41). `amp` is unchanged.
+- Mute single strings with `damping` and set their fade with `releaseMs` in the effects of a sampled row (#42).
+- Place a single note with `pan` in its effects, on samples and synths (#36).
+
 ## 0.17.0
 
 - Plan a bar-aligned tempo and intensity change with `arrangeEncounter`, a one-bar fill, repeating parts and a return on the new clock. Run the example in `tools/encounter.mjs`.
