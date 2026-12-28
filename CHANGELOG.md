@@ -8,6 +8,8 @@
 - Hold or bend the line between two points of automation, `intensity`, `pitchCurve` or `gainCurve` with a third value (#37).
 - Write key changes with `keys`. `song.keyAt(step)` and `player.keyAt(at)` give the key where a song is left (#38).
 - Play notes without a written end with `deck.noteOn`. Bend them, change their level and let go (#39).
+- Write automation in stretches with a third argument to `deck.automate`, for editors that change a running song.
+- A ramp on a recorded layer that runs past the exit of its repeat now moves up to the exit. It used to stop at its last point.
 - Render to MP3 by naming the output `mix.mp3`, with `--bitrate` (#40).
 - Existing scores sound the same.
 

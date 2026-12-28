@@ -1,12 +1,15 @@
-import { automate, type Curve } from './curves.js';
+import { automate, follow, type Curve } from './curves.js';
 import { inserts } from './inserts.js';
 import type { CompiledSong } from './sequencer.js';
+import type { Automation } from './types.js';
 
 /** The beat that echoes follow. `follow` collects a gain for each of them, in seconds per quarter note. */
 export interface Beat {
   readonly seconds: number;
   readonly longest: number;
   readonly follow: AudioParam[];
+  /** Where the last stretch ended, so that the next one goes on without smoothing. */
+  end?: readonly [at: number, seconds: number];
 }
 export function beatOf(song: CompiledSong): Beat {
   const slowest = Math.min(song.source.bpm, ...(song.source.tempo ?? []).map(([, bpm]) => bpm));
@@ -34,14 +37,35 @@ export function beatCurve(song: CompiledSong, from: number): Curve {
   return out;
 }
 /** Keep the echoes on the tempo, with `from` seconds of the song at `at`. */
-export function followBeat(beat: Beat, song: CompiledSong, from: number, at: number, until = Infinity) {
+export function followBeat(beat: Beat, song: CompiledSong, from: number, at: number, until: number) {
   if (!beat.follow.length) return;
-  const [first, ...rest] = beatCurve(song, from);
+  const curve = beatCurve(song, from);
+  const [, now] = curve[0]!;
+  const goesOn = beat.end && Math.abs(beat.end[0] - at) < 1e-4 && Math.abs(beat.end[1] - now) < 1e-6;
   for (const param of beat.follow) {
-    param.setTargetAtTime(first![1], at, 0.008);
-    if (rest[0] && rest[0][0] - from > 0.08) param.setValueAtTime(first![1], at + 0.06);
-    for (const [t, value] of rest) if (t <= until) param.linearRampToValueAtTime(value, at + t - from);
+    if (goesOn) param.setValueAtTime(now, at);
+    else {
+      param.setTargetAtTime(now, at, 0.008);
+      if (curve[1] && Math.min(curve[1][0], until) - from > 0.08) param.setValueAtTime(now, at + 0.06);
+    }
+    follow(param, curve, at, until);
   }
+  if (until < Infinity) beat.end = [at + until - from, beatCurve(song, until)[0]![1]];
+}
+
+/** Lanes and echoes of one part, on the clock of its song. */
+export function conduct(
+  { params, beat }: { params: ReadonlyMap<string, AudioParam>; beat: Beat },
+  lanes: Automation | undefined,
+  song: CompiledSong,
+  from: number,
+  at: number,
+  until: number,
+  part: string,
+  rest?: ReadonlyMap<AudioParam, number>,
+) {
+  automate(params, lanes, song, from, at, until, part, rest);
+  followBeat(beat, song, from, at, until);
 }
 
 interface Fade {
@@ -56,7 +80,8 @@ export interface Stage {
   readonly output: AudioNode;
   readonly fade: Fade;
   readonly sources: Set<AudioScheduledSourceNode>;
-  schedule(from: number, at: number, until?: number): void;
+  readonly params: ReadonlyMap<string, AudioParam>;
+  readonly beat: Beat;
 }
 const levelAt = (fade: Fade, at: number) =>
   at >= fade.end
@@ -103,16 +128,7 @@ export class Master {
     output.connect(this.output);
     const fade = { param: output.gain, from: 0, to: 0, start: 0, end: 0 };
     this.fades.add(fade);
-    return {
-      input,
-      output,
-      fade,
-      sources,
-      schedule(from, at, until) {
-        automate(params, def.automation, song, from, at, until, ' on the master');
-        followBeat(beat, song, from, at, until);
-      },
-    };
+    return { input, output, fade, sources, params, beat };
   }
   /** Hand the mix to a chain, or back to none. The first one takes over at once. */
   lead(stage: Stage | undefined, at: number, seconds: number) {

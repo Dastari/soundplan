@@ -58,6 +58,8 @@ A line between two points is straight in elapsed seconds. A third value on a poi
 "automation": { "0.hz": [[0, 400, 0.6], [64, 9000, "hold"], [80, 1200]] }
 ```
 
+An editor with its own scheduler can write automation a little at a time with `deck.automate(at, fromStep, seconds)`. Call it again where the stretch ends, and edits, loops and jumps take effect from there.
+
 ## Choosing a recorded attack
 
 By default, notes cycle through alternate takes. Use `take` in the effects of an individual sampled note to request an alternate without changing the velocity or its velocity layer. The number is one-based, from 1 through 65535. It counts zones in instrument-file order at the selected root and threshold and wraps if fewer takes exist. For example, on a two-take layer, 3 selects the first recording. A retrigger advances from that choice. Later automatic notes retain their usual positions in the cycle.

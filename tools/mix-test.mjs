@@ -368,6 +368,35 @@ async function shapes() {
         );
     }
   }
+  // Written in stretches of any length, every lane sounds the same, and so do echoes through a change of tempo.
+  const busy = {
+    ...lane(
+      [
+        [2, 0.2, 0.6],
+        [6, 1, 'hold'],
+        [9, 0.4],
+        [16, 0.9],
+      ],
+      { tempo: [[8, 120]] },
+    ),
+    master: {
+      automation: {
+        volume: [
+          [4, 1, 'hold'],
+          [10, 0.5, -0.8],
+          [16, 1],
+        ],
+      },
+    },
+  };
+  busy.channels[0].inserts = [{ type: 'delay', beats: 0.5, feedback: 0.3, mix: 0.5 }];
+  const [once] = await play(busy, map, files, { seconds: 3 });
+  for (const stretch of [0.0601, 0.0017, 0.9]) {
+    const [often] = await play(busy, map, files, { seconds: 3, stretch });
+    const error = db(minus(once, often)) - db(once);
+    check(error < -55, 'Automation in stretches of ' + stretch, error);
+  }
+
   // The curves of one note take the same shapes.
   const note = (effects) => score([{ sample: 'one', patterns: ['a'] }], { a: [[0, 'C4', 12, 1, effects]] });
   const swell = await read(

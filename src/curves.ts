@@ -30,10 +30,17 @@ export function ramps(
   initial: number,
 ): Curve {
   const next = points.findIndex(([step]) => clock.secondsAt(step) > from);
-  const prior = points[next < 0 ? points.length - 1 : next - 1];
+  const k = next < 0 ? points.length - 1 : next - 1;
+  const prior = points[k],
+    before = points[k - 1];
   const out: Point[] = [];
+  const landed = prior ? clock.secondsAt(prior[0]) + JUMP : 0;
   if (!prior) out.push([from, initial]);
-  else if (next < 0 || prior[2] === 'hold') out.push([from, prior[1]]);
+  else if (before?.[2] === 'hold' && from < landed) {
+    // In the middle of a jump.
+    const left = (landed - from) / JUMP;
+    out.push([from, prior[1] + (before[1] - prior[1]) * left], [landed, prior[1]]);
+  } else if (next < 0 || prior[2] === 'hold') out.push([from, prior[1]]);
   else {
     const [a, x, shape] = prior,
       [b, y] = points[next]!;
@@ -60,7 +67,25 @@ export function ramps(
   return out;
 }
 
-/** Put every lane of a part on the audio clock, with `from` seconds of the song at `at`. */
+/** Ramp a parameter along a curve, with the first point at `at`. A line that goes on past `until` stops on its way. */
+export function follow(param: AudioParam, curve: Curve, at: number, until: number) {
+  const [from] = curve[0]!;
+  for (let i = 1; i < curve.length; i++) {
+    const [t, value] = curve[i]!;
+    if (t <= until) param.linearRampToValueAtTime(value, at + t - from);
+    else {
+      const [a, x] = curve[i - 1]!;
+      if (until > a)
+        param.linearRampToValueAtTime(x + ((value - x) * (until - a)) / (t - a), at + until - from);
+      return;
+    }
+  }
+}
+
+/**
+ * Put every lane of a part on the audio clock, with `from` seconds of the song at `at`. `rest` has the
+ * values of the score, from which each lane sets out to its first point. Default is where they are now.
+ */
 export function automate(
   params: ReadonlyMap<string, AudioParam>,
   lanes: Automation | undefined,
@@ -69,13 +94,20 @@ export function automate(
   at: number,
   until = Infinity,
   part = '',
+  rest?: ReadonlyMap<AudioParam, number>,
 ) {
   for (const [name, points] of Object.entries(lanes ?? {})) {
     const param = params.get(name);
     if (!param) throw Error('Unknown automation ' + name + part);
-    const [first, ...rest] = ramps(points, clock, from, param.value);
-    param.setValueAtTime(first![1], at);
-    for (const [t, value] of rest) if (t <= until) param.linearRampToValueAtTime(value, at + t - from);
+    let initial = param.value;
+    if (rest && points.length) {
+      const first = clock.secondsAt(points[0]![0]);
+      initial = rest.get(param) ?? initial;
+      if (first > 0) initial += ((points[0]![1] - initial) * Math.min(from, first)) / first;
+    }
+    const curve = ramps(points, clock, from, initial);
+    param.setValueAtTime(curve[0]![1], at);
+    follow(param, curve, at, until);
   }
 }
 

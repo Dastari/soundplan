@@ -2,9 +2,8 @@ import { MusicMixer, type MusicDeck } from './music-synth.js';
 import { SampleBank } from './sample-bank.js';
 import { Sequencer, compileSong, type CompiledSong } from './sequencer.js';
 import { decodeClip } from './decode.js';
-import { automate } from './curves.js';
 import { inserts } from './inserts.js';
-import { beatOf, followBeat, Master, type Beat, type Stage } from './master.js';
+import { beatOf, conduct, Master, type Beat, type Stage } from './master.js';
 import type { PhraseClip, PhraseLayer, SongSource } from './types.js';
 
 type Layer = {
@@ -528,7 +527,8 @@ export class Player {
       });
       this.sequences.push({ seq, until: origin + until });
     }
-    if (!only) this.stage?.schedule(from, origin + from, until);
+    if (!only && this.stage)
+      conduct(this.stage, song.source.master?.automation, song, from, origin + from, until, ' on the master');
     for (const layer of only ? [only] : this.layers) {
       for (const clip of layer.def.clips) {
         const t = Math.round(song.secondsAt(clip.step) * 48000) / 48000,
@@ -576,9 +576,15 @@ export class Player {
             start,
           });
       }
-      const { params, beat, def } = layer;
-      automate(params, def.automation, song, from, origin + from, until, ' on phrase layer ' + def.name);
-      followBeat(beat, song, from, origin + from, until);
+      conduct(
+        layer,
+        layer.def.automation,
+        song,
+        from,
+        origin + from,
+        until,
+        ' on phrase layer ' + layer.def.name,
+      );
     }
   }
   play(

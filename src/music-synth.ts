@@ -1,6 +1,6 @@
 import { automate } from './curves.js';
 import { inserts } from './inserts.js';
-import { beatOf, followBeat, Master, type Beat, type Stage } from './master.js';
+import { beatOf, conduct, followBeat, Master, type Beat, type Stage } from './master.js';
 import { liveNote, type CompiledChannel, type CompiledSong, type ScheduledVoice } from './sequencer.js';
 import { SampleBank } from './sample-bank.js';
 import type { Instrument, RowEffects } from './types.js';
@@ -249,6 +249,10 @@ export class MusicDeck {
   private readonly takes = new Map<number, number>();
   private readonly beat: Beat;
   private readonly stage: Stage | undefined;
+  /** Every parameter that can be automated, at the value of the score. */
+  private readonly rest: ReadonlyMap<AudioParam, number>;
+  /** The time up to which automation is written. */
+  private written = -1;
   private readonly ducks: { gain: AudioParam; trigger: number; depth: number }[] = [];
 
   constructor(
@@ -335,6 +339,10 @@ export class MusicDeck {
       }
       return { input: seats?.home ?? input, level: input.gain, place, lfo, monitor, params };
     });
+    const lanes = [...this.strips, ...(this.stage ? [this.stage] : [])];
+    this.rest = new Map(
+      lanes.flatMap(({ params }) => [...params.values()].map((p) => [p, p.value] as const)),
+    );
   }
 
   /** Post-insert pre-pan tap for a meter. */
@@ -344,14 +352,23 @@ export class MusicDeck {
   audible(index: number, enabled: boolean) {
     this.tap(index).gain.setTargetAtTime(enabled ? 1 : 0, this.mixer.context.currentTime, 0.006);
   }
-  automate(at: number, fromStep = 0) {
-    const { song } = this;
-    const from = song.secondsAt(fromStep);
+  /**
+   * Write the automation of the song from a step on. Give `seconds` to write only the next stretch, for a
+   * scheduler that calls this again where the stretch ends and so can take in edits and loops of its own.
+   */
+  automate(at: number, fromStep = 0, seconds = Infinity) {
+    const { song, beat, stage } = this;
+    const from = song.secondsAt(fromStep),
+      until = from + seconds;
+    const rest = seconds < Infinity ? this.rest : undefined;
+    // Start exactly where the last stretch ended. A hair earlier, its final ramps would lose their start.
+    if (Math.abs(at - this.written) < 1e-4) at = this.written;
+    this.written = at + until - from;
     this.strips.forEach(({ params }, i) =>
-      automate(params, song.source.channels[i]!.automation, song, from, at, Infinity, ' on channel ' + i),
+      automate(params, song.source.channels[i]!.automation, song, from, at, until, ' on channel ' + i, rest),
     );
-    followBeat(this.beat, song, from, at);
-    this.stage?.schedule(from, at);
+    followBeat(beat, song, from, at, until);
+    if (stage) conduct(stage, song.source.master?.automation, song, from, at, until, ' on the master', rest);
   }
 
   /** Ramp the whole deck (dry and effect sends) to `value` over `seconds` starting at `at`. */
