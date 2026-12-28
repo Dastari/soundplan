@@ -6,9 +6,13 @@ Start with [Pulse](examples/11-scifi-b-pulse.song.json) for a layered arrangemen
 
 Use [the JSON schema](song.schema.json) for editing and run `npm run validate -- examples/*.song.json` after building. Positions count from zero. BPM counts quarters, independent of meter. The layout uses stepsPerBeat, beatsPerBar and loopBars. A meter event sets the bar, numerator and denominator. A tempo event sets the step and BPM. Adding linear to the destination interpolates BPM in step space. Integration and inversion use the same map.
 
+Set the key with `tonic`, a pitch class from 0 for C, and `minor` in `markers`. When the song modulates, add `"keys": [[8, 2, false]]` for D major from bar 9 on, with bars counted from zero. `song.keyAt(step)` on a compiled song and `player.keyAt(at)` on a running one give the key at that point, so a game can choose the next piece by the key where this one is left.
+
 Give each named pattern a step count and an array of rows. A row holds step, pitch name with octave, duration in steps, optional velocity and optional effects. Each channel specifies patch, vol and its pattern order. A pattern reference may include name, transpose in semitones, velocity multiplier and a condition in when. Supply shared patterns through compileSong's themes option and an array of active conditions through conditions. Inactive patterns reserve their time. Arpeggiation cycles only the simultaneously held notes at every steps, with a gate fraction and up, down or bounce order. inScale tests a supplied set of intervals and invertChord moves existing voices up by octaves.
 
 Use locked on rhythm parts. Deterministic humanization follows the song's humanize multiplier and the patch's timing and velocity range. delay offsets an attack by a fraction of one step, retrigger divides the remaining gate, bendCents slides into the note and slideCents glides toward its end. endVolume shapes expression. Sample parts accept grace, vibratoCents, vibratoDelay and legatoMs to skip part of the attack. A bow change blends envelopes and trims the new attack. This bank has no individually recorded interval transitions. The piano pedal track accepts down, half and up.
+
+`offsetMs` on a channel moves the whole part against the grid, from −100 to 100 milliseconds. Use a negative value for strings that speak late and a positive one for a drummer behind the beat. It comes after swing and `delay` and before humanization, and does not change with the tempo. A part that is ahead waits for the start of the song and for each loop point.
 
 ## Instrument and mix
 
@@ -28,9 +32,33 @@ A drum kit fits in one instrument with a pad on each key. A zone's `gain` multip
 
 Omit sample for synthesis. The patches include subtractive, wavetable and fm. Inside instrument, oscillators can carry a table of frames with harmonic amplitudes beginning at the fundamental, a scanHz, or an fm ratio, index and decay. The amplitude envelope has attack, decay, sustain and release. Filter motion combines envOctaves, envDecay and an optional lfo with rateHz, cents and wave.
 
-Use inserts in signal order. Choose eq, filter, saturation, amp, highGain, tremolo or compressor. The amp uses pre-emphasis, saturation, cabinet EQ and high-frequency rolloff. Set bus to a named group. A group can set duckBy to a zero-based channel and depth to the amount of note-triggered gain reduction. Sends go to the common reverb, chorus and tempo delay. The fourth MusicMixer argument accepts either a room duration in seconds or a decoded impulse response. The master uses a high-pass, shelf and compression. Attach protectOutput last for linked stereo lookahead limiting. It estimates true peaks at four times the sample rate and delays by 72 frames. Its fallback is a soft ceiling. Verify delivery peaks independently.
+Use inserts in signal order. Choose eq, filter, saturation, amp, highGain, delay, tremolo or compressor. The amp uses pre-emphasis, saturation, cabinet EQ and high-frequency rolloff. Set bus to a named group. A group can set duckBy to a zero-based channel and depth to the amount of note-triggered gain reduction. Sends go to the common reverb, chorus and tempo delay. The fourth MusicMixer argument accepts either a room duration in seconds or a decoded impulse response. The master uses a high-pass, shelf and compression. Attach protectOutput last for linked stereo lookahead limiting. It estimates true peaks at four times the sample rate and delays by 72 frames. Its fallback is a soft ceiling. Verify delivery peaks independently.
 
-Channel automation maps an AudioParam name to ordered step and value pairs. Use volume, pan, reverb, chorus, delay or an insert index and parameter such as `0.hz`, `0.q`, `1.drive`, `1.tone`, `2.threshold` or `2.ratio`. Recorded layers have gain, pan, optional cutoff and insert controls. Parameters ramp linearly in elapsed seconds.
+`eq` is a peak unless `shape` says `lowShelf` or `highShelf`. `filter` is a low-pass unless `mode` says `highpass` or `bandpass`. `{"type":"delay","beats":0.75,"feedback":0.4,"mix":0.3}` is an echo for one part and follows the tempo. `beats` goes up to 8, `feedback` to 0.95, and `tone` darkens every repeat from 6000 Hz unless you set it.
+
+`master` puts a chain on the whole mix, behind the send returns and before the limiter. It takes `inserts` and `automation`, with `volume` and the insert controls:
+
+```json
+"master": {
+  "inserts": [
+    { "type": "eq", "shape": "highShelf", "hz": 8000, "db": 1.5 },
+    { "type": "compressor", "threshold": -18, "ratio": 2, "attack": 0.03, "release": 0.2 }
+  ],
+  "automation": { "volume": [[48, 1], [64, 0]] }
+}
+```
+
+It works on decks, in the player and in the render tool. Decks on one mixer share the master, so its chain changes hands over the fade when the next deck comes in.
+
+Channel automation maps an AudioParam name to ordered step and value pairs. Use volume, pan, reverb, chorus, delay or an insert index and parameter such as `0.hz`, `0.q`, `1.drive`, `1.tone`, `2.threshold` or `2.ratio`. Recorded layers have gain, pan, optional cutoff and insert controls.
+
+A line between two points is straight in elapsed seconds. A third value on a point changes the way to the next one. `"hold"` stays and then jumps within 4 ms. A number from −1 to 1 bends the line. Above zero it starts slowly, below zero it starts fast. A bent line keeps its shape in steps through a change of tempo. `pitchCurve`, `gainCurve` and `intensity` take the same value. Intensity changes on the beat, so a point with a number passes the levels in between.
+
+```json
+"automation": { "0.hz": [[0, 400, 0.6], [64, 9000, "hold"], [80, 1200]] }
+```
+
+An editor with its own scheduler can write automation a little at a time with `deck.automate(at, fromStep, seconds)`. Call it again where the stretch ends, and edits, loops and jumps take effect from there.
 
 ## Choosing a recorded attack
 
@@ -168,7 +196,7 @@ A listener reads at their own speed, so every line gets its own part of the scor
 
 ## Per-note expression
 
-On a sampled channel, add `pitchCurve` or `gainCurve` to a note's effects. Each curve is a nonempty list of pairs. The first number in each pair is an offset in steps from the attack, including fractional steps. The second is the target value. Offsets must increase strictly from zero or later and fit the sounding length of each retrigger after delay. Curves restart at each retrigger. They interpolate in step space through tempo changes, then hold the final value through pedal sustain and release.
+On a sampled channel, add `pitchCurve` or `gainCurve` to a note's effects. Each curve is a nonempty list of pairs. The first number in each pair is an offset in steps from the attack, including fractional steps. The second is the target value. Offsets must increase strictly from zero or later and fit the sounding length of each retrigger after delay. Curves restart at each retrigger. A third value on a pair holds or bends the way to the next one, as in automation. They interpolate in step space through tempo changes, then hold the final value through pedal sustain and release.
 
 - `pitchCurve` takes signed cents from −1200 through +1200 relative to the selected zone's corrected pitch. The initial value defaults to zero. Do not combine this control with bendCents or slideCents. Vibrato adds to the result.
 - `pan` moves one note from the channel's position, −1 to 1. It works on synths too, follows pan automation and stays between hard left and hard right.
@@ -209,6 +237,20 @@ The insert works on channels, shared buses and recorded layers. On channels and 
 The default mixer rolls off low bass, softens the top end, compresses and applies makeup gain. For calibrated samples or a game with its own mastering chain, use `new MusicMixer(context, output.input, bank, undefined, 'flat')`. This routes the sum of the dry signal and effect returns directly to the destination. All decks on that mixer share the setting. Channel inserts, sends, fades, bus gains and score levels still apply. Leave headroom and use `protectOutput` on the destination to catch peaks.
 
 Render with `--flat` to use the same path for notes and stems in Chromium. Output protection stays enabled. The option applies only to the note mixer.
+
+## Playing live
+
+`deck.noteOn` starts a note that sounds until its key comes up. It plays through the strip of its channel with the inserts, sends and level of the score, beside any written notes.
+
+```js
+await bank.prepareLive(context, ['grand'])
+const voice = deck.noteOn(channel, 60, 0.8)
+voice.bend(200)  // cents, smoothed
+voice.level(0.5) // a multiplier, smoothed
+voice.off()
+```
+
+`prepareLive` decodes every take of the instruments and keeps them until you call it with other names. `off` gives the note the release of a written one, with its release sample. A `ring` pad ignores it. Choke groups and the voice limit count live and written notes together. `noteOn` also takes effects and a time on the audio clock. Effects that need a written length, such as `retrigger` or `gainCurve`, throw an error. Vibrato, `damping`, `releaseMs`, `take` and `pan` work. On a channel that is itself panned and places no written note, a live `pan` is approximate.
 
 ## Rolling playback
 

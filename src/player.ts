@@ -3,6 +3,7 @@ import { SampleBank } from './sample-bank.js';
 import { Sequencer, compileSong, type CompiledSong } from './sequencer.js';
 import { decodeClip } from './decode.js';
 import { inserts } from './inserts.js';
+import { beatOf, conduct, Master, type Beat, type Stage } from './master.js';
 import type { PhraseClip, PhraseLayer, SongSource } from './types.js';
 
 type Layer = {
@@ -14,6 +15,7 @@ type Layer = {
   high?: AudioParam;
   gate: AudioParam;
   params: Map<string, AudioParam>;
+  beat: Beat;
 };
 /** A streamed clip waiting for its decoded audio. */
 type Job = { file: string; at: number; end: number; start: (joining?: boolean) => void };
@@ -73,6 +75,8 @@ export class Player {
   private sources = new Set<AudioScheduledSourceNode>();
   private gain: GainNode;
   private fader: GainNode;
+  private master: Master;
+  private stage?: Stage;
   private fadeInEnd = 0;
   private fadeTimer?: ReturnType<typeof setTimeout>;
   private timer?: ReturnType<typeof setInterval>;
@@ -111,7 +115,7 @@ export class Player {
   ) {
     this.gain = context.createGain();
     this.fader = context.createGain();
-    this.gain.connect(this.fader);
+    this.master = new Master(context, this.gain, this.fader);
     this.fader.connect(output);
   }
   /**
@@ -207,6 +211,8 @@ export class Player {
         const overlay = compileSong({
           ...score,
           channels: score.channels.filter((ch) => ch.alongside),
+          // The player puts the chain behind everything it plays.
+          master: undefined,
         });
         await this.bank.prepare(this.context, overlay);
         if (gen !== this.generation) return;
@@ -411,7 +417,8 @@ export class Player {
       ['gain', gain.gain],
       ['pan', pan.pan],
     ]);
-    inserts(c, input, def.inserts, params, this.sources).connect(gain).connect(pan).connect(gate);
+    const beat = beatOf(this.song!);
+    inserts(c, input, def.inserts, params, this.sources, beat).connect(gain).connect(pan).connect(gate);
     level.connect(tap).connect(this.gain);
     let low, high;
     if (def.cutoff) {
@@ -435,6 +442,7 @@ export class Player {
       high,
       def,
       params,
+      beat,
       gate: gate.gain,
     };
   }
@@ -447,6 +455,10 @@ export class Player {
   }
   get position() {
     return this.local(this.context.currentTime);
+  }
+  /** The key where the song is left at `at`, to choose what can follow. Defaults to the next beat. */
+  keyAt(at = this.nextBoundary('beat')) {
+    return this.song?.keyAt(this.song.stepAt(this.local(at)));
   }
   /** True once a repeat goes round, for example while a story waits for the next line. */
   get holding() {
@@ -511,9 +523,12 @@ export class Player {
         at: origin + from,
         fromStep: song.stepAt(from),
         loop: false,
+        continues: pass > 0,
       });
       this.sequences.push({ seq, until: origin + until });
     }
+    if (!only && this.stage)
+      conduct(this.stage, song.source.master?.automation, song, from, origin + from, until, ' on the master');
     for (const layer of only ? [only] : this.layers) {
       for (const clip of layer.def.clips) {
         const t = Math.round(song.secondsAt(clip.step) * 48000) / 48000,
@@ -561,22 +576,15 @@ export class Player {
             start,
           });
       }
-      for (const [name, points] of Object.entries(layer.def.automation ?? {})) {
-        const param = layer.params.get(name);
-        if (!param) throw Error('Unknown phrase automation ' + name);
-        const previous = points.findLast(([step]) => song.secondsAt(step) <= from);
-        const next = points.find(([step]) => song.secondsAt(step) > from);
-        let v = previous?.[1] ?? param.value;
-        if (previous && next)
-          v +=
-            ((next[1] - v) * (from - song.secondsAt(previous[0]))) /
-            (song.secondsAt(next[0]) - song.secondsAt(previous[0]));
-        param.setValueAtTime(v, origin + from);
-        for (const [step, value] of points) {
-          const t = song.secondsAt(step);
-          if (t > from && t <= until) param.linearRampToValueAtTime(value, origin + t);
-        }
-      }
+      conduct(
+        layer,
+        layer.def.automation,
+        song,
+        from,
+        origin + from,
+        until,
+        ' on phrase layer ' + layer.def.name,
+      );
     }
   }
   play(
@@ -623,6 +631,8 @@ export class Player {
     this.intensity = clamp(options.intensity ?? 1);
     this.gain.gain.cancelScheduledValues(this.context.currentTime);
     this.gain.gain.setValueAtTime(1, at);
+    this.stage = this.master.stage(song);
+    this.master.lead(this.stage, this.context.currentTime, 0.02);
     this.layers = song.source.recording!.map((layer) => this.wire(layer));
     for (const index of this.deferred) this.waiting.set(this.layers[index]!, []);
     if (this.overlay) {
@@ -890,6 +900,8 @@ export class Player {
     for (const s of this.sources) s.stop(now + 0.024);
     for (const s of this.sequences) s.seq.stop();
     this.sequences = [];
+    this.master.drop(this.stage);
+    this.stage = undefined;
     this.deck?.dispose();
     this.mixer?.dispose();
     this.deck = undefined;

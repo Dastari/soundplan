@@ -1,7 +1,18 @@
 import { scheduleCurve, secondsUntil, sourceSeconds } from './curves.js';
 import { decodeClip } from './decode.js';
 import type { CompiledNote, CompiledSong, ScheduledVoice } from './sequencer.js';
-import { damp, entrySeconds, gatePitch, releaseSeconds, seatVoice, voicePan, type Place } from './voice.js';
+import {
+  damp,
+  entrySeconds,
+  gatePitch,
+  releaseSeconds,
+  seatVoice,
+  SILENT,
+  touch,
+  voicePan,
+  type LiveVoice,
+  type Place,
+} from './voice.js';
 
 export interface Zone {
   /** Skip gate-length diagnostics for intentional decays. */
@@ -77,6 +88,7 @@ export class SampleBank {
   private readonly waiting: Array<() => void> = [];
   private running = 0;
   private readonly lengths = new Map<string, number>();
+  private live = new Set<string>();
   private voices: {
     group: number | string | undefined;
     owner: Set<AudioScheduledSourceNode>;
@@ -84,6 +96,8 @@ export class SampleBank {
     stop: number;
     peak: number;
     trim: GainNode;
+    /** Ends a voice that has no written length. */
+    halt?: (at: number) => void;
   }[] = [];
   peakVoices = 0;
   steals = 0;
@@ -144,14 +158,14 @@ export class SampleBank {
   /** Seconds from the attack to the end of the recording. */
   private ringSeconds(zone: ReturnType<typeof sampleZone>, note: CompiledNote, buffer: AudioBuffer) {
     const left = Math.max(0, buffer.duration - entrySeconds(zone, note));
-    const gate = note.durationSeconds;
+    const gate = Number.isFinite(note.durationSeconds) ? note.durationSeconds : 1;
     return secondsUntil(
       gatePitch(note, gate, gate + (note.holdSeconds ?? 0)),
       left / zoneRate(zone, note.midi),
     );
   }
   retain(songs: CompiledSong[]) {
-    const keep = new Set(songs.flatMap((song) => [...this.files(song)]));
+    const keep = new Set([...this.live, ...songs.flatMap((song) => [...this.files(song)])]);
     for (const file of this.decoded.keys()) if (!keep.has(file)) this.decoded.delete(file);
   }
   async prepare(context: BaseAudioContext, song: CompiledSong) {
@@ -183,8 +197,37 @@ export class SampleBank {
         if (cached && cached.duration < need) this.decoded.delete(z.file);
       }
     }
+    await this.loadAll(context, this.files(song));
+  }
+  /**
+   * Decode every take of these instruments whole, for notes that are played live. They stay decoded
+   * until the next call. Pass an empty list to let them go.
+   */
+  async prepareLive(context: BaseAudioContext, names: readonly string[]) {
+    const files = new Set<string>();
+    const add = (name: string) => {
+      const def = this.map[name];
+      const zones = def?.alias ? this.map[def.alias]?.zones : def?.zones;
+      if (!zones?.length) throw Error('Unknown sample instrument ' + name);
+      for (const zone of zones) {
+        if (files.has(zone.file)) continue;
+        files.add(zone.file);
+        if (zone.releaseSample) add(zone.releaseSample.instrument);
+      }
+      if (name === 'grand' && this.map.keyOff) add('keyOff');
+    };
+    for (const name of names) add(name);
+    for (const file of files)
+      if (this.lengths.get(file) !== Infinity) {
+        this.lengths.set(file, Infinity);
+        this.decoded.delete(file);
+      }
+    this.live = files;
+    await this.loadAll(context, files);
+  }
+  private async loadAll(context: BaseAudioContext, files: Set<string>) {
     await Promise.all(
-      [...this.files(song)].map((file) => {
+      [...files].map((file) => {
         if (this.decoded.has(file)) return;
         let job = this.loading.get(file);
         if (!job) {
@@ -241,6 +284,25 @@ export class SampleBank {
     sources: Set<AudioScheduledSourceNode>,
     place: Place = seatVoice(context, output),
   ): number {
+    return this.start(context, voice, output, sources, place).stop;
+  }
+  /** Start a voice with an endless duration. It sounds until `off`, or to the end of its recording. */
+  hold(
+    context: BaseAudioContext,
+    voice: ScheduledVoice,
+    output: AudioNode,
+    sources: Set<AudioScheduledSourceNode>,
+    place: Place = seatVoice(context, output),
+  ): LiveVoice {
+    return this.start(context, voice, output, sources, place).live ?? SILENT;
+  }
+  private start(
+    context: BaseAudioContext,
+    voice: ScheduledVoice,
+    output: AudioNode,
+    sources: Set<AudioScheduledSourceNode>,
+    place: Place,
+  ): { stop: number; live?: LiveVoice } {
     const { note, start, duration } = voice;
     const sample = note.effects?.sample ?? voice.channel.sample!;
     const selected = this.zone(sample, note.midi, note.velocity, note.take);
@@ -249,7 +311,7 @@ export class SampleBank {
     const buffer = this.decoded.get(file);
     if (!buffer) {
       this.dropped++;
-      return start;
+      return { stop: start };
     }
     // Use audio time, not onended, since the offline renderer schedules ahead.
     this.voices = this.voices.filter((v) => v.stop > start);
@@ -261,6 +323,7 @@ export class SampleBank {
           v.trim.gain.setValueAtTime(1, start);
           v.trim.gain.linearRampToValueAtTime(0, start + 0.055);
           v.stop = Math.min(v.stop, start + 0.055);
+          v.halt?.(start + 0.055);
           v.group = undefined;
         }
     }
@@ -270,7 +333,7 @@ export class SampleBank {
       const victim = this.voices.filter((v) => v.end <= start).sort((a, b) => estimate(a) - estimate(b))[0];
       if (!victim) {
         this.dropped++;
-        return start;
+        return { stop: start };
       }
       victim.trim.gain.setValueAtTime(1, start);
       victim.trim.gain.linearRampToValueAtTime(0, start + 0.08);
@@ -289,16 +352,25 @@ export class SampleBank {
     source.buffer = buffer;
     source.playbackRate.value = zoneRate(selected, note.midi);
     const elapsed = voice.elapsed ?? 0;
-    const end = start + duration + (voice.resumed ? 0 : (note.holdSeconds ?? 0));
-    const release = releaseSeconds(selected, note);
+    const live = duration === Infinity;
     const over = start + this.ringSeconds(selected, note, buffer) - elapsed;
-    const rings = (selected.ring || voice.channel.ring) && over > end;
-    const stop = rings ? over : end + release;
+    const ring = selected.ring || voice.channel.ring;
+    // Lifting the key does not stop a cymbal, so a ringing take has a known end even when played live.
+    const open = live && !ring;
+    const end =
+      live && ring ? over - 0.005 : start + duration + (voice.resumed ? 0 : (note.holdSeconds ?? 0));
+    const release = releaseSeconds(selected, note);
+    const rings = ring && over > end;
+    const stop = rings ? over : open && !instrument.loop ? over : end + release;
     if (instrument.loop && !rings) {
       source.loop = true;
       [source.loopStart, source.loopEnd] = instrument.loop;
     }
-    this.voices.push({ group, owner: sources, end, stop, peak: velocity * voice.channel.level, trim });
+    const record: (typeof this.voices)[number] = {
+      ...{ group, owner: sources, end, stop, trim },
+      peak: velocity * voice.channel.level,
+    };
+    this.voices.push(record);
     this.peakVoices = Math.max(this.peakVoices, this.voices.length);
     const gain = context.createGain();
     gain.gain.value = 0;
@@ -319,20 +391,20 @@ export class SampleBank {
         velocity,
         start + Math.min(duration / 2, voice.resumed ? 0.22 : attack),
       );
-    gain.gain.linearRampToValueAtTime(velocity * (note.effects?.endVolume ?? 1), end);
+    const last = velocity * (note.effects?.endVolume ?? 1);
+    if (!open) gain.gain.linearRampToValueAtTime(last, end);
     if (rings) {
       // The level stays where the note left it. A short fade covers a take that was cut early.
       const fade = Math.max(end, stop - 0.005);
-      gain.gain.setValueAtTime(velocity * (note.effects?.endVolume ?? 1), fade);
+      gain.gain.setValueAtTime(last, fade);
       gain.gain.linearRampToValueAtTime(0, stop);
     }
     // Approximate a curved release without stepping on the next automation point.
-    for (let i = 1; i <= 8 && !rings; i++) {
-      gain.gain.linearRampToValueAtTime(
-        velocity * (note.effects?.endVolume ?? 1) * (1 - i / 8) ** 2,
-        end + (release * i) / 8,
-      );
-    }
+    const fall = (from: number, level: number) => {
+      for (let i = 1; i <= 8; i++)
+        gain.gain.linearRampToValueAtTime(level * (1 - i / 8) ** 2, from + (release * i) / 8);
+    };
+    if (!open && !rings) fall(end, last);
     let sounding = 1;
     const ended = (part: AudioScheduledSourceNode) => {
       sources.delete(part);
@@ -344,30 +416,31 @@ export class SampleBank {
       sample === 'grand' &&
       this.map.keyOff &&
       release > 0.6 &&
-      end - start < buffer.duration / source.playbackRate.value;
+      (open || end - start < buffer.duration / source.playbackRate.value);
     const zone = contact?.zone ?? (piano ? this.zone('keyOff', note.midi, 1) : undefined);
-    if (zone) {
-      const noise = this.decoded.get(zone.file);
-      if (noise) {
-        const off = context.createBufferSource();
-        off.buffer = noise;
-        off.playbackRate.value = zoneRate(zone, note.midi);
-        const felt = context.createGain();
-        felt.gain.value = voice.velocity * (contact ? contact.gain * (zone.gain ?? 1) : 0.042);
-        off.connect(felt).connect(trim);
-        off.start(end, contact ? zone.offset : 0);
-        sources.add(off);
-        sounding++;
-        off.onended = () => ended(off);
-      }
-    }
+    const lift = (at: number) => {
+      const noise = zone && this.decoded.get(zone.file);
+      if (!noise) return;
+      const off = context.createBufferSource();
+      off.buffer = noise;
+      off.playbackRate.value = zoneRate(zone, note.midi);
+      const felt = context.createGain();
+      felt.gain.value = voice.velocity * (contact ? contact.gain * (zone.gain ?? 1) : 0.042);
+      off.connect(felt).connect(trim);
+      off.start(at, contact ? zone.offset : 0);
+      sources.add(off);
+      sounding++;
+      off.onended = () => ended(off);
+    };
+    if (!open) lift(end);
     if (note.curves?.pitch) scheduleCurve(source.detune, note.curves.pitch, start, elapsed);
     else {
       source.detune.setValueAtTime(note.effects?.bendCents ?? 0, start);
       if (note.effects?.bendCents)
         source.detune.linearRampToValueAtTime(0, start + Math.min(0.33, duration * 0.43));
-      source.detune.linearRampToValueAtTime(note.effects?.slideCents ?? 0, end);
+      if (!open) source.detune.linearRampToValueAtTime(note.effects?.slideCents ?? 0, end);
     }
+    const parts: AudioScheduledSourceNode[] = [source];
     if (note.effects?.vibratoCents) {
       const lfo = context.createOscillator();
       const depth = context.createGain();
@@ -380,7 +453,7 @@ export class SampleBank {
       depth.gain.linearRampToValueAtTime(note.effects.vibratoCents, onset + rise * (1 - progress));
       lfo.connect(depth).connect(source.detune);
       lfo.start(start);
-      lfo.stop(stop);
+      parts.push(lfo);
       sources.add(lfo);
       lfo.onended = () => sources.delete(lfo);
     }
@@ -393,6 +466,12 @@ export class SampleBank {
     }
     if (note.effects?.damping)
       sound = damp(context, sound, note.effects.damping, note.frequency, start, attack, elapsed);
+    const hand = live ? touch(context, start, sources) : undefined;
+    if (hand) {
+      hand.cents.connect(source.detune);
+      sound = sound.connect(hand.output);
+      parts.push(hand.cents);
+    }
     sound.connect(trim);
     sources.add(source);
     source.onended = () => ended(source);
@@ -402,8 +481,39 @@ export class SampleBank {
     if (source.loop && seek >= source.loopEnd)
       seek = source.loopStart + ((seek - source.loopStart) % (source.loopEnd - source.loopStart));
     source.start(start, Math.min(seek, buffer.duration));
-    source.stop(stop);
-    return stop;
+    const halt = (at: number) => {
+      for (const part of parts) part.stop(at);
+    };
+    if (stop < Infinity) halt(stop);
+    if (!hand) return { stop };
+    let down = open;
+    // The lift can come after the recording has ended, so the seat stays until then.
+    if (open) {
+      sounding++;
+      record.halt = halt;
+    }
+    return {
+      stop,
+      live: {
+        bend: hand.bend,
+        level: hand.level,
+        off(at = context.currentTime) {
+          if (!down) return;
+          down = false;
+          const t = Math.max(start, at);
+          const level = t < start + attack ? (velocity * (t - start)) / attack : velocity;
+          // A key that comes up early leaves the attack where it is.
+          if (t < start + attack) gain.gain.cancelScheduledValues(t);
+          gain.gain.linearRampToValueAtTime(level, t);
+          fall(t, level);
+          lift(t);
+          record.end = Math.min(record.end, t);
+          record.stop = Math.min(record.stop, t + release);
+          halt(record.stop);
+          if (--sounding === 0) own?.leave();
+        },
+      },
+    };
   }
 }
 
@@ -440,9 +550,10 @@ export function noteWindow(song: CompiledSong, fromSeconds: number, ahead: numbe
   const until = fromSeconds + ahead;
   return {
     ...song,
-    notes: song.notes.filter(
-      (n) =>
-        n.startSeconds < until && n.startSeconds + n.durationSeconds + (n.holdSeconds ?? 0) > fromSeconds,
-    ),
+    notes: song.notes.filter((n) => {
+      const start = n.startSeconds + Math.min(0, song.channels[n.channel]!.offsetSeconds);
+      const end = n.startSeconds + Math.max(0, song.channels[n.channel]!.offsetSeconds) + n.durationSeconds;
+      return start < until && end + (n.holdSeconds ?? 0) > fromSeconds;
+    }),
   };
 }

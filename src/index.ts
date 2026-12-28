@@ -7,5 +7,6 @@ export * from './transitions.js';
 export * from './decode.js';
 export * from './output.js';
 export * from './player.js';
+export type { LiveVoice } from './voice.js';
 export * from './duration.js';
 export * from './encounter.js';

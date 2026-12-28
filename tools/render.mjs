@@ -3,18 +3,23 @@ import { chromium } from 'playwright';
 import { readFile, open } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { compileSong, SampleBank } from '../dist/index.js';
+import { MP3_RATES, mp3 } from './mp3.mjs';
 import { performance } from 'node:perf_hooks';
 
 const [input, output, ...flags] = process.argv.slice(2);
 if (!input || !output)
   throw Error(
-    'Usage: npm run render -- song.json mix.wav [--phrases[=folder]|--demo|--ship] [--level=0..3] [--passes=n] [--stems] [--flat] [--bank=bank] [--packed]',
+    'Usage: npm run render -- song.json mix.wav|mix.mp3 [--bitrate=192] [--phrases[=folder]|--demo|--ship] [--level=0..3] [--passes=n] [--stems] [--flat] [--bank=bank] [--packed]',
   );
 const option = (name) => flags.find((x) => x.startsWith('--' + name + '='))?.split('=')[1];
 const level = option('level') === undefined ? null : Number(option('level'));
 if (level !== null && ![0, 1, 2, 3].includes(level)) throw Error('Invalid --level');
 const passes = Number(option('passes') ?? 1);
 if (!Number.isInteger(passes) || passes < 1) throw Error('Invalid --passes');
+const kind = /\.mp3$/i.test(output) ? '.mp3' : '.wav';
+const bitrate = Number(option('bitrate') ?? 192);
+if (option('bitrate') !== undefined && kind !== '.mp3') throw Error('--bitrate applies to an .mp3 output');
+if (!MP3_RATES.includes(bitrate)) throw Error('Invalid --bitrate. Use one of ' + MP3_RATES.join(', '));
 const root = resolve(option('bank') ?? 'bank');
 const map = JSON.parse(await readFile(root + '/instruments.json', 'utf8'));
 const score = JSON.parse(await readFile(input, 'utf8'));
@@ -62,12 +67,12 @@ try {
   });
   const stems = flags.includes('--stems') ? (phrases ? score.recording : song.channels).map((_, i) => i) : [];
   for (const solo of [-1, ...stems]) {
-    const path = solo < 0 ? output : output.replace(/\.wav$/i, '') + '.' + solo + '.wav';
+    const path = solo < 0 ? output : output.replace(/\.(wav|mp3)$/i, '') + '.' + solo + kind;
     const started = performance.now();
-    fd = await open(path, 'w');
+    fd = kind === '.mp3' ? await mp3(path, bitrate) : await open(path, 'w');
     try {
       const stats = await page.evaluate(
-        async ({ score, map, level, solo, phrases, demo, ship, flat, passes, packed }) => {
+        async ({ score, map, level, solo, phrases, demo, ship, flat, passes, packed, header }) => {
           const {
             SampleBank,
             noteWindow,
@@ -203,14 +208,14 @@ try {
             await window.writeFrames(btoa(text));
           };
           // 24-bit interleaved PCM, little endian.
-          const header = new Uint8Array(44),
-            view = new DataView(header.buffer);
+          const head = new Uint8Array(44),
+            view = new DataView(head.buffer);
           for (const [at, label] of [
             [0, 'RIFF'],
             [8, 'WAVEfmt '],
             [36, 'data'],
           ])
-            header.set(new TextEncoder().encode(label), at);
+            head.set(new TextEncoder().encode(label), at);
           for (const [at, n] of [
             [4, 36 + 6 * frames],
             [16, 16],
@@ -226,7 +231,7 @@ try {
             [34, 24],
           ])
             view.setUint16(at, n, true);
-          await send(header);
+          if (header) await send(head);
           let peak = 0,
             sum = 0,
             clipped = 0;
@@ -264,7 +269,7 @@ try {
             missed: player?.missed ?? 0,
           };
         },
-        { score, map, level, solo, phrases, demo, ship, flat, passes, packed },
+        { score, map, level, solo, phrases, demo, ship, flat, passes, packed, header: kind === '.wav' },
       );
       console.log(JSON.stringify({ path, ...stats, wallMs: performance.now() - started }));
     } finally {

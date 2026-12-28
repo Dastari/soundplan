@@ -1,4 +1,4 @@
-import { noteCurves } from './curves.js';
+import { checkAutomation, checkShape, noteCurves, unbend } from './curves.js';
 import type { SongChannel, SongNote } from './types.js';
 import { decibelsToGain, mergeInstrument, PATCHES } from './patches.js';
 
@@ -65,6 +65,8 @@ export interface CompiledChannel {
   readonly chokeGroup?: number | undefined;
   /** Play every recording to its end. */
   readonly ring?: boolean;
+  /** Seconds that the part leads (negative) or trails the grid. */
+  readonly offsetSeconds: number;
   readonly sample?: SampleName | undefined;
   readonly instrument: Instrument;
   /** Channel `vol` × song master gain. */
@@ -100,6 +102,11 @@ export interface CompiledSong {
   readonly beatAt: (step: number) => number;
   readonly secondsAt: (step: number) => number;
   readonly stepAt: (seconds: number) => number;
+  readonly bpmAt: (step: number) => number;
+  /** The key at a step, from `keys` and before them from `markers`. */
+  readonly keyAt: (step: number) => { readonly tonic: number; readonly minor: boolean } | undefined;
+  /** Levels on the beat, with the ones that a gradual change passes on its way. */
+  readonly intensity: readonly (readonly [step: number, level: number])[];
   readonly lengthSteps: number;
   readonly lengthSeconds: number;
   readonly channels: readonly CompiledChannel[];
@@ -181,7 +188,8 @@ function clock(song: SongSource) {
   }
   const beatAt = (step: number) => grid.findLast((g) => g.step <= step)!.beat;
   previous = -1;
-  for (const [step, value] of song.intensity ?? []) {
+  for (const [step, value, shape] of song.intensity ?? []) {
+    checkShape(shape);
     const g = grid.findLast((entry) => entry.step <= step);
     if (
       !g ||
@@ -195,6 +203,33 @@ function clock(song: SongSource) {
     )
       throw new Error('Invalid tracker intensity');
     previous = step;
+  }
+  const intensity: [number, number][] = [];
+  for (const [i, [step, level, shape]] of (song.intensity ?? []).entries()) {
+    intensity.push([step, level]);
+    const next = song.intensity![i + 1];
+    if (typeof shape !== 'number' || !next) continue;
+    const way = next[1] - level;
+    for (let k = 1; k < Math.abs(way); k++) {
+      const exact = step + (next[0] - step) * unbend(shape, k / Math.abs(way));
+      const g = grid.findLast((entry) => entry.step <= exact)!;
+      const at = g.step + Math.round((exact - g.step) / g.beat) * g.beat;
+      if (at >= next[0]) break;
+      if (at <= intensity.at(-1)![0]) intensity.pop();
+      intensity.push([Math.max(at, step), level + k * Math.sign(way)]);
+    }
+  }
+  previous = -1;
+  for (const [bar, tonic, minor] of song.keys ?? []) {
+    if (
+      !Number.isInteger(bar) ||
+      bar <= previous ||
+      bar >= song.loopBars ||
+      !(Number.isInteger(tonic) && tonic >= 0 && tonic < 12) ||
+      typeof minor !== 'boolean'
+    )
+      throw new Error('Invalid key change');
+    previous = bar;
   }
   // Integrating 60/BPM gives a logarithm for a linear BPM ramp. Its analytic
   // inverse keeps a fractional checkpoint and live beat scheduling on one clock.
@@ -230,6 +265,16 @@ function clock(song: SongSource) {
     barSteps,
     beatAt,
     secondsAt,
+    intensity,
+    bpmAt(step: number) {
+      const part = parts.findLast((p) => p.step <= step)!;
+      return part.bpm + part.slope * (step - part.step);
+    },
+    keyAt(step: number) {
+      const change = song.keys?.findLast(([bar]) => barSteps[bar]! <= step + 1e-7);
+      if (change) return { tonic: change[1], minor: change[2] };
+      return song.markers && { tonic: song.markers.tonic, minor: song.markers.minor };
+    },
     stepAt(seconds: number) {
       const part = parts.findLast((p) => p.seconds <= seconds)!;
       const delta = (seconds - part.seconds) / scale;
@@ -246,7 +291,7 @@ const bows = new Set(['violins', 'violas', 'cellos', 'cello', 'basses']);
 function articulate(
   song: SongSource,
   notes: CompiledNote[],
-  timing: ReturnType<typeof clock>,
+  timing: Pick<CompiledSong, 'intensity' | 'barSteps' | 'lengthSteps' | 'secondsAt' | 'stepAt'>,
 ): CompiledNote[] {
   let previous = -1;
   for (const [step, depth] of song.pedal ?? []) {
@@ -266,7 +311,7 @@ function articulate(
     if (!name) return note;
     const bowed = bows.has(name) || song.channels[note.channel]!.articulation === 'bowed';
     if (!pianos.has(name) && !bowed) return note;
-    const force = song.intensity?.findLast(([step]) => step <= note.step)?.[1] ?? (dramatic ? 2 : 0);
+    const force = timing.intensity.findLast(([step]) => step <= note.step)?.[1] ?? (dramatic ? 2 : 0);
     const soft = song.articulation ? song.articulation === 'flowing' : force < 2;
     const end = note.startSeconds + note.durationSeconds;
     if (bowed) {
@@ -317,6 +362,60 @@ function articulate(
   return result;
 }
 
+/** One note without an end, for a key that is still down. */
+export function liveNote(
+  song: CompiledSong,
+  channel: number,
+  midi: number,
+  velocity: number,
+  effects: RowEffects | undefined,
+  take: number,
+): CompiledNote {
+  const def = song.channels[channel];
+  if (!def) throw new Error('Unknown channel ' + channel);
+  if (!(Number.isFinite(midi) && midi >= 0 && midi <= 127 && velocity >= 0 && velocity <= 1))
+    throw new Error('Invalid live note');
+  if (effects) {
+    validateEffects(effects);
+    for (const key of [
+      'delay',
+      'retrigger',
+      'grace',
+      'slideCents',
+      'endVolume',
+      'pitchCurve',
+      'gainCurve',
+    ] as const)
+      if (effects[key] !== undefined) throw new Error(key + ' needs a written length');
+    if (!def.sample) checkSynthEffects(effects);
+  }
+  const [note] = articulate(
+    song.source,
+    [
+      {
+        ...{ channel, midi, velocity, effects, take: effects?.take ?? take },
+        ...{ step: 0, lengthSteps: song.source.stepsPerBeat, startSeconds: 0 },
+        frequency: 440 * 2 ** ((midi - 69) / 12),
+        durationSeconds: 60 / song.source.bpm,
+      },
+    ],
+    song,
+  );
+  // The release suits the instrument. The length and the pedal belong to the player.
+  return { ...note!, durationSeconds: Infinity, holdSeconds: 0 };
+}
+
+function checkSynthEffects(effects: RowEffects) {
+  if (effects.grace || effects.legatoMs || effects.vibratoCents || effects.vibratoDelay)
+    throw Error('Grace, sample legato and per-note vibrato require a sample');
+  if (effects.pitchCurve !== undefined || effects.gainCurve !== undefined)
+    throw Error('pitchCurve and gainCurve require a sample');
+  if (effects.sample !== undefined) throw Error('Row sample requires a sampled channel');
+  if (effects.take !== undefined) throw Error('take requires a sample');
+  if (effects.releaseMs !== undefined || effects.damping !== undefined)
+    throw Error('releaseMs and damping require a sample');
+}
+
 /** Arpeggiate only the pitches and duration supplied by the author. */
 export function arpeggiate(rows: readonly SongNote[], options: SongChannel['arp']): readonly SongNote[] {
   if (!options) return rows;
@@ -361,6 +460,8 @@ export function compileSong(
   const songGain = decibelsToGain(song.masterGainDb);
   const channels: CompiledChannel[] = [];
   const notes: CompiledNote[] = [];
+  checkAutomation(song.master?.automation);
+  for (const layer of song.recording ?? []) checkAutomation(layer.automation);
   const piano = song.sharedPulse ? song.channels.find((c) => c.sample && pianos.has(c.sample)) : undefined;
   song.channels.forEach((channel, channelIndex) => {
     const atPiano = piano && channel.sample && pianos.has(channel.sample);
@@ -394,10 +495,14 @@ export function compileSong(
     ) {
       throw new Error('Invalid choke group');
     }
+    if (channel.offsetMs !== undefined && !(Math.abs(channel.offsetMs) <= 100))
+      throw new Error('Invalid offset on channel ' + channelIndex);
+    checkAutomation(channel.automation);
     let take = (channel.pan ?? 0) > 0 ? 1 : 0;
     channels.push({
       chokeGroup: channel.chokeGroup,
       ...(channel.articulation === 'ring' ? { ring: true } : {}),
+      offsetSeconds: (channel.offsetMs ?? 0) / 1000,
       sample: channel.sample,
       instrument,
       level: channel.vol * songGain,
@@ -422,18 +527,7 @@ export function compileSong(
         if (effects !== undefined) {
           if (!effects || typeof effects !== 'object' || Array.isArray(effects))
             throw new Error('Invalid note effects');
-          if (
-            !channel.sample &&
-            (effects.grace || effects.legatoMs || effects.vibratoCents || effects.vibratoDelay)
-          )
-            throw Error('Grace, sample legato and per-note vibrato require a sample');
-          if (!channel.sample && (effects.pitchCurve !== undefined || effects.gainCurve !== undefined))
-            throw Error('pitchCurve and gainCurve require a sample');
-          if (!channel.sample && effects.sample !== undefined)
-            throw Error('Row sample requires a sampled channel');
-          if (!channel.sample && effects.take !== undefined) throw Error('take requires a sample');
-          if (!channel.sample && (effects.releaseMs !== undefined || effects.damping !== undefined))
-            throw Error('releaseMs and damping require a sample');
+          if (!channel.sample) checkSynthEffects(effects);
           validateEffects(effects);
         }
         if (
@@ -557,6 +651,8 @@ export interface SequencerStartOptions {
   /** Song position (in steps) to start from. */
   readonly fromStep?: number;
   readonly loop: boolean;
+  /** Playback goes on from another place in the song, so a late part has no attack left over from before. */
+  readonly continues?: boolean;
   readonly onEnded?: () => void;
 }
 
@@ -604,9 +700,9 @@ export class Sequencer {
     this.onEnded = options.onEnded ?? null;
     this.ended = false;
     if (fromSeconds > 0) {
-      const level = song.source.intensity?.findLast(([step]) => step <= fromStep)?.[1];
+      const level = song.intensity.findLast(([step]) => step <= fromStep)?.[1];
       if (level !== undefined) this.host.setIntensity?.(level, options.at, 0.03);
-      this.resumeSustainedNotes(fromSeconds);
+      this.resumeSustainedNotes(fromSeconds, options.continues);
     }
     this.host.automate?.(options.at, fromStep);
     this.tick();
@@ -650,7 +746,7 @@ export class Sequencer {
       if (pass > 0 && Math.abs(this.cursor - passStart) < 1e-7 && this.cursor > this.startAt)
         this.host.automate?.(passStart, 0);
       const windowEnd = Math.min(limit, passStart + song.lengthSeconds);
-      for (const [step, level] of song.source.intensity ?? []) {
+      for (const [step, level] of song.intensity) {
         const at = passStart + song.secondsAt(step);
         if (at >= this.cursor && at < windowEnd) {
           this.host.setIntensity?.(
@@ -666,10 +762,13 @@ export class Sequencer {
         if (nominal >= windowEnd) break;
         if (nominal < this.startAt) continue;
         const human = humanizeNote(song, note, pass);
+        const channel = song.channels[note.channel]!;
+        // A part ahead of the grid waits for the loop point. The grid itself decides which pass a note is in.
+        const placed = channel.offsetSeconds ? Math.max(passStart, nominal + channel.offsetSeconds) : nominal;
         this.host.playVoice({
           note,
-          channel: song.channels[note.channel]!,
-          start: Math.max(this.startAt, nominal + human.offsetSeconds),
+          channel,
+          start: Math.max(this.startAt, placed + human.offsetSeconds),
           duration: note.durationSeconds,
           velocity: human.velocity,
           resumed: false,
@@ -687,11 +786,22 @@ export class Sequencer {
     }
   }
 
-  private resumeSustainedNotes(fromSeconds: number): void {
+  private resumeSustainedNotes(fromSeconds: number, continues = false): void {
     const song = this.song!;
     for (const note of song.notes) {
       if (note.startSeconds >= fromSeconds) break;
       const channel = song.source.channels[note.channel]!;
+      const compiled = song.channels[note.channel]!;
+      const started = Math.max(0, note.startSeconds + compiled.offsetSeconds);
+      if (started >= fromSeconds) {
+        // A late part still has this attack to come.
+        if (continues) continue;
+        this.host.playVoice({
+          ...{ note, channel: compiled, start: this.startAt + started - fromSeconds },
+          ...{ duration: note.durationSeconds, velocity: note.velocity, resumed: false },
+        });
+        continue;
+      }
       if (
         channel.articulation === 'short' ||
         channel.articulation === 'oneShot' ||
@@ -699,14 +809,14 @@ export class Sequencer {
         (!channel.sample && song.channels[note.channel]!.instrument.oneShot)
       )
         continue;
-      const remaining = note.startSeconds + note.durationSeconds + (note.holdSeconds ?? 0) - fromSeconds;
+      const remaining = started + note.durationSeconds + (note.holdSeconds ?? 0) - fromSeconds;
       if (remaining < RESUME_MINIMUM_SECONDS) continue;
       this.host.playVoice({
         note,
-        channel: song.channels[note.channel]!,
+        channel: compiled,
         start: this.startAt,
         duration: remaining,
-        elapsed: fromSeconds - note.startSeconds,
+        elapsed: fromSeconds - started,
         velocity: note.velocity,
         resumed: true,
       });

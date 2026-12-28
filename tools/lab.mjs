@@ -141,7 +141,7 @@ async function helpers() {
     source,
     map,
     files,
-    { live = false, from = 0, seconds = 4, loop = false, during } = {},
+    { live = false, from = 0, seconds = 4, loop = false, stretch, during } = {},
   ) => {
     const frames = Math.round(seconds * rate);
     const c = live ? new AudioContext({ sampleRate: rate }) : new OfflineAudioContext(2, frames, rate);
@@ -176,14 +176,18 @@ async function helpers() {
     deck.fadeTo(1, 0.0001, at, 1);
     const sequencer = new S.Sequencer({
       currentTime: () => c.currentTime,
-      automate: (...a) => deck.automate(...a),
+      automate(at, step) {
+        if (!stretch) return deck.automate(at, step);
+        const start = song.secondsAt(step);
+        for (let t = 0; t < seconds; t += stretch) deck.automate(at + t, song.stepAt(start + t), stretch);
+      },
       playVoice: (v) => deck.playVoice(v),
       setIntensity: (...a) => deck.setIntensity(...a),
       setInterval: (f, ms) => (live ? setInterval(f, ms) : null),
       clearInterval: (id) => clearInterval(id),
     });
     sequencer.start(song, { at, fromStep: from, loop });
-    sequencer.tick(at + seconds);
+    sequencer.tick(at + seconds + 0.2);
     await during?.({ deck, context: c, at, bank, song });
     if (live) await done;
     const out = live ? null : await c.startRendering();

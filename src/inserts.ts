@@ -1,3 +1,4 @@
+import type { Beat } from './master.js';
 import type { Insert } from './types.js';
 
 /** The ranges a high-gain amp accepts. */
@@ -20,6 +21,7 @@ export function inserts(
   chain: readonly Insert[] = [],
   params = new Map<string, AudioParam>(),
   sources: Set<AudioScheduledSourceNode>,
+  beat: Beat = { seconds: 0.5, longest: 0.5, follow: [] },
 ) {
   let output = source;
   function filter(type: BiquadFilterType, hz: number, q = 0.7, db = 0) {
@@ -76,12 +78,13 @@ export function inserts(
       bind('width', side.gain);
       output = sum;
     } else if (fx.type === 'eq' || fx.type === 'filter') {
-      const node = filter(
-        fx.type === 'eq' ? 'peaking' : 'lowpass',
-        fx.hz,
-        fx.q,
-        fx.type === 'eq' ? fx.db : 0,
-      );
+      const type =
+        fx.type === 'eq'
+          ? ({ peak: 'peaking', lowShelf: 'lowshelf', highShelf: 'highshelf' } as const)[fx.shape ?? 'peak']
+          : (fx.mode ?? 'lowpass');
+      if (!type || (fx.type === 'filter' && !['lowpass', 'highpass', 'bandpass'].includes(type)))
+        throw Error('Invalid ' + fx.type + ' type');
+      const node = filter(type, fx.hz, fx.q, fx.type === 'eq' ? fx.db : 0);
       bind('hz', node.frequency);
       bind('q', node.Q);
       if (fx.type === 'eq') bind('db', node.gain);
@@ -149,6 +152,36 @@ export function inserts(
       bind('threshold', comp.threshold);
       bind('ratio', comp.ratio);
       output = output.connect(comp);
+    } else if (fx.type === 'delay') {
+      const { beats, feedback, mix, tone = 6000 } = fx;
+      if (!(beats > 0 && beats <= 8 && feedback >= 0 && feedback <= 0.95 && mix >= 0 && mix <= 1))
+        throw Error('Invalid delay settings');
+      if (!(tone >= 200 && tone <= 20000)) throw Error('Invalid delay tone');
+      // The time is beats times the seconds of a beat, so either one can move while it plays.
+      const count = context.createConstantSource(),
+        length = context.createGain(),
+        line = context.createDelay(Math.min(179, 8 * beat.longest + 0.1));
+      count.offset.value = beats;
+      length.gain.value = beat.seconds;
+      beat.follow.push(length.gain);
+      line.delayTime.value = 0;
+      count.connect(length).connect(line.delayTime);
+      count.start();
+      sources.add(count);
+      const sum = context.createGain(),
+        again = context.createGain(),
+        wet = context.createGain();
+      again.gain.value = feedback;
+      wet.gain.value = mix;
+      output.connect(sum);
+      output = output.connect(line);
+      bind('tone', filter('lowpass', tone, -3).frequency);
+      output.connect(again).connect(line);
+      output.connect(wet).connect(sum);
+      bind('beats', count.offset);
+      bind('feedback', again.gain);
+      bind('mix', wet.gain);
+      output = sum;
     } else if (fx.type === 'highGain') {
       const { drive, input = 0, output: level = 0, bassCut = 140, tone = 6000 } = fx;
       for (const [name, value] of Object.entries({ drive, input, output: level, bassCut, tone })) {

@@ -4,6 +4,7 @@ import {
   compileSong,
   humanizeNote,
   humanizeUnit,
+  liveNote,
   noteMidi,
   Sequencer,
   type ScheduledVoice,
@@ -236,5 +237,153 @@ describe('look-ahead sequencer', () => {
     sequencer.start(compiled, { at: 0.1, loop: true });
     host.advance(9);
     expect(Math.min(...host.voices.map((voice) => voice.start))).toBeGreaterThanOrEqual(0.1);
+  });
+});
+
+describe('intensity', () => {
+  const levels = (intensity: SongSource['intensity'], more: Partial<SongSource> = {}) =>
+    compileSong(song({ intensity, ...more })).intensity;
+
+  it('keeps plain levels as they are and passes the ones between on the beat', () => {
+    expect(
+      levels([
+        [0, 0],
+        [8, 3],
+      ]),
+    ).toEqual([
+      [0, 0],
+      [8, 3],
+    ]);
+    expect(
+      levels([
+        [0, 0, 'hold'],
+        [8, 3],
+      ]),
+    ).toEqual([
+      [0, 0],
+      [8, 3],
+    ]);
+    const rise = levels([
+      [0, 0, 0],
+      [12, 3],
+    ]);
+    expect(rise[0]).toEqual([0, 0]);
+    expect(rise.at(-1)).toEqual([12, 3]);
+    for (const [step] of rise) expect(step % 4).toBe(0);
+    const passed = rise.map(([, level]) => level);
+    expect(passed).toEqual([...passed].sort((a, b) => a - b));
+    expect(passed.length).toBeGreaterThan(2);
+  });
+});
+
+describe('keys', () => {
+  const markers = { barBeats: [0, 4, 8], tonic: 9, minor: true };
+
+  it('gives the key of any step', () => {
+    const plain = compileSong(song());
+    expect(plain.keyAt(0)).toBeUndefined();
+    const marked = compileSong(song({ loopBars: 3, markers }));
+    expect(marked.keyAt(40)).toEqual({ tonic: 9, minor: true });
+    const changes = compileSong(
+      song({
+        loopBars: 3,
+        markers,
+        keys: [
+          [1, 2, false],
+          [2, 11, true],
+        ],
+      }),
+    );
+    expect([0, 15.9, 16, 31, 32, 47].map((step) => changes.keyAt(step)!.tonic)).toEqual([9, 9, 2, 2, 11, 11]);
+    expect(changes.keyAt(16)!.minor).toBe(false);
+  });
+
+  it('rejects keys out of order or out of range', () => {
+    for (const keys of [
+      [
+        [1, 2, false],
+        [1, 3, false],
+      ],
+      [[0, 12, false]],
+      [[0.5, 1, false]],
+      [[9, 1, false]],
+      [[-1, 1, true]],
+    ])
+      expect(() => compileSong(song({ loopBars: 3, markers, keys } as never))).toThrow();
+  });
+});
+
+describe('part offset', () => {
+  const run = (offsetMs: number | undefined, loop: boolean, fromStep = 0, seconds = 12) => {
+    const host = new FakeHost();
+    const source = song();
+    const compiled = compileSong({
+      ...source,
+      humanize: 1,
+      channels: source.channels.map((channel) => ({
+        ...channel,
+        ...(offsetMs !== undefined && { offsetMs }),
+      })),
+    });
+    const sequencer = new Sequencer(host);
+    sequencer.start(compiled, { at: 0, fromStep, loop });
+    host.advance(seconds);
+    sequencer.stop();
+    return host.voices;
+  };
+
+  it('moves a part without losing or doubling notes, on every pass', () => {
+    const grid = run(undefined, true);
+    for (const offset of [-100, -35, 0, 35, 100]) {
+      const moved = run(offset, true);
+      expect(moved.map((v) => v.note)).toEqual(grid.map((v) => v.note));
+      moved.forEach((voice, i) => {
+        // Only the first beat of a pass cannot be early.
+        const first = offset < 0 && voice.note.startSeconds === 0;
+        if (!first) expect(voice.start - grid[i]!.start).toBeCloseTo(offset / 1000, 9);
+        expect(voice.velocity).toBe(grid[i]!.velocity);
+      });
+    }
+  });
+
+  it('starts from a step with the late attacks that are still to come', () => {
+    // The pluck on step 3 starts at 0.75 s. Moved by 100 ms, it is still ahead at step 3.2.
+    const late = run(100, false, 3.2, 4).filter((v) => v.channel.instrument.oneShot || v.note.midi === 76);
+    expect(late[0]!.resumed).toBe(false);
+    expect(late[0]!.start).toBeCloseTo(0.05, 9);
+    const early = run(-100, false, 3.2, 4).filter((v) => v.note.midi === 76 && !v.resumed);
+    expect(early).toHaveLength(0);
+  });
+
+  it('accepts at most a tenth of a second', () => {
+    for (const offsetMs of [101, -101, NaN]) {
+      const source = song();
+      const channels = source.channels.map((channel) => ({ ...channel, offsetMs }));
+      expect(() => compileSong({ ...source, channels })).toThrow('offset');
+    }
+  });
+});
+
+describe('live notes', () => {
+  const compiled = compileSong(song());
+
+  it('has no end, and the length of its own articulation is not written', () => {
+    const note = liveNote(compiled, 0, 60, 0.7, { pan: -0.5 }, 3);
+    expect(note).toMatchObject({ midi: 60, velocity: 0.7, durationSeconds: Infinity, holdSeconds: 0 });
+    expect(note.frequency).toBeCloseTo(261.6256, 3);
+  });
+
+  it('rejects what needs a written length, and anything out of range', () => {
+    for (const effects of [
+      { delay: 1 },
+      { retrigger: 2 },
+      { slideCents: 100 },
+      { gainCurve: [[0, 1]] },
+      { pan: 2 },
+    ])
+      expect(() => liveNote(compiled, 0, 60, 0.7, effects as never, 1)).toThrow();
+    expect(() => liveNote(compiled, 5, 60, 0.7, undefined, 1)).toThrow('Unknown channel');
+    expect(() => liveNote(compiled, 0, 128, 0.7, undefined, 1)).toThrow();
+    expect(() => liveNote(compiled, 0, 60, 1.1, undefined, 1)).toThrow();
   });
 });
