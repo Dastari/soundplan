@@ -64,6 +64,22 @@
           },
           "description": "Notes sharing a row share one timing gesture. Piano hands also share a seat and sends."
         },
+        "master": {
+          "type": "object",
+          "properties": {
+            "inserts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Insert"
+              }
+            },
+            "automation": {
+              "$ref": "#/definitions/Automation"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The whole mix with its reverb and echo, before the limiter. Automation also takes `volume`."
+        },
         "sharedPulse": {
           "type": "boolean"
         },
@@ -184,6 +200,32 @@
           },
           "description": "Zero-based bar, numerator and denominator. BPM always counts quarters."
         },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "items": [
+              {
+                "type": "integer",
+                "title": "bar",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "title": "tonic",
+                "minimum": 0,
+                "maximum": 11
+              },
+              {
+                "type": "boolean",
+                "title": "minor"
+              }
+            ],
+            "maxItems": 3
+          },
+          "description": "Key changes by zero-based bar, with the tonic as a pitch class. `markers` holds the key before them."
+        },
         "intensity": {
           "type": "array",
           "items": {
@@ -197,11 +239,15 @@
               {
                 "type": "number",
                 "title": "level"
+              },
+              {
+                "$ref": "#/definitions/Shape",
+                "title": "shape"
               }
             ],
-            "maxItems": 2
+            "maxItems": 3
           },
-          "description": "Optional conductor track for auditions. Live games can drive the same deck gains."
+          "description": "Optional conductor track for auditions. Live games can drive the same deck gains. With a number as its shape, a point passes the levels in between on the beat."
         },
         "name": {
           "type": "string"
@@ -309,25 +355,7 @@
           }
         },
         "automation": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "array",
-            "items": {
-              "type": "array",
-              "minItems": 2,
-              "items": [
-                {
-                  "type": "number",
-                  "title": "step"
-                },
-                {
-                  "type": "number",
-                  "title": "value"
-                }
-              ],
-              "maxItems": 2
-            }
-          }
+          "$ref": "#/definitions/Automation"
         },
         "clips": {
           "type": "array",
@@ -381,6 +409,14 @@
             },
             "q": {
               "type": "number"
+            },
+            "shape": {
+              "type": "string",
+              "enum": [
+                "peak",
+                "lowShelf",
+                "highShelf"
+              ]
             }
           },
           "required": [
@@ -408,11 +444,60 @@
             },
             "rate": {
               "type": "number"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lowpass",
+                "highpass",
+                "bandpass"
+              ]
             }
           },
           "required": [
             "type",
             "hz"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "delay",
+              "description": "An echo on the tempo, for one part."
+            },
+            "beats": {
+              "type": "number",
+              "description": "Time between repeats in quarter notes.",
+              "exclusiveMinimum": 0,
+              "maximum": 8
+            },
+            "feedback": {
+              "type": "number",
+              "description": "Level of each repeat against the one before, 0 to 0.95.",
+              "minimum": 0,
+              "maximum": 0.95
+            },
+            "mix": {
+              "type": "number",
+              "description": "Level of the echo beside the dry signal.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "tone": {
+              "type": "number",
+              "description": "Low-pass on every repeat in Hz (default 6000).",
+              "minimum": 200,
+              "maximum": 20000
+            }
+          },
+          "required": [
+            "type",
+            "beats",
+            "feedback",
+            "mix"
           ],
           "additionalProperties": false
         },
@@ -595,6 +680,48 @@
           "additionalProperties": false
         }
       ]
+    },
+    "Automation": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/AutomationPoint"
+        }
+      }
+    },
+    "AutomationPoint": {
+      "type": "array",
+      "minItems": 2,
+      "items": [
+        {
+          "type": "number",
+          "title": "step"
+        },
+        {
+          "type": "number",
+          "title": "value"
+        },
+        {
+          "$ref": "#/definitions/Shape",
+          "title": "shape"
+        }
+      ],
+      "maxItems": 3
+    },
+    "Shape": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "hold"
+        },
+        {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        }
+      ],
+      "description": "The way to the next point. `'hold'` keeps the value and then jumps. A number from -1 to 1 bends the line: above zero most of the change comes late, below zero early. Zero is straight."
     },
     "PhraseClip": {
       "type": "object",
@@ -883,25 +1010,13 @@
           "type": "string"
         },
         "automation": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "array",
-            "items": {
-              "type": "array",
-              "minItems": 2,
-              "items": [
-                {
-                  "type": "number",
-                  "title": "step"
-                },
-                {
-                  "type": "number",
-                  "title": "value"
-                }
-              ],
-              "maxItems": 2
-            }
-          }
+          "$ref": "#/definitions/Automation"
+        },
+        "offsetMs": {
+          "type": "number",
+          "description": "Moves the whole part, -100 to 100 ms, after swing and before the humanised timing.",
+          "minimum": -100,
+          "maximum": 100
         },
         "pan": {
           "type": "number",
@@ -1322,9 +1437,13 @@
                 "title": "signedCents",
                 "minimum": -1200,
                 "maximum": 1200
+              },
+              {
+                "$ref": "#/definitions/Shape",
+                "title": "shape"
               }
             ],
-            "maxItems": 2
+            "maxItems": 3
           },
           "description": "Signed cents relative to the corrected sample. Offsets are local steps.",
           "minItems": 1
@@ -1344,9 +1463,13 @@
                 "type": "number",
                 "title": "multiplier",
                 "minimum": 0
+              },
+              {
+                "$ref": "#/definitions/Shape",
+                "title": "shape"
               }
             ],
-            "maxItems": 2
+            "maxItems": 3
           },
           "description": "Per-voice multiplier after the normal envelope.",
           "minItems": 1

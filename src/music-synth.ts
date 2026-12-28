@@ -1,8 +1,10 @@
+import { automate } from './curves.js';
 import { inserts } from './inserts.js';
-import type { CompiledChannel, CompiledSong, ScheduledVoice } from './sequencer.js';
+import { beatOf, followBeat, Master, type Beat, type Stage } from './master.js';
+import { liveNote, type CompiledChannel, type CompiledSong, type ScheduledVoice } from './sequencer.js';
 import { SampleBank } from './sample-bank.js';
-import type { Instrument } from './types.js';
-import { seatVoice, type Place } from './voice.js';
+import type { Instrument, RowEffects } from './types.js';
+import { seatVoice, SILENT, touch, type LiveVoice, type Place } from './voice.js';
 
 /**
  * Web Audio rendering for tracker songs: a shared effects mixer (hall reverb,
@@ -79,6 +81,8 @@ export interface MusicMixerInputs {
 export class MusicMixer {
   readonly inputs: MusicMixerInputs;
   readonly noise: AudioBuffer;
+  /** Where the chains of the songs take their turns. */
+  readonly master: Master;
   private readonly reverbReturn: GainNode;
   private readonly delayLeft: DelayNode;
   private readonly delayRight: DelayNode;
@@ -160,7 +164,7 @@ export class MusicMixer {
     delayReturn.connect(echoSpace).connect(reverbIn);
 
     if (master === 'flat') {
-      bus.connect(destination);
+      this.master = new Master(context, bus, destination);
     } else {
       // Tame saw fizz, then glue the mix with slow, gentle compression.
       const air = context.createBiquadFilter();
@@ -180,7 +184,8 @@ export class MusicMixer {
       glue.release.value = 0.3;
       const makeup = context.createGain();
       makeup.gain.value = 1.2;
-      bus.connect(rumble).connect(air).connect(glue).connect(makeup).connect(destination);
+      bus.connect(rumble).connect(air).connect(glue).connect(makeup);
+      this.master = new Master(context, makeup, destination);
     }
 
     this.inputs = { dry, reverb: reverbIn, chorus: chorusIn, delay: delayIn };
@@ -240,6 +245,10 @@ export class MusicDeck {
   private readonly strips: readonly ChannelStrip[];
   private readonly sources = new Set<AudioScheduledSourceNode>();
   private disposed = false;
+  /** Live notes go round the takes of their channel, as written ones do. */
+  private readonly takes = new Map<number, number>();
+  private readonly beat: Beat;
+  private readonly stage: Stage | undefined;
   private readonly ducks: { gain: AudioParam; trigger: number; depth: number }[] = [];
 
   constructor(
@@ -248,6 +257,8 @@ export class MusicDeck {
   ) {
     const context = mixer.context;
     const { dry, reverb, chorus, delay } = mixer.inputs;
+    const beat = (this.beat = beatOf(song));
+    this.stage = mixer.master.stage(song);
     const fades = [dry, reverb, chorus, delay].map((destination) => {
       const fade = context.createGain();
       fade.gain.value = 0;
@@ -261,7 +272,7 @@ export class MusicDeck {
       const input = context.createGain(),
         gate = context.createGain();
       input.gain.value = def.gain;
-      inserts(context, input, def.inserts, undefined, this.sources).connect(gate).connect(dryFade);
+      inserts(context, input, def.inserts, undefined, this.sources, beat).connect(gate).connect(dryFade);
       if (def.duckBy !== undefined)
         this.ducks.push({ gain: gate.gain, trigger: def.duckBy, depth: def.depth ?? 0.4 });
       buses.set(name, input);
@@ -288,7 +299,7 @@ export class MusicDeck {
         ['volume', volume.gain],
         ['pan', position],
       ]);
-      const main = inserts(context, input, def.inserts, params, this.sources);
+      const main = inserts(context, input, def.inserts, params, this.sources, beat);
       if (def.parallel) {
         const { mix, inserts: chain } = def.parallel;
         if (!(Number.isFinite(mix) && mix >= 0 && mix <= 1)) throw Error('Invalid parallel mix');
@@ -297,7 +308,7 @@ export class MusicDeck {
         dry.gain.value = 1 - mix;
         wet.gain.value = mix;
         main.connect(dry).connect(volume);
-        inserts(context, input, chain, undefined, this.sources).connect(wet).connect(volume);
+        inserts(context, input, chain, undefined, this.sources, beat).connect(wet).connect(volume);
       } else main.connect(volume);
       volume
         .connect(monitor)
@@ -334,27 +345,18 @@ export class MusicDeck {
     this.tap(index).gain.setTargetAtTime(enabled ? 1 : 0, this.mixer.context.currentTime, 0.006);
   }
   automate(at: number, fromStep = 0) {
-    this.strips.forEach(({ params }, i) => {
-      for (const [name, points] of Object.entries(this.song.source.channels[i]!.automation ?? {})) {
-        const param = params.get(name);
-        if (!param) throw Error('Unknown automation ' + name + ' on channel ' + i);
-        const start = this.song.secondsAt(fromStep);
-        const prior = points.findLast(([step]) => step <= fromStep);
-        const next = points.find(([step]) => step > fromStep);
-        let value = prior?.[1] ?? param.value;
-        if (prior && next)
-          value +=
-            ((next[1] - prior[1]) * (start - this.song.secondsAt(prior[0]))) /
-            (this.song.secondsAt(next[0]) - this.song.secondsAt(prior[0]));
-        param.setValueAtTime(value, at);
-        for (const [step, v] of points)
-          if (step > fromStep) param.linearRampToValueAtTime(v, at + this.song.secondsAt(step) - start);
-      }
-    });
+    const { song } = this;
+    const from = song.secondsAt(fromStep);
+    this.strips.forEach(({ params }, i) =>
+      automate(params, song.source.channels[i]!.automation, song, from, at, Infinity, ' on channel ' + i),
+    );
+    followBeat(this.beat, song, from, at);
+    this.stage?.schedule(from, at);
   }
 
   /** Ramp the whole deck (dry and effect sends) to `value` over `seconds` starting at `at`. */
   fadeTo(value: number, seconds: number, at = this.mixer.context.currentTime, from?: number): void {
+    if (value > 0) this.mixer.master.lead(this.stage, at, seconds);
     for (const fade of this.fades) {
       fade.gain.cancelScheduledValues(at);
       fade.gain.setValueAtTime(from ?? fade.gain.value, at);
@@ -372,7 +374,34 @@ export class MusicDeck {
     });
   }
 
-  playVoice(voice: ScheduledVoice): void {
+  /**
+   * Play a note that sounds until `off`, through the strip of a channel. Call `bank.prepareLive` with
+   * the instrument first. Effects that need a written length are not accepted.
+   */
+  noteOn(
+    channel: number,
+    midi: number,
+    velocity = 0.8,
+    effects?: RowEffects,
+    at = this.mixer.context.currentTime,
+  ): LiveVoice {
+    const take = (this.takes.get(channel) ?? 0) + 1;
+    const note = liveNote(this.song, channel, midi, velocity, effects, take);
+    this.takes.set(channel, take);
+    const voice = {
+      ...{ note, channel: this.song.channels[channel]!, velocity },
+      ...{ start: at, duration: Infinity, resumed: false },
+    };
+    const live = this.playVoice(voice) ?? SILENT;
+    return {
+      bend: (...args) => this.disposed || live.bend(...args),
+      level: (...args) => this.disposed || live.level(...args),
+      off: (...args) => this.disposed || live.off(...args),
+    };
+  }
+
+  /** Schedule a voice. One with an endless duration returns its controls. */
+  playVoice(voice: ScheduledVoice): LiveVoice | void {
     if (this.disposed) return;
     const index = this.song.channels.indexOf(voice.channel);
     const strip = this.strips[index];
@@ -383,10 +412,20 @@ export class MusicDeck {
         d.gain.setTargetAtTime(1, voice.start + 0.055, 0.09);
       }
     if (voice.channel.sample) {
-      this.mixer.samples.play(this.mixer.context, voice, strip.input, this.sources, strip.place);
+      const { samples, context } = this.mixer;
+      if (voice.duration === Infinity)
+        return samples.hold(context, voice, strip.input, this.sources, strip.place);
+      samples.play(context, voice, strip.input, this.sources, strip.place);
       return;
     }
-    playInstrumentVoice(this.mixer.context, this.mixer.noise, voice.channel, voice, strip, this.sources);
+    return playInstrumentVoice(
+      this.mixer.context,
+      this.mixer.noise,
+      voice.channel,
+      voice,
+      strip,
+      this.sources,
+    );
   }
 
   /** Stop every voice and release the deck's nodes. */
@@ -400,6 +439,7 @@ export class MusicDeck {
         /* Already ended. */
       }
     }
+    this.mixer.master.drop(this.stage);
     this.mixer.samples.release(this.sources);
     this.sources.clear();
     for (const strip of this.strips) {
@@ -469,7 +509,8 @@ export function playInstrumentVoice(
   voice: ScheduledVoice,
   strip: { readonly input: AudioNode; readonly place?: Place; readonly lfo: OscillatorNode | null },
   sources: Set<AudioScheduledSourceNode>,
-): void {
+): LiveVoice | void {
+  const live = voice.duration === Infinity;
   const instrument: Instrument = channel.instrument;
   const { amp, filter: filterSpec } = instrument;
   const start = voice.start;
@@ -488,7 +529,11 @@ export function playInstrumentVoice(
   output.gain.linearRampToValueAtTime(attackPeak, attackEnd);
   if (heldUntil > attackEnd)
     output.gain.setTargetAtTime(peak * amp.sustain, attackEnd, Math.max(0.001, amp.decay / 4));
-  output.gain.setTargetAtTime(0, heldUntil, Math.max(0.001, amp.release / 4));
+  const fall = (at: number) => output.gain.setTargetAtTime(0, at, Math.max(0.001, amp.release / 4));
+  if (heldUntil < Infinity) fall(heldUntil);
+  const hand = live ? touch(context, start, sources) : undefined;
+  if (hand) output.connect(hand.output);
+  const sound = hand?.output ?? output;
   const fx = voice.note.effects;
   const seat = fx?.pan ? (strip.place ?? seatVoice(context, strip.input))(fx.pan) : undefined;
   const destination = seat?.input ?? strip.input;
@@ -496,8 +541,8 @@ export function playInstrumentVoice(
     const expression = context.createGain();
     expression.gain.setValueAtTime(1, start);
     expression.gain.linearRampToValueAtTime(fx.endVolume, heldUntil);
-    output.connect(expression).connect(destination);
-  } else output.connect(destination);
+    sound.connect(expression).connect(destination);
+  } else sound.connect(destination);
 
   const filter = context.createBiquadFilter();
   filter.type = filterSpec.type;
@@ -527,7 +572,7 @@ export function playInstrumentVoice(
 
   const layers = instrument.oscillators;
   const totalGain = layers.reduce((sum, layer) => sum + (layer.gain ?? 1), 0) || 1;
-  const voiceSources: AudioScheduledSourceNode[] = [];
+  const voiceSources: AudioScheduledSourceNode[] = hand ? [hand.cents] : [];
   if (filterSpec.lfo) {
     const lfo = context.createOscillator(),
       amount = context.createGain();
@@ -565,6 +610,7 @@ export function playInstrumentVoice(
         oscillator.detune.linearRampToValueAtTime(tuning, start + Math.min(0.33, voice.duration * 0.43));
       if (fx?.slideCents) oscillator.detune.linearRampToValueAtTime(tuning + fx.slideCents, heldUntil);
       if (vibrato) vibrato.connect(oscillator.detune);
+      hand?.cents.connect(oscillator.detune);
       const gain = context.createGain();
       const level = (layer.gain ?? 1) / totalGain;
       gain.gain.setValueAtTime(level, start);
@@ -577,6 +623,7 @@ export function playInstrumentVoice(
         index.gain.setValueAtTime(layer.fm.index * modHz * velocity, start);
         index.gain.setTargetAtTime(0, start, layer.fm.decay / 3);
         mod.connect(index).connect(oscillator.frequency);
+        hand?.cents.connect(mod.detune);
         mod.start(start);
         voiceSources.push(mod);
       }
@@ -586,7 +633,8 @@ export function playInstrumentVoice(
           rate = clamp(layer.scanHz ?? 0.25, 0.01, 10);
         const step = 1 / (rate * n);
         scan.gain.setValueAtTime(frame === 0 ? 1 : 0, start);
-        for (let k = 1; k <= Math.ceil((stopAt - start) / step); k++)
+        // A key held for longer than a minute stays on its last frame.
+        for (let k = 1; k <= Math.ceil(Math.min(60, stopAt - start) / step); k++)
           scan.gain.linearRampToValueAtTime(k % n === frame ? 1 : 0, start + k * step);
         oscillator.connect(scan).connect(gain);
       } else oscillator.connect(gain);
@@ -622,7 +670,7 @@ export function playInstrumentVoice(
   }
 
   for (const source of voiceSources) {
-    source.stop(stopAt);
+    if (stopAt < Infinity) source.stop(stopAt);
     sources.add(source);
   }
   const last = voiceSources.at(-1);
@@ -639,8 +687,26 @@ export function playInstrumentVoice(
         }
       }
       output.disconnect();
+      hand?.output.disconnect();
       seat?.leave();
     },
     { once: true },
   );
+  if (!hand) return;
+  let down = heldUntil === Infinity;
+  return {
+    bend: hand.bend,
+    level: hand.level,
+    off(at = context.currentTime) {
+      if (!down) return;
+      down = false;
+      const t = Math.max(start + 0.001, at);
+      if (t < attackEnd) {
+        output.gain.cancelScheduledValues(t);
+        output.gain.linearRampToValueAtTime((peak * (t - start)) / attack, t);
+      }
+      fall(t);
+      for (const source of voiceSources) source.stop(t + amp.release * 1.6 + 0.05);
+    },
+  };
 }

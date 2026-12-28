@@ -116,6 +116,14 @@ export interface InstrumentOverrides {
   readonly humanize?: Partial<Instrument['humanize']>;
 }
 
+/**
+ * The way to the next point. `'hold'` keeps the value and then jumps. A number from -1 to 1 bends the
+ * line: above zero most of the change comes late, below zero early. Zero is straight.
+ */
+export type Shape = 'hold' | number;
+export type AutomationPoint = readonly [step: number, value: number, shape?: Shape];
+export type Automation = Record<string, readonly AutomationPoint[]>;
+
 /** `[step, note, lengthInSteps, velocity?]`; velocity is 0–1 and defaults to 0.8. */
 export interface RowEffects {
   /** Select an alternate sample instrument on this row. Routing and timing stay on the channel. */
@@ -134,9 +142,9 @@ export interface RowEffects {
   readonly legatoMs?: number;
   readonly slideCents?: number;
   /** Signed cents relative to the corrected sample. Offsets are local steps. */
-  readonly pitchCurve?: readonly (readonly [offsetSteps: number, signedCents: number])[];
+  readonly pitchCurve?: readonly (readonly [offsetSteps: number, signedCents: number, shape?: Shape])[];
   /** Per-voice multiplier after the normal envelope. */
-  readonly gainCurve?: readonly (readonly [offsetSteps: number, multiplier: number])[];
+  readonly gainCurve?: readonly (readonly [offsetSteps: number, multiplier: number, shape?: Shape])[];
   readonly vibratoCents?: number;
   /** Gain multiplier at note off. */
   readonly endVolume?: number;
@@ -193,7 +201,9 @@ export interface SongChannel {
   /** Blend a second insert chain from the same channel input, before volume, pan and sends. */
   readonly parallel?: { readonly mix: number; readonly inserts: readonly Insert[] };
   readonly bus?: string;
-  readonly automation?: Record<string, readonly (readonly [step: number, value: number])[]>;
+  readonly automation?: Automation;
+  /** Moves the whole part, -100 to 100 ms, after swing and before the humanised timing. */
+  readonly offsetMs?: number;
   /** Stereo position -1 … 1; defaults to the patch pan. */
   readonly pan?: number;
   /** Per-channel send levels; default to the patch sends. */
@@ -226,6 +236,8 @@ export interface SongSource {
       depth?: number;
     }
   >;
+  /** The whole mix with its reverb and echo, before the limiter. Automation also takes `volume`. */
+  readonly master?: { readonly inserts?: readonly Insert[]; readonly automation?: Automation };
   readonly sharedPulse?: boolean;
   readonly kind?: 'theme' | 'piece' | 'combat' | 'sting';
   /** Repedal at each event even if the depth repeats. Default is one pedal per quiet bar. */
@@ -242,8 +254,13 @@ export interface SongSource {
   readonly tempo?: readonly (readonly [step: number, bpm: number, curve?: 'linear'])[];
   /** Zero-based bar, numerator and denominator. BPM always counts quarters. */
   readonly meter?: readonly (readonly [bar: number, beats: number, unit: number])[];
-  /** Optional conductor track for auditions. Live games can drive the same deck gains. */
-  readonly intensity?: readonly (readonly [step: number, level: number])[];
+  /** Key changes by zero-based bar, with the tonic as a pitch class. `markers` holds the key before them. */
+  readonly keys?: readonly (readonly [bar: number, tonic: number, minor: boolean])[];
+  /**
+   * Optional conductor track for auditions. Live games can drive the same deck gains.
+   * With a number as its shape, a point passes the levels in between on the beat.
+   */
+  readonly intensity?: readonly (readonly [step: number, level: number, shape?: Shape])[];
   readonly name: string;
   readonly bpm: number;
   readonly swing: number;
@@ -261,8 +278,27 @@ export interface SongSource {
 
 export type Insert =
   | { type: 'width'; width: number }
-  | { type: 'eq'; hz: number; db: number; q?: number }
-  | { type: 'filter'; hz: number; q?: number; depth?: number; rate?: number }
+  | { type: 'eq'; hz: number; db: number; q?: number; shape?: 'peak' | 'lowShelf' | 'highShelf' }
+  | {
+      type: 'filter';
+      hz: number;
+      q?: number;
+      depth?: number;
+      rate?: number;
+      mode?: 'lowpass' | 'highpass' | 'bandpass';
+    }
+  | {
+      /** An echo on the tempo, for one part. */
+      type: 'delay';
+      /** Time between repeats in quarter notes. */
+      beats: number;
+      /** Level of each repeat against the one before, 0 to 0.95. */
+      feedback: number;
+      /** Level of the echo beside the dry signal. */
+      mix: number;
+      /** Low-pass on every repeat in Hz (default 6000). */
+      tone?: number;
+    }
   | { type: 'saturation' | 'amp'; drive: number; tone?: number }
   | {
       /** Two saturating stages for a clean guitar signal. Put a cabinet after it. */
@@ -327,6 +363,6 @@ export interface PhraseLayer {
   pan?: number;
   gain?: number;
   inserts?: readonly Insert[];
-  automation?: Record<string, readonly (readonly [step: number, value: number])[]>;
+  automation?: Automation;
   clips: readonly PhraseClip[];
 }

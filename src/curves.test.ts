@@ -64,3 +64,35 @@ it('rejects ambiguous and malformed controls before sample loading', () => {
   ] as RowEffects[])
     expect(() => compileSong(probe(fx))).toThrow(/Curve/);
 });
+
+it('bends and holds the curves of a note', () => {
+  const bent = (u: number) => Math.expm1(3 * u) / Math.expm1(3);
+  const song = compileSong(
+    probe({
+      gainCurve: [
+        [0, 0.2, 'hold'],
+        [40, 1, 0.6],
+        [120, 0.5],
+      ],
+      pitchCurve: [[142, 200, -1]],
+    }),
+  );
+  const { gain } = song.notes[0]!.curves!;
+  expect(valueAt(gain!, song.secondsAt(39.9))).toBe(0.2);
+  expect(valueAt(gain!, song.secondsAt(41))).toBeCloseTo(1, 2);
+  // The tempo jumps and rises inside this segment. Its shape stays even in steps.
+  for (const step of [50, 80, 110])
+    expect(valueAt(gain!, song.secondsAt(step))).toBeCloseTo(1 - 0.5 * bent((step - 40) / 80), 2);
+  expect(valueAt(gain!, song.secondsAt(140))).toBe(0.5);
+  for (const shape of ['step', 1.1, NaN] as never[])
+    expect(() =>
+      compileSong(
+        probe({
+          gainCurve: [
+            [0, 1, shape],
+            [9, 0],
+          ],
+        }),
+      ),
+    ).toThrow();
+});

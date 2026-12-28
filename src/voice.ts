@@ -2,6 +2,37 @@ import type { Curve } from './curves.js';
 import type { sampleZone, Zone } from './sample-bank.js';
 import type { CompiledNote } from './sequencer.js';
 
+/** A note that sounds until its key comes up. All changes are smoothed. Times default to now. */
+export interface LiveVoice {
+  /** Cents from the pitch that was played. */
+  bend(cents: number, at?: number): void;
+  /** Multiplier on the level of this note. */
+  level(multiplier: number, at?: number): void;
+  /** Key up. The note ends as a written one does, with the release and the lift of its instrument. */
+  off(at?: number): void;
+}
+export const SILENT: LiveVoice = { bend() {}, level() {}, off() {} };
+
+/** The nodes that a player's hand moves while a note sounds. */
+export function touch(context: BaseAudioContext, start: number, sources: Set<AudioScheduledSourceNode>) {
+  const cents = context.createConstantSource(),
+    level = context.createGain();
+  cents.offset.value = 0;
+  cents.start(start);
+  sources.add(cents);
+  cents.onended = () => sources.delete(cents);
+  const glide = (param: AudioParam, value: number, at = context.currentTime) => {
+    if (!Number.isFinite(value)) throw Error('Invalid live control');
+    param.setTargetAtTime(value, Math.max(start, at), 0.012);
+  };
+  return {
+    cents,
+    output: level,
+    bend: (value: number, at?: number) => glide(cents.offset, value, at),
+    level: (value: number, at?: number) => glide(level.gain, Math.max(0, value), at),
+  };
+}
+
 /** Seconds of fade after the gate. The row decides, then the take, the phrasing and the instrument. */
 export function releaseSeconds(zone: ReturnType<typeof sampleZone>, note: CompiledNote) {
   const row = note.effects?.releaseMs;

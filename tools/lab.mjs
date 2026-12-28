@@ -183,7 +183,7 @@ async function helpers() {
       clearInterval: (id) => clearInterval(id),
     });
     sequencer.start(song, { at, fromStep: from, loop });
-    sequencer.tick(at + seconds);
+    sequencer.tick(at + seconds + 0.2);
     await during?.({ deck, context: c, at, bank, song });
     if (live) await done;
     const out = live ? null : await c.startRendering();

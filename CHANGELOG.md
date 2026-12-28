@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.19.0
+
+- Shape `eq` as a low or high shelf, switch `filter` to high-pass or band-pass, and give one part its own echo on the tempo with the `delay` insert (#33).
+- Put inserts and automation on the whole mix with `master`. The chain runs on decks, in the player and in the render tool, and changes hands over a fade (#34).
+- Move a part ahead of or behind the grid with `offsetMs` on its channel (#35).
+- Hold or bend the line between two points of automation, `intensity`, `pitchCurve` or `gainCurve` with a third value (#37).
+- Write key changes with `keys`. `song.keyAt(step)` and `player.keyAt(at)` give the key where a song is left (#38).
+- Play notes without a written end with `deck.noteOn`. Bend them, change their level and let go (#39).
+- Render to MP3 by naming the output `mix.mp3`, with `--bitrate` (#40).
+- Existing scores sound the same.
+
 ## 0.18.0
 
 - Keep a drum kit in one instrument. Every zone can have its own `gain`, `pan` and `chokeGroup` (#31).

@@ -191,7 +191,9 @@ describe('music synth graph', () => {
       const dry = mixer.inputs.dry as unknown as FakeNode;
       const bus = dry.connections[0] as FakeNode;
       expect(bus.connections).toHaveLength(1);
-      if (master === 'flat') expect(bus.connections[0]).toBe(destination);
+      // Only the gain that hands over to the master chain of a song stays in between.
+      if (master === 'flat')
+        expect(bus.connections[0]).toMatchObject({ gain: { value: 1 }, connections: [destination] });
       else expect(bus.connections[0]).toMatchObject({ type: 'highpass', frequency: { value: 45 } });
       mixer.dispose();
     }
