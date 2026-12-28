@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createReverbImpulse, MusicMixer } from './music-synth.js';
 import { PATCHES } from './patches.js';
 import { compileSong, Sequencer, type ScheduledVoice } from './sequencer.js';
-import type { PatchName, SongSource } from './types.js';
+import type { PatchName, RowEffects, SongSource } from './types.js';
 
 /**
  * Minimal strict stand-in for BaseAudioContext. It rejects the inputs real browsers
@@ -195,6 +195,40 @@ describe('music synth graph', () => {
       else expect(bus.connections[0]).toMatchObject({ type: 'highpass', frequency: { value: 45 } });
       mixer.dispose();
     }
+  });
+  it('gives a stereo node only to notes with a place of their own', () => {
+    const panners = (effects: RowEffects | undefined, ...pans: number[]) => {
+      const context = new FakeContext();
+      let count = 0;
+      const create = context.createStereoPanner.bind(context);
+      context.createStereoPanner = () => (count++, create());
+      const mixer = new MusicMixer(
+        context as unknown as BaseAudioContext,
+        new FakeNode() as unknown as AudioNode,
+      );
+      const song = compileSong({
+        ...everyPatchSong(),
+        channels: [{ patch: 'flute', vol: 0.5, patterns: ['P'] }],
+        patterns: {
+          P: {
+            steps: 32,
+            notes: [[0, 'C4', 4, 1, effects], ...pans.map((pan) => [8, 'E4', 4, 1, { pan }] as const)],
+          },
+        },
+      });
+      const deck = mixer.createDeck(song);
+      const before = count;
+      for (const note of song.notes)
+        deck.playVoice({
+          ...{ note, channel: song.channels[0]!, start: note.startSeconds },
+          ...{ duration: note.durationSeconds, velocity: 1, resumed: false },
+        });
+      return count - before;
+    };
+    expect(panners(undefined)).toBe(0);
+    expect(panners({ pan: 0 })).toBe(0);
+    expect(panners(undefined, 0.5)).toBe(1);
+    expect(panners({ pan: -1 }, 0.5, 1)).toBe(3);
   });
   it('builds a deterministic stereo hall impulse', () => {
     const context = new FakeContext();

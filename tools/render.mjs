@@ -80,12 +80,7 @@ try {
           } = await import('/dist/index.js');
           const song = compileSong(score);
           const encounter = demo && score.name === '19-riff-combat';
-          const rate = 48000,
-            frames = Math.round(
-              (demo && !encounter ? 90 : phrases ? song.lengthSeconds * passes : song.lengthSeconds + 4) *
-                rate,
-            );
-          const context = new OfflineAudioContext(2, frames, rate);
+          const rate = 48000;
           const reader = packed
             ? packedSamples(
                 await (await fetch('/samples.bin')).arrayBuffer(),
@@ -93,6 +88,14 @@ try {
               )
             : undefined;
           const bank = new SampleBank(map, undefined, reader);
+          // Leave room for the effects, and for cymbals that ring on after the last bar.
+          const ring = phrases ? 0 : await bank.tail(new OfflineAudioContext(2, 1, rate), song);
+          const tail = Math.max(4, ring && ring + 1);
+          const frames = Math.round(
+            (demo && !encounter ? 90 : phrases ? song.lengthSeconds * passes : song.lengthSeconds + tail) *
+              rate,
+          );
+          const context = new OfflineAudioContext(2, frames, rate);
           const output = await protectOutput(context, context.destination);
           const checkpoints = [];
           let peakBankBytes = 0;

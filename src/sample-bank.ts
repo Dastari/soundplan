@@ -1,10 +1,19 @@
-import { scheduleCurve, sourceSeconds } from './curves.js';
+import { scheduleCurve, secondsUntil, sourceSeconds } from './curves.js';
 import { decodeClip } from './decode.js';
 import type { CompiledNote, CompiledSong, ScheduledVoice } from './sequencer.js';
+import { damp, entrySeconds, gatePitch, releaseSeconds, seatVoice, voicePan, type Place } from './voice.js';
 
 export interface Zone {
   /** Skip gate-length diagnostics for intentional decays. */
   oneShot?: boolean;
+  /** Play the recording to its end, past the written length of the note. */
+  ring?: boolean;
+  /** Level of this recording (default 1). */
+  gain?: number;
+  /** Stereo position added to the channel's, -1 (left) to 1 (right). */
+  pan?: number;
+  /** Cuts only voices of the same group on the same channel. Takes over from the channel's group. */
+  chokeGroup?: number;
   releaseSample?: { instrument: string; gain: number };
   file: string;
   root: number;
@@ -19,7 +28,7 @@ export interface Zone {
 }
 export type InstrumentMap = Record<
   string,
-  { oneShot?: boolean; alias?: string; zones?: Zone[]; attack: number; release: number }
+  { oneShot?: boolean; ring?: boolean; alias?: string; zones?: Zone[]; attack: number; release: number }
 >;
 
 export function sampleZone(map: InstrumentMap, name: string, midi: number, velocity: number, take = 1) {
@@ -39,9 +48,15 @@ export function sampleZone(map: InstrumentMap, name: string, midi: number, veloc
   const zone = takes[(take - 1) % takes.length]!;
   for (const time of [zone.attack, zone.release])
     if (time !== undefined && (!Number.isFinite(time) || time < 0)) throw Error('Invalid zone envelope');
+  if (zone.gain !== undefined && !(Number.isFinite(zone.gain) && zone.gain >= 0))
+    throw Error('Invalid zone gain');
+  if (zone.pan !== undefined && !(Math.abs(zone.pan) <= 1)) throw Error('Invalid zone pan');
+  if (zone.chokeGroup !== undefined && !(Number.isSafeInteger(zone.chokeGroup) && zone.chokeGroup > 0))
+    throw Error('Invalid zone choke group');
   return {
     ...zone,
     offset: zone.offset ?? 0,
+    ring: zone.ring ?? def.ring ?? map[def.alias ?? name]!.ring ?? false,
     instrument: {
       attack: zone.attack ?? def.attack,
       release: zone.release ?? def.release,
@@ -63,7 +78,7 @@ export class SampleBank {
   private running = 0;
   private readonly lengths = new Map<string, number>();
   private voices: {
-    group: number | undefined;
+    group: number | string | undefined;
     owner: Set<AudioScheduledSourceNode>;
     end: number;
     stop: number;
@@ -109,6 +124,32 @@ export class SampleBank {
     }
     return needed;
   }
+  /** Seconds that ringing recordings sound past the end of the song. Loads them if needed. */
+  async tail(context: BaseAudioContext, song: CompiledSong) {
+    const zoneOf = (note: CompiledNote) => {
+      const channel = song.channels[note.channel]!;
+      const name = note.effects?.sample ?? channel.sample;
+      const zone = name ? this.zone(name, note.midi, note.velocity, note.take) : undefined;
+      return channel.ring || zone?.ring ? zone : undefined;
+    };
+    const notes = song.notes.filter(zoneOf);
+    if (notes.length) await this.prepare(context, { ...song, notes });
+    let end = song.lengthSeconds;
+    for (const note of notes) {
+      const zone = zoneOf(note)!;
+      end = Math.max(end, note.startSeconds + this.ringSeconds(zone, note, this.decoded.get(zone.file)!));
+    }
+    return end - song.lengthSeconds;
+  }
+  /** Seconds from the attack to the end of the recording. */
+  private ringSeconds(zone: ReturnType<typeof sampleZone>, note: CompiledNote, buffer: AudioBuffer) {
+    const left = Math.max(0, buffer.duration - entrySeconds(zone, note));
+    const gate = note.durationSeconds;
+    return secondsUntil(
+      gatePitch(note, gate, gate + (note.holdSeconds ?? 0)),
+      left / zoneRate(zone, note.midi),
+    );
+  }
   retain(songs: CompiledSong[]) {
     const keep = new Set(songs.flatMap((song) => [...this.files(song)]));
     for (const file of this.decoded.keys()) if (!keep.has(file)) this.decoded.delete(file);
@@ -129,11 +170,13 @@ export class SampleBank {
         note.curves?.pitch?.reduce((max, [, v]) => Math.max(max, v), 0) ??
         Math.max(0, fx?.slideCents ?? 0, fx?.bendCents ?? 0);
       const speed = zoneRate(z, note.midi) * 2 ** ((maxCents + (fx?.vibratoCents ?? 0)) / 1200);
-      const release = z.release ?? note.releaseSeconds ?? z.instrument.release;
-      const duration = (note.durationSeconds + (note.holdSeconds ?? 0) + release) * speed;
-      const need = z.loop
-        ? z.loop[1] + 0.02
-        : duration + Math.max(z.offset, (fx?.legatoMs ?? (note.bowJoin ? 110 : 0)) / 1000) + 0.05;
+      const duration = (note.durationSeconds + (note.holdSeconds ?? 0) + releaseSeconds(z, note)) * speed;
+      const need =
+        z.ring || song.channels[note.channel]!.ring
+          ? Infinity
+          : z.loop
+            ? z.loop[1] + 0.02
+            : duration + entrySeconds(z, note) + 0.05;
       if (need > (this.lengths.get(z.file) ?? 0)) {
         this.lengths.set(z.file, need);
         const cached = this.decoded.get(z.file);
@@ -178,16 +221,31 @@ export class SampleBank {
   release(owner: Set<AudioScheduledSourceNode>) {
     this.voices = this.voices.filter((v) => v.owner !== owner);
   }
+  /** Channels with a note or a take that has a stereo position of its own, and whether they play stereo takes. */
+  spread(song: CompiledSong) {
+    const spread = new Map<number, boolean>();
+    const mono = new Set<number>();
+    for (const note of song.notes) {
+      const name = note.effects?.sample ?? song.channels[note.channel]!.sample;
+      const zone = name && this.map[name] ? this.zone(name, note.midi, note.velocity, note.take) : undefined;
+      if (voicePan(zone, note)) spread.set(note.channel, true);
+      if (this.decoded.get(zone?.file ?? '')?.numberOfChannels !== 2) mono.add(note.channel);
+    }
+    for (const channel of spread.keys()) spread.set(channel, !mono.has(channel));
+    return spread;
+  }
   play(
     context: BaseAudioContext,
     voice: ScheduledVoice,
     output: AudioNode,
     sources: Set<AudioScheduledSourceNode>,
+    place: Place = seatVoice(context, output),
   ): number {
-    const { note, start, duration, velocity } = voice;
+    const { note, start, duration } = voice;
     const sample = note.effects?.sample ?? voice.channel.sample!;
     const selected = this.zone(sample, note.midi, note.velocity, note.take);
-    const { instrument, file, offset } = selected;
+    const { instrument, file } = selected;
+    const velocity = voice.velocity * (selected.gain ?? 1);
     const buffer = this.decoded.get(file);
     if (!buffer) {
       this.dropped++;
@@ -195,7 +253,8 @@ export class SampleBank {
     }
     // Use audio time, not onended, since the offline renderer schedules ahead.
     this.voices = this.voices.filter((v) => v.stop > start);
-    const group = voice.channel.chokeGroup;
+    const group =
+      selected.chokeGroup === undefined ? voice.channel.chokeGroup : note.channel + ':' + selected.chokeGroup;
     if (group) {
       for (const v of this.voices)
         if (v.owner === sources && v.group === group) {
@@ -219,27 +278,31 @@ export class SampleBank {
       this.steals++;
     }
     const trim = context.createGain();
-    if (sample === 'grand' && voice.channel.pan === 0) {
-      const seat = context.createStereoPanner();
-      seat.pan.value = Math.min(0.065, Math.max(-0.065, (note.midi - 60) * 0.002));
-      trim.connect(seat).connect(output);
-    } else trim.connect(output);
+    const seated = sample === 'grand' && voice.channel.pan === 0;
+    const seat = seated ? Math.min(0.065, Math.max(-0.065, (note.midi - 60) * 0.002)) : 0;
+    const pan = voicePan(selected, note);
+    const own = pan ? place(Math.min(1, Math.max(-1, seat + pan))) : undefined;
+    if (own) trim.connect(own.input);
+    else if (seated) trim.connect(seatVoice(context, output)(seat).input);
+    else trim.connect(output);
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = zoneRate(selected, note.midi);
-    if (instrument.loop) {
+    const elapsed = voice.elapsed ?? 0;
+    const end = start + duration + (voice.resumed ? 0 : (note.holdSeconds ?? 0));
+    const release = releaseSeconds(selected, note);
+    const over = start + this.ringSeconds(selected, note, buffer) - elapsed;
+    const rings = (selected.ring || voice.channel.ring) && over > end;
+    const stop = rings ? over : end + release;
+    if (instrument.loop && !rings) {
       source.loop = true;
       [source.loopStart, source.loopEnd] = instrument.loop;
     }
-    const end = start + duration + (voice.resumed ? 0 : (note.holdSeconds ?? 0));
-    const release = selected.release ?? note.releaseSeconds ?? instrument.release;
-    const stop = end + release;
     this.voices.push({ group, owner: sources, end, stop, peak: velocity * voice.channel.level, trim });
     this.peakVoices = Math.max(this.peakVoices, this.voices.length);
     const gain = context.createGain();
     gain.gain.value = 0;
     gain.gain.setValueAtTime(0, start);
-    const elapsed = voice.elapsed ?? 0;
     const attack = note.bowJoin ? 0.085 : instrument.attack;
     if (voice.resumed && note.curves) {
       // Fade the seek in briefly at the level the existing envelope has reached.
@@ -257,13 +320,24 @@ export class SampleBank {
         start + Math.min(duration / 2, voice.resumed ? 0.22 : attack),
       );
     gain.gain.linearRampToValueAtTime(velocity * (note.effects?.endVolume ?? 1), end);
+    if (rings) {
+      // The level stays where the note left it. A short fade covers a take that was cut early.
+      const fade = Math.max(end, stop - 0.005);
+      gain.gain.setValueAtTime(velocity * (note.effects?.endVolume ?? 1), fade);
+      gain.gain.linearRampToValueAtTime(0, stop);
+    }
     // Approximate a curved release without stepping on the next automation point.
-    for (let i = 1; i <= 8; i++) {
+    for (let i = 1; i <= 8 && !rings; i++) {
       gain.gain.linearRampToValueAtTime(
         velocity * (note.effects?.endVolume ?? 1) * (1 - i / 8) ** 2,
         end + (release * i) / 8,
       );
     }
+    let sounding = 1;
+    const ended = (part: AudioScheduledSourceNode) => {
+      sources.delete(part);
+      if (--sounding === 0) own?.leave();
+    };
     const contact = this.contact(selected, note);
     const piano =
       !selected.releaseSample &&
@@ -279,11 +353,12 @@ export class SampleBank {
         off.buffer = noise;
         off.playbackRate.value = zoneRate(zone, note.midi);
         const felt = context.createGain();
-        felt.gain.value = velocity * (contact?.gain ?? 0.042);
+        felt.gain.value = voice.velocity * (contact ? contact.gain * (zone.gain ?? 1) : 0.042);
         off.connect(felt).connect(trim);
         off.start(end, contact ? zone.offset : 0);
         sources.add(off);
-        off.onended = () => sources.delete(off);
+        sounding++;
+        off.onended = () => ended(off);
       }
     }
     if (note.curves?.pitch) scheduleCurve(source.detune, note.curves.pitch, start, elapsed);
@@ -310,17 +385,21 @@ export class SampleBank {
       lfo.onended = () => sources.delete(lfo);
     }
     source.connect(gain);
+    let sound: AudioNode = gain;
     if (note.curves?.gain) {
       const expression = context.createGain();
       scheduleCurve(expression.gain, note.curves.gain, start, elapsed);
-      gain.connect(expression).connect(trim);
-    } else gain.connect(trim);
+      sound = sound.connect(expression);
+    }
+    if (note.effects?.damping)
+      sound = damp(context, sound, note.effects.damping, note.frequency, start, attack, elapsed);
+    sound.connect(trim);
     sources.add(source);
-    source.onended = () => sources.delete(source);
+    source.onended = () => ended(source);
     let seek =
-      Math.max(offset, (note.effects?.legatoMs ?? (note.bowJoin ? 110 : 0)) / 1000) +
+      entrySeconds(selected, note) +
       (note.curves?.pitch ? sourceSeconds(note.curves.pitch, elapsed) : elapsed) * source.playbackRate.value;
-    if (instrument.loop && seek >= source.loopEnd)
+    if (source.loop && seek >= source.loopEnd)
       seek = source.loopStart + ((seek - source.loopStart) % (source.loopEnd - source.loopStart));
     source.start(start, Math.min(seek, buffer.duration));
     source.stop(stop);

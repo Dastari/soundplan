@@ -63,6 +63,8 @@ function nameSeed(name: string): number {
 
 export interface CompiledChannel {
   readonly chokeGroup?: number | undefined;
+  /** Play every recording to its end. */
+  readonly ring?: boolean;
   readonly sample?: SampleName | undefined;
   readonly instrument: Instrument;
   /** Channel `vol` × song master gain. */
@@ -118,6 +120,9 @@ function validateEffects(effects: RowEffects): void {
     slideCents: [-1200, 1200],
     vibratoCents: [0, 100],
     endVolume: [0, 2],
+    pan: [-1, 1],
+    releaseMs: [5, 10000],
+    damping: [0, 1],
   } as const;
   for (const [key, value] of Object.entries(effects)) {
     if (key === 'sample' && typeof value === 'string' && value.trim()) continue;
@@ -359,7 +364,10 @@ export function compileSong(
   const piano = song.sharedPulse ? song.channels.find((c) => c.sample && pianos.has(c.sample)) : undefined;
   song.channels.forEach((channel, channelIndex) => {
     const atPiano = piano && channel.sample && pianos.has(channel.sample);
-    if (channel.articulation !== undefined && !['short', 'oneShot', 'bowed'].includes(channel.articulation)) {
+    if (
+      channel.articulation !== undefined &&
+      !['short', 'oneShot', 'ring', 'bowed'].includes(channel.articulation)
+    ) {
       throw new Error('Invalid channel articulation');
     }
     const base = PATCHES[channel.patch];
@@ -389,6 +397,7 @@ export function compileSong(
     let take = (channel.pan ?? 0) > 0 ? 1 : 0;
     channels.push({
       chokeGroup: channel.chokeGroup,
+      ...(channel.articulation === 'ring' ? { ring: true } : {}),
       sample: channel.sample,
       instrument,
       level: channel.vol * songGain,
@@ -423,6 +432,8 @@ export function compileSong(
           if (!channel.sample && effects.sample !== undefined)
             throw Error('Row sample requires a sampled channel');
           if (!channel.sample && effects.take !== undefined) throw Error('take requires a sample');
+          if (!channel.sample && (effects.releaseMs !== undefined || effects.damping !== undefined))
+            throw Error('releaseMs and damping require a sample');
           validateEffects(effects);
         }
         if (
@@ -684,6 +695,7 @@ export class Sequencer {
       if (
         channel.articulation === 'short' ||
         channel.articulation === 'oneShot' ||
+        channel.articulation === 'ring' ||
         (!channel.sample && song.channels[note.channel]!.instrument.oneShot)
       )
         continue;

@@ -140,6 +140,12 @@ export interface RowEffects {
   readonly vibratoCents?: number;
   /** Gain multiplier at note off. */
   readonly endVolume?: number;
+  /** Stereo position added to the channel's, -1 (left) to 1 (right). */
+  readonly pan?: number;
+  /** Fade after note off in milliseconds. Replaces the release of the take, the phrasing and the instrument. */
+  readonly releaseMs?: number;
+  /** The hand on the string, 0 to 1. The attack stays whole, then the highs and the level die away before the inserts. */
+  readonly damping?: number;
 }
 
 export type SampleName = string;
@@ -159,8 +165,11 @@ export interface SongPattern {
 export interface SongChannel {
   /** Include this part alongside recorded layers when using Player. */
   readonly alongside?: boolean;
-  /** Short and oneShot skip held notes on seek. Bowed applies string joins and releases to custom banks. */
-  readonly articulation?: 'short' | 'oneShot' | 'bowed';
+  /**
+   * Short, oneShot and ring skip held notes on seek. Ring also plays each recording to its end.
+   * Bowed applies string joins and releases to custom banks.
+   */
+  readonly articulation?: 'short' | 'oneShot' | 'ring' | 'bowed';
   readonly chokeGroup?: number;
   /** Second microphone, doubled guitar, ornamental parts, etc. */
   readonly optional?: boolean;
@@ -255,6 +264,20 @@ export type Insert =
   | { type: 'eq'; hz: number; db: number; q?: number }
   | { type: 'filter'; hz: number; q?: number; depth?: number; rate?: number }
   | { type: 'saturation' | 'amp'; drive: number; tone?: number }
+  | {
+      /** Two saturating stages for a clean guitar signal. Put a cabinet after it. */
+      type: 'highGain';
+      /** Gain into the second stage in dB. */
+      drive: number;
+      /** Gain into the first stage in dB (default 0). */
+      input?: number;
+      /** Level after the amp in dB (default 0). */
+      output?: number;
+      /** High-pass before the first stage in Hz (default 140). */
+      bassCut?: number;
+      /** Low-pass after the second stage in Hz (default 6000). */
+      tone?: number;
+    }
   | { type: 'compressor'; threshold: number; ratio: number; attack?: number; release?: number; knee?: number }
   | { type: 'cabinet'; resonance?: number; presence?: number; cutoff?: number }
   | { type: 'room'; size: number; mix: number }
