@@ -14,6 +14,14 @@ export interface GuitarString {
   harmonic?: number;
   /** Time in seconds for the resonating string to approach the sustained tone. */
   rise?: number;
+  /** Strength of the short rattle as the vibrating string touches the next fret, 0 through 1. */
+  rattle?: number;
+  /** Optional sustain mix in place of harmonic. The first frame starts at zero seconds. */
+  feedback?: readonly {
+    seconds: number;
+    /** Gains of partials 1 through 8, 0 through 1 each. Omitted higher modes get no drive. */
+    partials: readonly number[];
+  }[];
 }
 
 /**
@@ -30,6 +38,8 @@ export function guitarString({
   velocity = 1,
   harmonic = 1,
   rise = Math.min(0.5, seconds),
+  rattle = 0,
+  feedback,
 }: GuitarString): Float32Array {
   if (
     !(
@@ -56,13 +66,39 @@ export function guitarString({
       harmonic <= 6 &&
       Number.isFinite(rise) &&
       rise >= 0.01 &&
-      rise <= seconds
+      rise <= seconds &&
+      Number.isFinite(rattle) &&
+      rattle >= 0 &&
+      rattle <= 1
     )
   )
     throw Error('Invalid guitar string');
   const hz = 440 * 2 ** ((root - 69) / 12);
   const modeHz = (n: number) => hz * n * Math.sqrt(1 + 0.000045 * (n * n - 1));
-  if (modeHz(harmonic) >= rate * 0.45) throw Error('Sustained harmonic above safe bandwidth');
+  // Convert to sample positions once. Reject collisions even if the input times differ.
+  if (feedback !== undefined && (!Array.isArray(feedback) || !feedback.length || feedback.length > 64))
+    throw Error('Invalid feedback envelope');
+  let last = -1;
+  const frames = feedback?.map(({ seconds: time, partials }, i) => {
+    const sample = Math.round(time * rate);
+    if (
+      !Number.isFinite(time) ||
+      time < 0 ||
+      time > seconds ||
+      (i === 0 && time !== 0) ||
+      sample <= last ||
+      !Array.isArray(partials) ||
+      !partials.length ||
+      partials.length > 8
+    )
+      throw Error('Invalid feedback envelope');
+    for (const gain of partials)
+      if (!Number.isFinite(gain) || gain < 0 || gain > 1) throw Error('Invalid feedback partial');
+    last = sample;
+    return { sample, partials };
+  });
+  const highest = frames ? Math.max(...frames.map((f) => f.partials.length)) : harmonic;
+  if (modeHz(highest) >= rate * 0.45) throw Error('Sustained harmonic above safe bandwidth');
   const count = Math.round(seconds * rate);
   const out = new Float32Array(count);
   if (velocity === 0) return out;
@@ -82,6 +118,9 @@ export function guitarString({
   // The high modes lose energy fastest. Feed the selected mode smoothly
   // into the same oscillator so there is no second attack or phase jump.
   const norm = (0.23 * velocity) / Math.sqrt(energy);
+  // Track the initial free vibration at the adjacent fret separately from
+  // the pickup signal. The feedback path need not retrigger the rattle.
+  const motion = rattle ? new Float32Array(Math.min(count, Math.ceil(rate * 0.24))) : undefined;
   for (const [index, weight] of modes.entries()) {
     const n = index + 1;
     const w = (2 * Math.PI * modeHz(n)) / rate;
@@ -92,17 +131,78 @@ export function guitarString({
     const decay = Math.exp(-(0.72 + 0.64 * (n - 1) + 0.052 * n * n) / rate);
     // An overtone cannot be detected at a pickup node.
     const coupling = Math.min(1, Math.abs(Math.sin(Math.PI * n * pickup)) / 0.14);
-    const target = n === harmonic ? (weight < 0 ? -1 : 1) * 0.127 * velocity * coupling : 0;
+    const drive = (weight < 0 ? -1 : 1) * 0.127 * velocity * coupling;
+    let target = (frames ? (frames[0]!.partials[index] ?? 0) : n === harmonic ? 1 : 0) * drive;
+    const variable = frames && frames.some((f) => f.partials[index]);
+    let frame = 0,
+      slope = 0;
+    // The next fret is one semitone nearer the bridge. A triangular
+    // displacement, unlike induced voltage, has a 1/n² mode envelope.
+    const displacement = motion
+      ? (2 * velocity * Math.sin(Math.PI * n * pluck) * Math.sin(Math.PI * n * 2 ** (-1 / 12))) /
+        (Math.PI ** 2 * n * n * pluck * (1 - pluck))
+      : 0;
+    let position = displacement;
+    const inverseSine = 1 / Math.sin(w);
     const approach = Math.exp(-3 / (rise * rate));
     let sustained = 0;
     for (let i = 0; i < count; i++) {
       out[i] = out[i]! + current * (amplitude + sustained);
+      if (motion && i < motion.length) {
+        const cosine = (current * coeff * 0.5 - previous) * inverseSine;
+        motion[i] = motion[i]! + position * cosine;
+        position *= decay;
+      }
       const next = current * coeff - previous;
       previous = current;
       current = next;
       amplitude *= decay;
-      if (target) sustained = target + (sustained - target) * approach;
-      else if (Math.abs(amplitude) < 1e-8) break;
+      if (variable) {
+        if (i === frames[frame]!.sample) {
+          target = (frames[frame]!.partials[index] ?? 0) * drive;
+          const end = frames[frame + 1];
+          slope = end ? ((end.partials[index] ?? 0) * drive - target) / (end.sample - i) : 0;
+          if (end) frame++;
+        }
+        sustained = target + (sustained - target) * approach;
+        target += slope;
+      } else if (target) sustained = target + (sustained - target) * approach;
+      else if (Math.abs(amplitude) < 1e-8) {
+        if (!motion || i >= motion.length) break;
+        amplitude = 0;
+      }
+    }
+  }
+  if (motion) {
+    // Approximate first contact on successive cycles. A short band-limited
+    // burst is driven by the impact speed, then decays between contacts.
+    const clearance = (0.052 * (1 - 0.52 * rattle)) / (1 - pluck);
+    const damping = Math.exp(-1 / (rate * 0.078));
+    const decay = Math.exp(-1 / (rate * 0.0014));
+    const upper = 1 - Math.exp((-2 * Math.PI * 5500) / rate);
+    const lower = 1 - Math.exp((-2 * Math.PI * 2400) / rate);
+    let level = 1,
+      last = 0,
+      burst = 0,
+      hi = 0,
+      lo = 0,
+      seed = root + 19;
+    for (let i = 0; i < motion.length; i++) {
+      const y = motion[i]! * level;
+      if (y > clearance && last <= clearance) {
+        const speed = ((y - last) * rate) / hz;
+        burst = Math.min(1, burst + Math.min(1, speed * 1.9));
+      }
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      const x = (seed / 2147483648 - 1) * burst;
+      hi += upper * (x - hi);
+      lo += lower * (x - lo);
+      out[i] =
+        out[i]! +
+        (hi - lo) * rattle * velocity * 0.21 * Math.min(1, (motion.length - i - 1) / (0.009 * rate));
+      last = y;
+      level *= damping;
+      burst *= decay;
     }
   }
   for (let i = 0; i < count; i++) {

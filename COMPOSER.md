@@ -446,6 +446,24 @@ const take = guitarString({
 
 Pluck and pickup are fractions of string length measured from the bridge (0.005 through 0.5). A centred pickup suppresses the even modes. The modal model adds loss and slight inharmonicity to the higher partials. Its controlled sustain approximates feedback by exciting a chosen mode, without modelling the physical path between the loudspeaker and guitar.
 
+For a note that opens up as it rings, use a series of feedback levels. The following dry take starts on the octave. As the player holds the note the third and fourth modes become stronger, with no new pick.
+
+```js
+const held = guitarString({
+  rate: 48000, root: 69, seconds: 3, velocity: 0.9, rattle: 0.35, rise: 0.1,
+  feedback: [
+    { seconds: 0, partials: [0, 1] },
+    { seconds: 0.8, partials: [0, 1] },
+    { seconds: 1.7, partials: [0, 0.4, 0.32, 0.65] }
+  ]
+});
+```
+
+The feedback envelope replaces `harmonic`. Give it 1–64 frames in increasing sample order, starting at zero. Each contains absolute time in seconds and 1–8 gains between 0 and 1, beginning with the fundamental. Trailing modes default to zero. Targets interpolate linearly, settle according to `rise` and hold at the final values. Leave headroom when driving multiple modes. The pickup still rejects modes that have a node there.
+
+`rattle` ranges from 0 (off) to 1. It approximates brief fret contact by observing the plucked modes at the next fret. Crossings of the modelled clearance excite short, filtered bursts. A gentle pluck can stay below the threshold. This is a sound-design approximation. It does not solve two-way string and fret collision physics. Use tracker pitch curves for bends and slides. Prepare different dry takes for different touch strengths, since scaling playback volume alone cannot change the fret contact in an existing take.
+
+
 Use the same rate for the returned Float32Array and the sample file. Allow for the release and for faster playback on higher keys. The two-bar example maps both sounds to one pitch. Change the bend row's velocity from 0.88 to 0.8 to hear the fundamental sustain instead of the octave. The score remains readable by 0.19.
 
 ### Play a picked bass under the guitars

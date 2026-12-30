@@ -63,3 +63,57 @@ it('rejects invalid positions, durations, keys, or inaudible harmonics', () => {
     expect(() => guitarString({ ...opts, ...change })).toThrow();
   }
 });
+
+it('moves sustain into upper modes on the held string without a second pick', () => {
+  const feedback = [
+    { seconds: 0, partials: [0, 1] },
+    { seconds: 0.51, partials: [0, 1] },
+    { seconds: 0.82, partials: [0, 0, 0.45, 0.8] },
+  ];
+  const x = guitarString({ ...opts, rise: 0.04, feedback });
+  const fixed = guitarString({ ...opts, rise: 0.04, harmonic: 2 });
+  expect(x.slice(0, 12000)).toEqual(fixed.slice(0, 12000));
+  expect(strength(x, 1.38, 1320)).toBeGreaterThan(0.04);
+  expect(strength(x, 1.38, 1760)).toBeGreaterThan(0.08);
+  expect(strength(x, 1.38, 880)).toBeLessThan(0.02);
+  const centered = guitarString({ ...opts, pickup: 0.5, feedback });
+  expect(strength(centered, 1.4, 1760)).toBeLessThan(0.001);
+  expect(guitarString({ ...opts, feedback, velocity: 0, rattle: 1 }).every((v) => v === 0)).toBe(true);
+});
+it('lets a hard pluck hit the next fret and lets the buzz die before the sustain', () => {
+  for (const rate of [16000, 44100, 96000]) {
+    const play = (velocity: number, rattle: number) =>
+      guitarString({ root: 64, seconds: 0.34, rate, velocity, rattle });
+    const dry = play(1, 0),
+      hard = play(1, 0.82);
+    expect(hard).toEqual(play(1, 0.82));
+    expect(hard.every((x) => Number.isFinite(x) && Math.abs(x) <= 1)).toBe(true);
+    expect(hard.some((x, i) => i < rate * 0.05 && Math.abs(x - dry[i]!) > 0.005)).toBe(true);
+    expect(hard.slice(rate * 0.24)).toEqual(dry.slice(rate * 0.24));
+    expect(play(0.06, 0.82)).toEqual(play(0.06, 0));
+    expect(Math.abs(hard[0]!)).toBe(0);
+    expect(Math.abs(hard.at(-1)!)).toBe(0);
+  }
+});
+it('rejects invalid contact, feedback timing, strengths and unsupported modes', () => {
+  const first = { seconds: 0, partials: [1] };
+  for (const feedback of [
+    [],
+    [{ seconds: 0.01, partials: [1] }],
+    [first, first],
+    [first, { ...first, seconds: 1e-7 }],
+    [first, { ...first, seconds: 2 }],
+    [first, { ...first, seconds: NaN }],
+    [{ seconds: 0, partials: [] }],
+    [{ seconds: 0, partials: [Number.NaN] }],
+    [{ seconds: 0, partials: [1.01] }],
+    [{ seconds: 0, partials: [-0.2] }],
+    [{ seconds: 0, partials: Array(9).fill(0) }],
+    Array(65).fill(first),
+  ])
+    expect(() => guitarString({ ...opts, feedback })).toThrow();
+  for (const rattle of [-0.001, NaN, 1.001]) expect(() => guitarString({ ...opts, rattle })).toThrow();
+  expect(() =>
+    guitarString({ ...opts, rate: 16000, root: 100, feedback: [{ seconds: 0, partials: [0, 0, 0, 1] }] }),
+  ).toThrow(/bandwidth/);
+});
