@@ -1,7 +1,7 @@
 // Make a two-bar performance with a self-contained bank. Run after npm run build.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { guitarRig, guitarStroke, kickStrike } from '../dist/index.js';
+import { guitarRig, guitarStroke, guitarString, kickStrike } from '../dist/index.js';
 
 const folder = process.argv[2];
 if (!folder) throw Error('Pass a new directory for the example and bank');
@@ -59,7 +59,7 @@ for (const [i, side] of ['left', 'right'].entries()) {
 }
 part(
   'bend',
-  'riff',
+  'feedbackLead',
   [
     [
       576,
@@ -99,6 +99,14 @@ for (const [min, strength] of [
     audio.set(file, wav(kickStrike(rate, strength, take)));
   }
 }
+// One root, two articulations. The wheel, timing and amp stay in the score.
+const lead = { attack: 0.001, release: 0.12, zones: [] };
+for (const harmonic of [1, 2]) {
+  const file = 'string-' + harmonic + '.wav';
+  audio.set(file, wav(guitarString({ rate, root: 69, seconds: 2, harmonic, rise: 0.48 })));
+  lead.zones.push({ root: 69, file, min: harmonic === 1 ? 0 : 0.85 });
+}
+map.feedbackLead = lead;
 const used = new Set(Object.values(map).flatMap((sample) => sample.zones.map((z) => z.file)));
 mkdirSync(folder);
 for (const file of used) {

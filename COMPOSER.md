@@ -431,3 +431,19 @@ node tools/metal.mjs /tmp/downstrokes
 npm run validate -- --bank=/tmp/downstrokes /tmp/downstrokes/metal.song.json
 npm run render -- /tmp/downstrokes/metal.song.json /tmp/downstrokes/mix.wav --bank=/tmp/downstrokes
 ```
+
+### Hold a guitar note into feedback
+
+`guitarString` prepares one mono, dry take at a MIDI root. Pick the mode that continues ringing and route the resulting sample through a guitar channel. The pitch curve moves the whole string, including the sustained harmonic. A player can bend into the note and let the octave emerge without triggering another attack.
+
+```js
+const take = guitarString({
+  rate: 48000, root: 69, seconds: 3,
+  pluck: 0.19, pickup: 0.13,
+  harmonic: 2, rise: 0.48
+});
+```
+
+Pluck and pickup are fractions of string length measured from the bridge (0.005 through 0.5). A centred pickup suppresses the even modes. The modal model adds loss and slight inharmonicity to the higher partials. Its controlled sustain approximates feedback by exciting a chosen mode, without modelling the physical path between the loudspeaker and guitar.
+
+Use the same rate for the returned Float32Array and the sample file. Allow for the release and for faster playback on higher keys. The two-bar example maps both sounds to one pitch. Change the bend row's velocity from 0.88 to 0.8 to hear the fundamental sustain instead of the octave. The score remains readable by 0.19.
