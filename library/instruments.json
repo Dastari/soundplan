@@ -1,0 +1,10113 @@
+{
+ "grand": {
+  "attack": 0.008,
+  "release": 0.8,
+  "zones": [
+   {
+    "root": 24,
+    "min": 0,
+    "file": "grand-24-0-66a31b.mp3"
+   },
+   {
+    "root": 24,
+    "min": 0.53,
+    "file": "grand-24-53-9e91fc.mp3"
+   },
+   {
+    "root": 24,
+    "min": 0.82,
+    "file": "grand-24-82-3e74a7.mp3"
+   },
+   {
+    "root": 26,
+    "min": 0,
+    "file": "grand-26-0-7323f6.mp3"
+   },
+   {
+    "root": 26,
+    "min": 0.53,
+    "file": "grand-26-53-564be0.mp3"
+   },
+   {
+    "root": 26,
+    "min": 0.82,
+    "file": "grand-26-82-809e39.mp3"
+   },
+   {
+    "root": 28,
+    "min": 0,
+    "file": "grand-28-0-4225d8.mp3"
+   },
+   {
+    "root": 28,
+    "min": 0.53,
+    "file": "grand-28-53-b6018c.mp3"
+   },
+   {
+    "root": 28,
+    "min": 0.82,
+    "file": "grand-28-82-653693.mp3"
+   },
+   {
+    "root": 30,
+    "min": 0,
+    "file": "grand-30-0-91d2b8.mp3"
+   },
+   {
+    "root": 30,
+    "min": 0.53,
+    "file": "grand-30-53-bbf086.mp3"
+   },
+   {
+    "root": 30,
+    "min": 0.82,
+    "file": "grand-30-82-66e65c.mp3"
+   },
+   {
+    "root": 32,
+    "min": 0,
+    "file": "grand-32-0-55dbc8.mp3"
+   },
+   {
+    "root": 32,
+    "min": 0.53,
+    "file": "grand-32-53-5941ce.mp3"
+   },
+   {
+    "root": 32,
+    "min": 0.82,
+    "file": "grand-32-82-b168ea.mp3"
+   },
+   {
+    "root": 34,
+    "min": 0,
+    "file": "grand-34-0-326ac5.mp3"
+   },
+   {
+    "root": 34,
+    "min": 0.53,
+    "file": "grand-34-53-29a344.mp3"
+   },
+   {
+    "root": 34,
+    "min": 0.82,
+    "file": "grand-34-82-dda049.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "file": "grand-36-0-f71eaa.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0.53,
+    "file": "grand-36-53-e9a124.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0.82,
+    "file": "grand-36-82-f6b0af.mp3"
+   },
+   {
+    "root": 38,
+    "min": 0,
+    "file": "grand-38-0-40bbec.mp3"
+   },
+   {
+    "root": 38,
+    "min": 0.53,
+    "file": "grand-38-53-05639d.mp3"
+   },
+   {
+    "root": 38,
+    "min": 0.82,
+    "file": "grand-38-82-76b1bf.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "file": "grand-40-0-194cb7.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0.53,
+    "file": "grand-40-53-871fd4.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0.82,
+    "file": "grand-40-82-f0e3ac.mp3"
+   },
+   {
+    "root": 42,
+    "min": 0,
+    "file": "grand-42-0-2867a5.mp3"
+   },
+   {
+    "root": 42,
+    "min": 0.53,
+    "file": "grand-42-53-1c016e.mp3"
+   },
+   {
+    "root": 42,
+    "min": 0.82,
+    "file": "grand-42-82-22bccb.mp3"
+   },
+   {
+    "root": 44,
+    "min": 0,
+    "file": "grand-44-0-b1edf4.mp3"
+   },
+   {
+    "root": 44,
+    "min": 0.53,
+    "file": "grand-44-53-8efb46.mp3"
+   },
+   {
+    "root": 44,
+    "min": 0.82,
+    "file": "grand-44-82-e6f22c.mp3"
+   },
+   {
+    "root": 46,
+    "min": 0,
+    "file": "grand-46-0-5096a3.mp3"
+   },
+   {
+    "root": 46,
+    "min": 0.53,
+    "file": "grand-46-53-22d1b1.mp3"
+   },
+   {
+    "root": 46,
+    "min": 0.82,
+    "file": "grand-46-82-6cd173.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "file": "grand-48-0-84e9dd.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.53,
+    "file": "grand-48-53-2c3433.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.82,
+    "file": "grand-48-82-6b2ac5.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "file": "grand-50-0-bbc6d4.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0.53,
+    "file": "grand-50-53-11a80c.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0.82,
+    "file": "grand-50-82-50ccd3.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "file": "grand-52-0-ec2dbe.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0.53,
+    "file": "grand-52-53-867590.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0.82,
+    "file": "grand-52-82-d38f73.mp3"
+   },
+   {
+    "root": 54,
+    "min": 0,
+    "file": "grand-54-0-df7c6e.mp3"
+   },
+   {
+    "root": 54,
+    "min": 0.53,
+    "file": "grand-54-53-64b31e.mp3"
+   },
+   {
+    "root": 54,
+    "min": 0.82,
+    "file": "grand-54-82-c7481b.mp3"
+   },
+   {
+    "root": 56,
+    "min": 0,
+    "file": "grand-56-0-74e646.mp3"
+   },
+   {
+    "root": 56,
+    "min": 0.53,
+    "file": "grand-56-53-f118ea.mp3"
+   },
+   {
+    "root": 56,
+    "min": 0.82,
+    "file": "grand-56-82-bfdb28.mp3"
+   },
+   {
+    "root": 58,
+    "min": 0,
+    "file": "grand-58-0-0e27f9.mp3"
+   },
+   {
+    "root": 58,
+    "min": 0.53,
+    "file": "grand-58-53-0ed585.mp3"
+   },
+   {
+    "root": 58,
+    "min": 0.82,
+    "file": "grand-58-82-535247.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0,
+    "file": "grand-60-0-bb50ed.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0.53,
+    "file": "grand-60-53-83f465.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0.82,
+    "file": "grand-60-82-75fef0.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "file": "grand-62-0-118670.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0.53,
+    "file": "grand-62-53-cc43c4.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0.82,
+    "file": "grand-62-82-62bc89.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "file": "grand-64-0-6d1419.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0.53,
+    "file": "grand-64-53-b41e77.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0.82,
+    "file": "grand-64-82-6a1fce.mp3"
+   },
+   {
+    "root": 66,
+    "min": 0,
+    "file": "grand-66-0-a617ee.mp3"
+   },
+   {
+    "root": 66,
+    "min": 0.53,
+    "file": "grand-66-53-0de664.mp3"
+   },
+   {
+    "root": 66,
+    "min": 0.82,
+    "file": "grand-66-82-9fb714.mp3"
+   },
+   {
+    "root": 68,
+    "min": 0,
+    "file": "grand-68-0-1b3116.mp3"
+   },
+   {
+    "root": 68,
+    "min": 0.53,
+    "file": "grand-68-53-3a6792.mp3"
+   },
+   {
+    "root": 68,
+    "min": 0.82,
+    "file": "grand-68-82-4cebb0.mp3"
+   },
+   {
+    "root": 70,
+    "min": 0,
+    "file": "grand-70-0-a2409d.mp3"
+   },
+   {
+    "root": 70,
+    "min": 0.53,
+    "file": "grand-70-53-cf963d.mp3"
+   },
+   {
+    "root": 70,
+    "min": 0.82,
+    "file": "grand-70-82-f6af56.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "file": "grand-72-0-3195cd.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0.53,
+    "file": "grand-72-53-e000ba.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0.82,
+    "file": "grand-72-82-733671.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0,
+    "file": "grand-74-0-43757e.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0.53,
+    "file": "grand-74-53-364366.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0.82,
+    "file": "grand-74-82-54d11a.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "file": "grand-76-0-2ccad8.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0.53,
+    "file": "grand-76-53-82479e.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0.82,
+    "file": "grand-76-82-027808.mp3"
+   },
+   {
+    "root": 78,
+    "min": 0,
+    "file": "grand-78-0-dd0302.mp3"
+   },
+   {
+    "root": 78,
+    "min": 0.53,
+    "file": "grand-78-53-33cbb6.mp3"
+   },
+   {
+    "root": 78,
+    "min": 0.82,
+    "file": "grand-78-82-190360.mp3"
+   },
+   {
+    "root": 80,
+    "min": 0,
+    "file": "grand-80-0-b809e0.mp3"
+   },
+   {
+    "root": 80,
+    "min": 0.53,
+    "file": "grand-80-53-5cbd18.mp3"
+   },
+   {
+    "root": 80,
+    "min": 0.82,
+    "file": "grand-80-82-8ae09c.mp3"
+   },
+   {
+    "root": 82,
+    "min": 0,
+    "file": "grand-82-0-12afb1.mp3"
+   },
+   {
+    "root": 82,
+    "min": 0.53,
+    "file": "grand-82-53-ef9aaf.mp3"
+   },
+   {
+    "root": 82,
+    "min": 0.82,
+    "file": "grand-82-82-418eef.mp3"
+   },
+   {
+    "root": 84,
+    "min": 0,
+    "file": "grand-84-0-ae113f.mp3"
+   },
+   {
+    "root": 84,
+    "min": 0.53,
+    "file": "grand-84-53-0bdf51.mp3"
+   },
+   {
+    "root": 84,
+    "min": 0.82,
+    "file": "grand-84-82-2b4d42.mp3"
+   },
+   {
+    "root": 86,
+    "min": 0,
+    "file": "grand-86-0-7044a5.mp3"
+   },
+   {
+    "root": 86,
+    "min": 0.53,
+    "file": "grand-86-53-7bf541.mp3"
+   },
+   {
+    "root": 86,
+    "min": 0.82,
+    "file": "grand-86-82-3e4951.mp3"
+   },
+   {
+    "root": 88,
+    "min": 0,
+    "file": "grand-88-0-8e4fc8.mp3"
+   },
+   {
+    "root": 88,
+    "min": 0.53,
+    "file": "grand-88-53-18b0bc.mp3"
+   },
+   {
+    "root": 88,
+    "min": 0.82,
+    "file": "grand-88-82-e8b043.mp3"
+   },
+   {
+    "root": 90,
+    "min": 0,
+    "file": "grand-90-0-b7e8d2.mp3"
+   },
+   {
+    "root": 90,
+    "min": 0.53,
+    "file": "grand-90-53-66e1fb.mp3"
+   },
+   {
+    "root": 90,
+    "min": 0.82,
+    "file": "grand-90-82-87f76b.mp3"
+   },
+   {
+    "root": 92,
+    "min": 0,
+    "file": "grand-92-0-768108.mp3"
+   },
+   {
+    "root": 92,
+    "min": 0.53,
+    "file": "grand-92-53-cb938b.mp3"
+   },
+   {
+    "root": 92,
+    "min": 0.82,
+    "file": "grand-92-82-5f5938.mp3"
+   },
+   {
+    "root": 94,
+    "min": 0,
+    "file": "grand-94-0-dad752.mp3"
+   },
+   {
+    "root": 94,
+    "min": 0.53,
+    "file": "grand-94-53-c42a1b.mp3"
+   },
+   {
+    "root": 94,
+    "min": 0.82,
+    "file": "grand-94-82-a057d7.mp3"
+   }
+  ]
+ },
+ "keyOff": {
+  "attack": 0.002,
+  "release": 0.1,
+  "zones": [
+   {
+    "root": 22,
+    "min": 0,
+    "file": "keyOff-22-0-878e92.mp3"
+   },
+   {
+    "root": 24,
+    "min": 0,
+    "file": "keyOff-24-0-0a332a.mp3"
+   },
+   {
+    "root": 26,
+    "min": 0,
+    "file": "keyOff-26-0-c9ccd4.mp3"
+   },
+   {
+    "root": 28,
+    "min": 0,
+    "file": "keyOff-28-0-31bb07.mp3"
+   },
+   {
+    "root": 30,
+    "min": 0,
+    "file": "keyOff-30-0-2433ba.mp3"
+   },
+   {
+    "root": 32,
+    "min": 0,
+    "file": "keyOff-32-0-6d54d8.mp3"
+   },
+   {
+    "root": 34,
+    "min": 0,
+    "file": "keyOff-34-0-dcf704.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "file": "keyOff-36-0-4e3154.mp3"
+   },
+   {
+    "root": 38,
+    "min": 0,
+    "file": "keyOff-38-0-f225bd.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "file": "keyOff-40-0-6b6ba0.mp3"
+   },
+   {
+    "root": 42,
+    "min": 0,
+    "file": "keyOff-42-0-4da17e.mp3"
+   },
+   {
+    "root": 44,
+    "min": 0,
+    "file": "keyOff-44-0-49dc10.mp3"
+   },
+   {
+    "root": 46,
+    "min": 0,
+    "file": "keyOff-46-0-75d4e3.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "file": "keyOff-48-0-329d5f.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "file": "keyOff-50-0-d8f790.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "file": "keyOff-52-0-66cd61.mp3"
+   },
+   {
+    "root": 54,
+    "min": 0,
+    "file": "keyOff-54-0-8b1ff6.mp3"
+   },
+   {
+    "root": 56,
+    "min": 0,
+    "file": "keyOff-56-0-72862b.mp3"
+   },
+   {
+    "root": 58,
+    "min": 0,
+    "file": "keyOff-58-0-6e31b0.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0,
+    "file": "keyOff-60-0-908324.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "file": "keyOff-62-0-fbea08.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "file": "keyOff-64-0-6641a8.mp3"
+   },
+   {
+    "root": 66,
+    "min": 0,
+    "file": "keyOff-66-0-56de8f.mp3"
+   },
+   {
+    "root": 68,
+    "min": 0,
+    "file": "keyOff-68-0-10eebf.mp3"
+   },
+   {
+    "root": 70,
+    "min": 0,
+    "file": "keyOff-70-0-a79789.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "file": "keyOff-72-0-0c6c48.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0,
+    "file": "keyOff-74-0-58bb68.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "file": "keyOff-76-0-3fd3e6.mp3"
+   },
+   {
+    "root": 78,
+    "min": 0,
+    "file": "keyOff-78-0-763505.mp3"
+   },
+   {
+    "root": 80,
+    "min": 0,
+    "file": "keyOff-80-0-d0cb11.mp3"
+   },
+   {
+    "root": 82,
+    "min": 0,
+    "file": "keyOff-82-0-1a1b7b.mp3"
+   },
+   {
+    "root": 84,
+    "min": 0,
+    "file": "keyOff-84-0-a727bb.mp3"
+   },
+   {
+    "root": 86,
+    "min": 0,
+    "file": "keyOff-86-0-0ecf63.mp3"
+   }
+  ]
+ },
+ "upright": {
+  "attack": 0.004,
+  "release": 0.65,
+  "zones": [
+   {
+    "root": 24,
+    "min": 0,
+    "file": "upright-24-0-c1caf2.mp3"
+   },
+   {
+    "root": 24,
+    "min": 0.83,
+    "file": "upright-24-83-7f44fa.mp3"
+   },
+   {
+    "root": 31,
+    "min": 0,
+    "file": "upright-31-0-5e8c41.mp3"
+   },
+   {
+    "root": 31,
+    "min": 0.55,
+    "file": "upright-31-55-aa3735.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "file": "upright-36-0-90e5f9.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0.55,
+    "file": "upright-36-55-f02588.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0.83,
+    "file": "upright-36-83-cf7669.mp3"
+   },
+   {
+    "root": 43,
+    "min": 0,
+    "file": "upright-43-0-9809a1.mp3"
+   },
+   {
+    "root": 43,
+    "min": 0.55,
+    "file": "upright-43-55-075b87.mp3"
+   },
+   {
+    "root": 43,
+    "min": 0.83,
+    "file": "upright-43-83-4b6a9b.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "file": "upright-48-0-a997f8.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.55,
+    "file": "upright-48-55-3f3372.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.83,
+    "file": "upright-48-83-822aa4.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "file": "upright-55-0-dafcc9.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0.55,
+    "file": "upright-55-55-75ae31.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0.83,
+    "file": "upright-55-83-e639c5.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0,
+    "file": "upright-60-0-4570bd.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0.55,
+    "file": "upright-60-55-249403.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0.83,
+    "file": "upright-60-83-33d754.mp3"
+   },
+   {
+    "root": 67,
+    "min": 0,
+    "file": "upright-67-0-714c09.mp3"
+   },
+   {
+    "root": 67,
+    "min": 0.55,
+    "file": "upright-67-55-cd42e7.mp3"
+   },
+   {
+    "root": 67,
+    "min": 0.83,
+    "file": "upright-67-83-de97e2.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "file": "upright-72-0-64cf90.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0.55,
+    "file": "upright-72-55-6a0cee.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0.83,
+    "file": "upright-72-83-786f0e.mp3"
+   },
+   {
+    "root": 79,
+    "min": 0,
+    "file": "upright-79-0-9a103a.mp3"
+   },
+   {
+    "root": 79,
+    "min": 0.55,
+    "file": "upright-79-55-0b3f0b.mp3"
+   },
+   {
+    "root": 79,
+    "min": 0.83,
+    "file": "upright-79-83-3c570b.mp3"
+   },
+   {
+    "root": 84,
+    "min": 0,
+    "file": "upright-84-0-bdc20e.mp3"
+   },
+   {
+    "root": 84,
+    "min": 0.55,
+    "file": "upright-84-55-916f0b.mp3"
+   },
+   {
+    "root": 84,
+    "min": 0.83,
+    "file": "upright-84-83-75f90c.mp3"
+   },
+   {
+    "root": 91,
+    "min": 0,
+    "file": "upright-91-0-af82b2.mp3"
+   },
+   {
+    "root": 91,
+    "min": 0.55,
+    "file": "upright-91-55-5251ff.mp3"
+   },
+   {
+    "root": 91,
+    "min": 0.83,
+    "file": "upright-91-83-3fb69d.mp3"
+   },
+   {
+    "root": 96,
+    "min": 0,
+    "file": "upright-96-0-544eb2.mp3"
+   },
+   {
+    "root": 96,
+    "min": 0.55,
+    "file": "upright-96-55-fb31fe.mp3"
+   },
+   {
+    "root": 96,
+    "min": 0.83,
+    "file": "upright-96-83-966901.mp3"
+   },
+   {
+    "root": 103,
+    "min": 0,
+    "file": "upright-103-0-259024.mp3"
+   },
+   {
+    "root": 103,
+    "min": 0.55,
+    "file": "upright-103-55-e3b99c.mp3"
+   },
+   {
+    "root": 103,
+    "min": 0.83,
+    "file": "upright-103-83-5b4897.mp3"
+   }
+  ]
+ },
+ "cellos": {
+  "attack": 0.15,
+  "release": 0.5,
+  "zones": [
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-36-0-38b698.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-36-68-d370b3.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-40-0-e3b999.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-40-0-62ecdf.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-40-68-62c355.mp3"
+   },
+   {
+    "root": 43,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-43-0-017f3e.mp3"
+   },
+   {
+    "root": 43,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-43-68-71bfce.mp3"
+   },
+   {
+    "root": 47,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-47-0-d08446.mp3"
+   },
+   {
+    "root": 47,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-47-68-0ab731.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-50-0-51c623.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-50-68-66d7d7.mp3"
+   },
+   {
+    "root": 53,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-53-0-170a4d.mp3"
+   },
+   {
+    "root": 53,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-53-68-494a49.mp3"
+   },
+   {
+    "root": 57,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-57-0-6edac5.mp3"
+   },
+   {
+    "root": 57,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-57-68-8659b9.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-60-0-a64ded.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-60-68-0d5035.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-64-0-843aa6.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-64-68-b30679.mp3"
+   },
+   {
+    "root": 67,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-67-0-f74978.mp3"
+   },
+   {
+    "root": 67,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-67-68-49e64b.mp3"
+   },
+   {
+    "root": 71,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-71-0-38813d.mp3"
+   },
+   {
+    "root": 71,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-71-68-c58674.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-74-0-0a18d1.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-74-68-4deb9a.mp3"
+   },
+   {
+    "root": 77,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-77-0-17f4e1.mp3"
+   },
+   {
+    "root": 77,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-77-68-e2e4e3.mp3"
+   }
+  ]
+ },
+ "violins": {
+  "attack": 0.16,
+  "release": 0.5,
+  "zones": [
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-55-0-4d841e.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-55-68-2999ca.mp3"
+   },
+   {
+    "root": 57,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-57-0-1c3e33.mp3"
+   },
+   {
+    "root": 57,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-57-68-1406f5.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-59-0-727cc7.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-59-68-dd8279.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-62-0-614ff4.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-62-68-456119.mp3"
+   },
+   {
+    "root": 66,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-66-0-8e5f5e.mp3"
+   },
+   {
+    "root": 66,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-66-68-7223f1.mp3"
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-69-0-237509.mp3"
+   },
+   {
+    "root": 69,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-69-68-9fb545.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-72-0-998105.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-72-68-84bf31.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-76-0-efe2a1.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-76-68-cc67b8.mp3"
+   },
+   {
+    "root": 79,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-79-0-1f11f3.mp3"
+   },
+   {
+    "root": 79,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-79-68-a11582.mp3"
+   },
+   {
+    "root": 83,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-83-0-407bc0.mp3"
+   },
+   {
+    "root": 83,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-83-68-defaf7.mp3"
+   },
+   {
+    "root": 86,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-86-0-967b55.mp3"
+   },
+   {
+    "root": 86,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-86-68-d9f721.mp3"
+   }
+  ]
+ },
+ "violas": {
+  "attack": 0.15,
+  "release": 0.5,
+  "zones": [
+   {
+    "root": 48,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-48-0-1c133f.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-48-68-beb39c.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-50-0-f6b28c.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-50-68-c14edb.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-52-0-3d7d07.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-52-68-8059e6.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-55-0-e97a41.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-55-68-6f20d1.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-59-0-b625c7.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-59-68-33a4a3.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-62-0-83c8b0.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-62-68-ad1515.mp3"
+   },
+   {
+    "root": 65,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-65-0-0048c9.mp3"
+   },
+   {
+    "root": 65,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-65-68-934759.mp3"
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-69-0-931917.mp3"
+   },
+   {
+    "root": 69,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-69-68-af3c06.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-72-0-79950a.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-72-68-e4e216.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-76-0-955fda.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-76-68-0f4a97.mp3"
+   },
+   {
+    "root": 79,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-79-0-ca848f.mp3"
+   },
+   {
+    "root": 79,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-79-68-eb7955.mp3"
+   },
+   {
+    "root": 83,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-83-0-0c4719.mp3"
+   },
+   {
+    "root": 83,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-83-68-78a2d5.mp3"
+   },
+   {
+    "root": 86,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-86-0-55377e.mp3"
+   },
+   {
+    "root": 86,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violas-86-68-1212a3.mp3"
+   }
+  ]
+ },
+ "basses": {
+  "attack": 0.14,
+  "release": 0.46,
+  "zones": [
+   {
+    "root": 28,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-28-0-b9d95d.mp3"
+   },
+   {
+    "root": 28,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-28-68-6451c2.mp3"
+   },
+   {
+    "root": 30,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-30-0-8b3fe7.mp3"
+   },
+   {
+    "root": 30,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-30-68-f9c5f8.mp3"
+   },
+   {
+    "root": 31,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-31-0-a07cec.mp3"
+   },
+   {
+    "root": 31,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-31-68-f59708.mp3"
+   },
+   {
+    "root": 34,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-34-0-089801.mp3"
+   },
+   {
+    "root": 34,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-34-68-30a59c.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-36-0-274a73.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-36-68-b3c263.mp3"
+   },
+   {
+    "root": 38,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-38-0-8e9d1d.mp3"
+   },
+   {
+    "root": 38,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-38-68-54a479.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-40-0-62469c.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-40-68-5524c8.mp3"
+   },
+   {
+    "root": 42,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-42-0-8ab66a.mp3"
+   },
+   {
+    "root": 42,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-42-68-37fb05.mp3"
+   },
+   {
+    "root": 44,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-44-0-c464a0.mp3"
+   },
+   {
+    "root": 44,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-44-68-744440.mp3"
+   },
+   {
+    "root": 45,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-45-0-286d35.mp3"
+   },
+   {
+    "root": 45,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-45-68-83f0f1.mp3"
+   },
+   {
+    "root": 49,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-49-0-df2c71.mp3"
+   },
+   {
+    "root": 49,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-49-68-8a874f.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-52-0-a31a2e.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-52-68-7469eb.mp3"
+   },
+   {
+    "root": 56,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-56-0-111173.mp3"
+   },
+   {
+    "root": 56,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-56-68-31282a.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-59-0-50bbae.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0.68,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "basses-59-68-436989.mp3"
+   }
+  ]
+ },
+ "shortBasses": {
+  "attack": 0.004,
+  "release": 0.16,
+  "zones": [
+   {
+    "root": 34,
+    "min": 0,
+    "file": "shortBasses-34-0-e5fd51.mp3"
+   },
+   {
+    "root": 38,
+    "min": 0,
+    "file": "shortBasses-38-0-ece60d.mp3"
+   },
+   {
+    "root": 42,
+    "min": 0,
+    "file": "shortBasses-42-0-d6ddfd.mp3"
+   },
+   {
+    "root": 45,
+    "min": 0,
+    "file": "shortBasses-45-0-b7a9a7.mp3"
+   },
+   {
+    "root": 49,
+    "min": 0,
+    "file": "shortBasses-49-0-02ccfb.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "file": "shortBasses-52-0-5d4ba2.mp3"
+   }
+  ]
+ },
+ "shortViolas": {
+  "attack": 0.003,
+  "release": 0.15,
+  "zones": [
+   {
+    "root": 48,
+    "min": 0,
+    "file": "shortViolas-48-0-ab0d4d.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "file": "shortViolas-55-0-9bb26d.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "file": "shortViolas-62-0-a3875c.mp3"
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "file": "shortViolas-69-0-cce943.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "file": "shortViolas-76-0-e5dcfc.mp3"
+   }
+  ]
+ },
+ "shortViolins": {
+  "attack": 0.003,
+  "release": 0.15,
+  "zones": [
+   {
+    "root": 55,
+    "min": 0,
+    "file": "shortViolins-55-0-2aa8de.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "file": "shortViolins-62-0-dbe4fe.mp3"
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "file": "shortViolins-69-0-89e91a.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "file": "shortViolins-76-0-da3a42.mp3"
+   },
+   {
+    "root": 83,
+    "min": 0,
+    "file": "shortViolins-83-0-5674f1.mp3"
+   }
+  ]
+ },
+ "spiccato": {
+  "attack": 0.003,
+  "release": 0.12,
+  "zones": [
+   {
+    "root": 36,
+    "min": 0,
+    "file": "spiccato-36-0-55cff5.mp3"
+   },
+   {
+    "root": 43,
+    "min": 0,
+    "file": "spiccato-43-0-92b6f6.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "file": "spiccato-50-0-367704.mp3"
+   },
+   {
+    "root": 57,
+    "min": 0,
+    "file": "spiccato-57-0-e48061.mp3"
+   }
+  ]
+ },
+ "harp": {
+  "attack": 0.004,
+  "release": 0.9,
+  "zones": [
+   {
+    "root": 45,
+    "min": 0,
+    "file": "harp-45-0-6fa91c.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "file": "harp-48-0-2d879c.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "file": "harp-52-0-b3748f.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "file": "harp-55-0-fbea98.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "file": "harp-59-0-f76e01.mp3"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "file": "harp-62-0-7f9df5.mp3"
+   },
+   {
+    "root": 65,
+    "min": 0,
+    "file": "harp-65-0-d6a298.mp3"
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "file": "harp-69-0-cc7cd8.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "file": "harp-72-0-8e0bab.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "file": "harp-76-0-5de6c6.mp3"
+   }
+  ]
+ },
+ "flute": {
+  "attack": 0.055,
+  "release": 0.62,
+  "zones": [
+   {
+    "root": 60,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "flute-60-0-127b42.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "flute-64-0-6fa9c9.mp3"
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "flute-69-0-6259d9.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "flute-72-0-70e029.mp3"
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "flute-76-0-8e2223.mp3"
+   },
+   {
+    "root": 81,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "flute-81-0-22a033.mp3"
+   },
+   {
+    "root": 84,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "flute-84-0-bbf62f.mp3"
+   },
+   {
+    "root": 88,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "flute-88-0-220537.mp3"
+   }
+  ]
+ },
+ "horn": {
+  "attack": 0.09,
+  "release": 0.32,
+  "zones": [
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "horn-36-0-81d9bb.mp3"
+   },
+   {
+    "root": 43,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "horn-43-0-5be011.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "horn-50-0-1b7ab3.mp3"
+   },
+   {
+    "root": 53,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "horn-53-0-a9dd57.mp3"
+   },
+   {
+    "root": 57,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "horn-57-0-e6cbf6.mp3"
+   },
+   {
+    "root": 60,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "horn-60-0-e9757e.mp3"
+   }
+  ]
+ },
+ "timpani": {
+  "attack": 0.003,
+  "release": 0.55,
+  "zones": [
+   {
+    "root": 54,
+    "min": 0,
+    "file": "timpani-54-0-022b13.mp3"
+   }
+  ]
+ },
+ "kick": {
+  "attack": 0.002,
+  "release": 0.16,
+  "zones": [
+   {
+    "root": 48,
+    "min": 0,
+    "file": "kit-kick-0-29567f.mp3",
+    "gain": 0.9344855
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "file": "kit-kick-0-4fd63a.mp3",
+    "gain": 0.9109308
+   },
+   {
+    "root": 48,
+    "min": 0.38,
+    "file": "kit-kick-38-69be7d.mp3",
+    "gain": 0.9669445
+   },
+   {
+    "root": 48,
+    "min": 0.38,
+    "file": "kit-kick-38-aa03cf.mp3",
+    "gain": 0.9668795
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "kit-kick-60-f9c9d0.mp3",
+    "gain": 1.1135625
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "kit-kick-60-d5e41d.mp3",
+    "gain": 1.0690295
+   },
+   {
+    "root": 48,
+    "min": 0.8,
+    "file": "kit-kick-80-a93a18.mp3",
+    "gain": 1.1778845
+   },
+   {
+    "root": 48,
+    "min": 0.92,
+    "file": "kit-kick-92-8424ff.mp3",
+    "gain": 1.2204659
+   }
+  ]
+ },
+ "snare": {
+  "attack": 0.002,
+  "release": 0.22,
+  "zones": [
+   {
+    "root": 48,
+    "min": 0,
+    "file": "snare-48-0-5fa3db.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "file": "snare-48-0-7b2f6d.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.36,
+    "file": "snare-48-36-57990f.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.36,
+    "file": "snare-48-36-971091.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "snare-48-60-b7360f.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "snare-48-60-e52dd0.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.82,
+    "file": "snare-48-82-8ab95b.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.82,
+    "file": "snare-48-82-eb66f0.mp3"
+   }
+  ]
+ },
+ "crash": {
+  "attack": 0.002,
+  "release": 1.36,
+  "zones": [
+   {
+    "root": 48,
+    "min": 0,
+    "file": "crash-48-0-0efa07.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "file": "crash-48-0-b5d10c.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.38,
+    "file": "kit-crash-0-2c7dff.mp3",
+    "gain": 2.017431
+   },
+   {
+    "root": 48,
+    "min": 0.38,
+    "file": "kit-crash-0-ab27b9.mp3",
+    "gain": 1.9721783
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "kit-crash-60-93ddff.mp3",
+    "gain": 1.8819128
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "kit-crash-60-29ea98.mp3",
+    "gain": 1.7393511
+   },
+   {
+    "root": 48,
+    "min": 0.92,
+    "file": "kit-crash-88-aa1c79.mp3",
+    "gain": 2.2033241
+   },
+   {
+    "root": 48,
+    "min": 0.92,
+    "file": "kit-crash-88-fc6a90.mp3",
+    "gain": 2.1713189
+   }
+  ]
+ },
+ "hat": {
+  "attack": 0.002,
+  "release": 0.12,
+  "zones": [
+   {
+    "root": 48,
+    "min": 0,
+    "file": "kit-closed-0-3ff0fb.mp3",
+    "gain": 2.5263847
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "file": "kit-closed-0-c0f553.mp3",
+    "gain": 2.7033353
+   },
+   {
+    "root": 48,
+    "min": 0.36,
+    "file": "kit-closed-36-e70ad7.mp3",
+    "gain": 2.9704752
+   },
+   {
+    "root": 48,
+    "min": 0.36,
+    "file": "kit-closed-36-ec48f3.mp3",
+    "gain": 3.1077999
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "kit-closed-60-27225e.mp3",
+    "gain": 3.6303203
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "kit-closed-60-a97307.mp3",
+    "gain": 3.6610134
+   },
+   {
+    "root": 48,
+    "min": 0.82,
+    "file": "kit-closed-82-872d79.mp3",
+    "gain": 3.6151014
+   },
+   {
+    "root": 48,
+    "min": 0.82,
+    "file": "kit-closed-82-0a37f5.mp3",
+    "gain": 3.6924664
+   }
+  ]
+ },
+ "lowtom": {
+  "attack": 0.002,
+  "release": 0.34,
+  "zones": [
+   {
+    "root": 48,
+    "min": 0.36,
+    "file": "lowtom-48-36-1c6bcd.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.36,
+    "file": "lowtom-48-36-18e75c.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "lowtom-48-60-49c0e8.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "lowtom-48-60-881f6e.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.82,
+    "file": "lowtom-48-82-b86afb.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.82,
+    "file": "lowtom-48-82-6639fe.mp3"
+   }
+  ]
+ },
+ "hightom": {
+  "attack": 0.002,
+  "release": 0.29,
+  "zones": [
+   {
+    "root": 48,
+    "min": 0.36,
+    "file": "hightom-48-36-0ae8bc.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.36,
+    "file": "hightom-48-36-d8ef63.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "hightom-48-60-b7c5af.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.6,
+    "file": "hightom-48-60-d7eea0.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.82,
+    "file": "hightom-48-82-fb8202.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.82,
+    "file": "hightom-48-82-9315db.mp3"
+   }
+  ]
+ },
+ "drum": {
+  "attack": 0.003,
+  "release": 0.65,
+  "zones": [
+   {
+    "root": 40,
+    "min": 0,
+    "file": "kit-bigdrum-0-817778.mp3",
+    "gain": 0.77271
+   }
+  ]
+ },
+ "picked": {
+  "attack": 0.003,
+  "release": 0.11,
+  "zones": [
+   {
+    "root": 28,
+    "min": 0,
+    "file": "picked-28-0-90c43a.mp3"
+   },
+   {
+    "root": 29,
+    "min": 0,
+    "file": "picked-29-0-a6eed1.mp3"
+   },
+   {
+    "root": 30,
+    "min": 0,
+    "file": "picked-30-0-94dbae.mp3"
+   },
+   {
+    "root": 31,
+    "min": 0,
+    "file": "picked-31-0-2277dc.mp3"
+   },
+   {
+    "root": 32,
+    "min": 0,
+    "file": "picked-32-0-53344d.mp3"
+   },
+   {
+    "root": 33,
+    "min": 0,
+    "file": "picked-33-0-aa477a.mp3"
+   },
+   {
+    "root": 34,
+    "min": 0,
+    "file": "picked-34-0-bf3192.mp3"
+   },
+   {
+    "root": 35,
+    "min": 0,
+    "file": "picked-35-0-80ef89.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "file": "picked-36-0-9e3154.mp3"
+   },
+   {
+    "root": 37,
+    "min": 0,
+    "file": "picked-37-0-1edfba.mp3"
+   },
+   {
+    "root": 38,
+    "min": 0,
+    "file": "picked-38-0-d39dc1.mp3"
+   },
+   {
+    "root": 39,
+    "min": 0,
+    "file": "picked-39-0-a0d714.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "file": "picked-40-0-7417de.mp3"
+   }
+  ]
+ },
+ "riff": {
+  "attack": 0.004,
+  "release": 0.25,
+  "zones": [
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-0-6d7e5e.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-0-62b90e.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-0-47e89b.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-70-71235a.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-70-c516b6.mp3"
+   },
+   {
+    "root": 36,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-70-f19f82.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-0-f27c65.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-0-046ee4.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-0-9d0568.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-70-316b6c.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-70-080121.mp3"
+   },
+   {
+    "root": 40,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-70-2bc47a.mp3"
+   },
+   {
+    "root": 41,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-0-1fb9d1.mp3"
+   },
+   {
+    "root": 41,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-0-670104.mp3"
+   },
+   {
+    "root": 41,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-0-09c444.mp3"
+   },
+   {
+    "root": 41,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-70-c0bb0c.mp3"
+   },
+   {
+    "root": 41,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-70-80c322.mp3"
+   },
+   {
+    "root": 41,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-70-390394.mp3"
+   },
+   {
+    "root": 45,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-0-4a4ba6.mp3"
+   },
+   {
+    "root": 45,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-0-b540b8.mp3"
+   },
+   {
+    "root": 45,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-0-7cdae5.mp3"
+   },
+   {
+    "root": 45,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-70-0ff08f.mp3"
+   },
+   {
+    "root": 45,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-70-0fcf8b.mp3"
+   },
+   {
+    "root": 45,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-70-2d2cda.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-0-58d686.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-0-32d557.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-0-d7789b.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-70-f9d3ca.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-70-4bec79.mp3"
+   },
+   {
+    "root": 48,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-70-9f8138.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-0-89d37b.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-0-8c8565.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-0-23c82c.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-70-dad6c1.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-70-55024c.mp3"
+   },
+   {
+    "root": 50,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-70-8b028d.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-0-f163b4.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-0-55401f.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-0-d9b472.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-70-fc0165.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-70-01f54e.mp3"
+   },
+   {
+    "root": 52,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-70-7bd837.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-0-dd9cb9.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-0-05e944.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-0-cb50c5.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-70-47551b.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-70-4b48ab.mp3"
+   },
+   {
+    "root": 55,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-70-465b4d.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-0-570dbb.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-0-8f6ad4.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-0-11694f.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-70-0bf0b1.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-70-7faf85.mp3"
+   },
+   {
+    "root": 59,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-70-684d39.mp3"
+   },
+   {
+    "root": 61,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-0-154b48.mp3"
+   },
+   {
+    "root": 61,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-0-6b88a8.mp3"
+   },
+   {
+    "root": 61,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-0-161c7b.mp3"
+   },
+   {
+    "root": 61,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-70-5c848d.mp3"
+   },
+   {
+    "root": 61,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-70-7a708d.mp3"
+   },
+   {
+    "root": 61,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-70-bf769b.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-0-f1540e.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-0-2bcfef.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-0-ac6aa8.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-70-c0e1e7.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-70-4516f3.mp3"
+   },
+   {
+    "root": 64,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-70-1359d8.mp3"
+   },
+   {
+    "root": 67,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-67-70-b79c47.mp3"
+   },
+   {
+    "root": 67,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-67-70-54a64c.mp3"
+   },
+   {
+    "root": 67,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-67-70-144653.mp3"
+   },
+   {
+    "root": 71,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-71-70-2aaa55.mp3"
+   },
+   {
+    "root": 71,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-71-70-b858d9.mp3"
+   },
+   {
+    "root": 71,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-71-70-206b52.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-0-739342.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-0-a7af1a.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-70-ddb211.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-70-b65621.mp3"
+   },
+   {
+    "root": 72,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-70-f56725.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-74-0-304810.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-74-70-765925.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-74-70-78cfd7.mp3"
+   },
+   {
+    "root": 74,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-74-70-bba0d5.mp3"
+   },
+   {
+    "root": 77,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-77-70-bc5056.mp3"
+   },
+   {
+    "root": 77,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-77-70-7ba581.mp3"
+   },
+   {
+    "root": 77,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-77-70-d0bf9c.mp3"
+   },
+   {
+    "root": 80,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-80-70-00e42f.mp3"
+   },
+   {
+    "root": 80,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-80-70-ec3dc1.mp3"
+   },
+   {
+    "root": 80,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-80-70-8806c3.mp3"
+   },
+   {
+    "root": 82,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-82-70-eead73.mp3"
+   },
+   {
+    "root": 82,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-82-70-5259ea.mp3"
+   },
+   {
+    "root": 82,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-82-70-547f3d.mp3"
+   },
+   {
+    "root": 85,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-85-70-108d77.mp3"
+   },
+   {
+    "root": 85,
+    "min": 0.7,
+    "loop": [
+     1.3388542,
+     3.4983125
+    ],
+    "file": "riff-85-70-6fd6ed.mp3"
+   },
+   {
+    "root": 85,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-85-70-15a863.mp3"
+   }
+  ]
+ },
+ "cello": {
+  "alias": "cellos",
+  "attack": 0.18,
+  "release": 0.46
+ },
+ "floor": {
+  "alias": "kick",
+  "attack": 0.002,
+  "release": 0.85
+ },
+ "lead": {
+  "alias": "riff",
+  "attack": 0.006,
+  "release": 0.38
+ },
+ "pickedGuitar": {
+  "alias": "riff",
+  "attack": 0.004,
+  "release": 0.25
+ },
+ "clean": {
+  "alias": "riff",
+  "attack": 0.004,
+  "release": 0.25
+ },
+ "mute": {
+  "alias": "riff",
+  "attack": 0.002,
+  "release": 0.075
+ },
+ "distant": {
+  "alias": "riff",
+  "attack": 0.048,
+  "release": 1.45
+ },
+ "harmonic": {
+  "alias": "riff",
+  "attack": 0.022,
+  "release": 0.66
+ },
+ "fingerNylon": {
+  "attack": 0.001,
+  "release": 0.4,
+  "zones": [
+   {
+    "file": "nylon-low-0.opus",
+    "root": 45,
+    "min": 0,
+    "cents": 0,
+    "release": 0.87
+   },
+   {
+    "file": "nylon-low-1.opus",
+    "root": 45,
+    "min": 0,
+    "cents": 0,
+    "release": 0.87
+   },
+   {
+    "file": "nylon-low-4.opus",
+    "root": 47,
+    "min": 0,
+    "cents": -1,
+    "release": 0.87
+   },
+   {
+    "file": "nylon-low-5.opus",
+    "root": 47,
+    "min": 0,
+    "cents": -1,
+    "release": 0.87
+   },
+   {
+    "file": "nylon-low-6.opus",
+    "root": 48,
+    "min": 0,
+    "cents": -4,
+    "release": 0.87
+   },
+   {
+    "file": "nylon-low-7.opus",
+    "root": 50,
+    "min": 0,
+    "cents": -4,
+    "release": 0.87
+   },
+   {
+    "file": "nylon-warm-0.opus",
+    "root": 53,
+    "min": 0,
+    "cents": 0,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-warm-1.opus",
+    "root": 53,
+    "min": 0,
+    "cents": 0,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-0.opus",
+    "root": 53,
+    "min": 0.58,
+    "cents": 2,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-2.opus",
+    "root": 55,
+    "min": 0,
+    "cents": -1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-warm-3.opus",
+    "root": 55,
+    "min": 0,
+    "cents": -1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-1.opus",
+    "root": 55,
+    "min": 0.58,
+    "cents": 3,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-4.opus",
+    "root": 57,
+    "min": 0,
+    "cents": -1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-2.opus",
+    "root": 57,
+    "min": 0.58,
+    "cents": 5,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-soft-3.opus",
+    "root": 59,
+    "min": 0,
+    "cents": 5,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-5.opus",
+    "root": 60,
+    "min": 0,
+    "cents": 1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-warm-9.opus",
+    "root": 60,
+    "min": 0,
+    "cents": 1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-4.opus",
+    "root": 60,
+    "min": 0.58,
+    "cents": 3,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-soft-14.opus",
+    "root": 60,
+    "min": 0.58,
+    "cents": 3,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-6.opus",
+    "root": 62,
+    "min": 0,
+    "cents": -1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-5.opus",
+    "root": 62,
+    "min": 0.58,
+    "cents": -6,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-soft-15.opus",
+    "root": 62,
+    "min": 0.58,
+    "cents": -6,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-7.opus",
+    "root": 64,
+    "min": 0,
+    "cents": -2,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-upper-0.opus",
+    "root": 64,
+    "min": 0,
+    "cents": 3,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-6.opus",
+    "root": 64,
+    "min": 0.58,
+    "cents": -4,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-soft-16.opus",
+    "root": 64,
+    "min": 0.58,
+    "cents": -5,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-8.opus",
+    "root": 65,
+    "min": 0,
+    "cents": -2,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-upper-1.opus",
+    "root": 65,
+    "min": 0,
+    "cents": 2,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-upper-4.opus",
+    "root": 65,
+    "min": 0,
+    "cents": 2,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-7.opus",
+    "root": 65,
+    "min": 0.58,
+    "cents": -5,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-12.opus",
+    "root": 67,
+    "min": 0,
+    "cents": -3,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-upper-2.opus",
+    "root": 67,
+    "min": 0,
+    "cents": 1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-8.opus",
+    "root": 67,
+    "min": 0.58,
+    "cents": -1,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-soft-17.opus",
+    "root": 67,
+    "min": 0.58,
+    "cents": -1,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-13.opus",
+    "root": 69,
+    "min": 0,
+    "cents": -3,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-upper-3.opus",
+    "root": 69,
+    "min": 0,
+    "cents": 0,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-9.opus",
+    "root": 69,
+    "min": 0.58,
+    "cents": -1,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-soft-18.opus",
+    "root": 69,
+    "min": 0.58,
+    "cents": -1,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-14.opus",
+    "root": 71,
+    "min": 0,
+    "cents": -3,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-upper-5.opus",
+    "root": 71,
+    "min": 0,
+    "cents": -1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-10.opus",
+    "root": 71,
+    "min": 0.58,
+    "cents": 2,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-soft-13.opus",
+    "root": 71,
+    "min": 0.58,
+    "cents": 2,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-15.opus",
+    "root": 72,
+    "min": 0,
+    "cents": -3,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-upper-6.opus",
+    "root": 72,
+    "min": 0,
+    "cents": 1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-11.opus",
+    "root": 72,
+    "min": 0.58,
+    "cents": 4,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-soft-19.opus",
+    "root": 72,
+    "min": 0.58,
+    "cents": 4,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-16.opus",
+    "root": 74,
+    "min": 0,
+    "cents": -2,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-upper-7.opus",
+    "root": 74,
+    "min": 0,
+    "cents": 1,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-soft-12.opus",
+    "root": 74,
+    "min": 0.58,
+    "cents": -2,
+    "release": 0.5
+   },
+   {
+    "file": "nylon-warm-17.opus",
+    "root": 76,
+    "min": 0,
+    "cents": -2,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-warm-18.opus",
+    "root": 77,
+    "min": 0,
+    "cents": -2,
+    "release": 1.12
+   },
+   {
+    "file": "nylon-warm-19.opus",
+    "root": 77,
+    "min": 0,
+    "cents": -2,
+    "release": 1.12
+   }
+  ]
+ },
+ "palmMute": {
+  "attack": 0.001,
+  "release": 0.4,
+  "zones": [
+   {
+    "file": "palm-0.opus",
+    "root": 41,
+    "min": 0,
+    "cents": 1,
+    "release": 0.075
+   },
+   {
+    "file": "palm-1.opus",
+    "root": 41,
+    "min": 0,
+    "cents": 0,
+    "release": 0.075
+   },
+   {
+    "file": "palm-2.opus",
+    "root": 43,
+    "min": 0,
+    "cents": 8,
+    "release": 0.075
+   },
+   {
+    "file": "palm-3.opus",
+    "root": 43,
+    "min": 0,
+    "cents": 8,
+    "release": 0.075
+   },
+   {
+    "file": "palm-5.opus",
+    "root": 45,
+    "min": 0,
+    "cents": 11,
+    "release": 0.075
+   },
+   {
+    "file": "palm-6.opus",
+    "root": 46,
+    "min": 0,
+    "cents": 9,
+    "release": 0.075
+   },
+   {
+    "file": "palm-7.opus",
+    "root": 46,
+    "min": 0,
+    "cents": 6,
+    "release": 0.075
+   },
+   {
+    "file": "palm-8.opus",
+    "root": 48,
+    "min": 0,
+    "cents": 9,
+    "release": 0.075
+   },
+   {
+    "file": "palm-9.opus",
+    "root": 48,
+    "min": 0,
+    "cents": 9,
+    "release": 0.075
+   },
+   {
+    "file": "palm-12.opus",
+    "root": 49,
+    "min": 0,
+    "cents": 7,
+    "release": 0.075
+   },
+   {
+    "file": "palm-13.opus",
+    "root": 49,
+    "min": 0,
+    "cents": 6,
+    "release": 0.075
+   },
+   {
+    "file": "palm-14.opus",
+    "root": 50,
+    "min": 0,
+    "cents": 7,
+    "release": 0.075
+   },
+   {
+    "file": "palm-15.opus",
+    "root": 50,
+    "min": 0,
+    "cents": 5,
+    "release": 0.075
+   },
+   {
+    "file": "palm-16.opus",
+    "root": 53,
+    "min": 0,
+    "cents": 0,
+    "release": 0.075
+   },
+   {
+    "file": "palm-17.opus",
+    "root": 53,
+    "min": 0,
+    "cents": 0,
+    "release": 0.075
+   },
+   {
+    "file": "palm-20.opus",
+    "root": 60,
+    "min": 0,
+    "cents": 0,
+    "release": 0.075
+   },
+   {
+    "file": "palm-21.opus",
+    "root": 60,
+    "min": 0,
+    "cents": 0,
+    "release": 0.075
+   },
+   {
+    "file": "palm-22.opus",
+    "root": 61,
+    "min": 0,
+    "cents": 8,
+    "release": 0.075
+   },
+   {
+    "file": "palm-23.opus",
+    "root": 61,
+    "min": 0,
+    "cents": 8,
+    "release": 0.075
+   }
+  ]
+ },
+ "drivenLead": {
+  "attack": 0.001,
+  "release": 0.4,
+  "zones": [
+   {
+    "file": "driven-0.opus",
+    "root": 55,
+    "min": 0,
+    "cents": 2,
+    "loop": [
+     0.1625,
+     0.32095833333333335
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-1.opus",
+    "root": 55,
+    "min": 0,
+    "cents": 3,
+    "loop": [
+     0.1625,
+     0.32104166666666667
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-2.opus",
+    "root": 57,
+    "min": 0,
+    "cents": -3,
+    "loop": [
+     0.1625,
+     0.321375
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-3.opus",
+    "root": 59,
+    "min": 0,
+    "cents": 0,
+    "loop": [
+     0.1625,
+     0.3245
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-7.opus",
+    "root": 59,
+    "min": 0,
+    "cents": 0,
+    "loop": [
+     0.1625,
+     0.3245
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-4.opus",
+    "root": 60,
+    "min": 0,
+    "cents": -1,
+    "loop": [
+     0.1625,
+     0.3230208333333333
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-5.opus",
+    "root": 60,
+    "min": 0,
+    "cents": -2,
+    "loop": [
+     0.1625,
+     0.322875
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-6.opus",
+    "root": 62,
+    "min": 0,
+    "cents": -3,
+    "loop": [
+     0.1625,
+     0.32227083333333334
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-8.opus",
+    "root": 64,
+    "min": 0,
+    "cents": -2,
+    "loop": [
+     0.1625,
+     0.323125
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-10.opus",
+    "root": 65,
+    "min": 0,
+    "cents": -3,
+    "loop": [
+     0.1625,
+     0.32258333333333333
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-12.opus",
+    "root": 67,
+    "min": 0,
+    "cents": -1,
+    "loop": [
+     0.1625,
+     0.323125
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-13.opus",
+    "root": 69,
+    "min": 0,
+    "cents": 0,
+    "loop": [
+     0.1625,
+     0.32158333333333333
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-14.opus",
+    "root": 72,
+    "min": 0,
+    "cents": 0,
+    "loop": [
+     0.1625,
+     0.3211875
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-15.opus",
+    "root": 74,
+    "min": 0,
+    "cents": -4,
+    "loop": [
+     0.1625,
+     0.3221875
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-16.opus",
+    "root": 76,
+    "min": 0,
+    "cents": -3,
+    "loop": [
+     0.1625,
+     0.3215625
+    ],
+    "release": 0.39
+   },
+   {
+    "file": "driven-17.opus",
+    "root": 77,
+    "min": 0,
+    "cents": -4,
+    "loop": [
+     0.1625,
+     0.3210208333333333
+    ],
+    "release": 0.39
+   }
+  ]
+ },
+ "stringLift": {
+  "attack": 0,
+  "release": 0,
+  "oneShot": true,
+  "zones": [
+   {
+    "file": "lift-1.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "lift-2.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "lift-3.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "lift-1.flac",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "lift-2.flac",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "lift-3.flac",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "lift-1.flac",
+    "root": 56,
+    "min": 0
+   },
+   {
+    "file": "lift-2.flac",
+    "root": 56,
+    "min": 0
+   },
+   {
+    "file": "lift-3.flac",
+    "root": 56,
+    "min": 0
+   },
+   {
+    "file": "lift-1.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "lift-2.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "lift-3.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "lift-1.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "lift-2.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "lift-3.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "lift-1.flac",
+    "root": 80,
+    "min": 0
+   },
+   {
+    "file": "lift-2.flac",
+    "root": 80,
+    "min": 0
+   },
+   {
+    "file": "lift-3.flac",
+    "root": 80,
+    "min": 0
+   }
+  ]
+ },
+ "bowSection": {
+  "attack": 0.16,
+  "release": 0.5,
+  "zones": [
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-55-0-4d841e.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-55-68-2999ca.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 57,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-57-0-1c3e33.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 57,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-57-68-1406f5.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-59-0-727cc7.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-59-68-dd8279.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-62-0-614ff4.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-62-68-456119.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 66,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-66-0-8e5f5e.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 66,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-66-68-7223f1.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-69-0-237509.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-69-68-9fb545.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-72-0-998105.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-72-68-84bf31.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-76-0-efe2a1.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-76-68-cc67b8.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 79,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-79-0-1f11f3.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 79,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-79-68-a11582.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 83,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-83-0-407bc0.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 83,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-83-68-defaf7.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 86,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-86-0-967b55.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 86,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "violins-86-68-d9f721.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   }
+  ]
+ },
+ "bowLow": {
+  "attack": 0.15,
+  "release": 0.5,
+  "zones": [
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-36-0-38b698.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-36-68-d370b3.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-40-0-e3b999.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-40-0-62ecdf.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-40-68-62c355.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 43,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-43-0-017f3e.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 43,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-43-68-71bfce.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 47,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-47-0-d08446.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 47,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-47-68-0ab731.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-50-0-51c623.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-50-68-66d7d7.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 53,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-53-0-170a4d.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 53,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-53-68-494a49.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 57,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-57-0-6edac5.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 57,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-57-68-8659b9.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 60,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-60-0-a64ded.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 60,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-60-68-0d5035.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-64-0-843aa6.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-64-68-b30679.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 67,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-67-0-f74978.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 67,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-67-68-49e64b.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 71,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-71-0-38813d.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 71,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-71-68-c58674.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 74,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-74-0-0a18d1.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 74,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-74-68-4deb9a.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   },
+   {
+    "root": 77,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-77-0-17f4e1.mp3",
+    "attack": 0.027,
+    "release": 0.35
+   },
+   {
+    "root": 77,
+    "min": 0,
+    "loop": [
+     1.3949887,
+     3.6449887
+    ],
+    "file": "cellos-77-68-e2e4e3.mp3",
+    "attack": 0.011,
+    "release": 0.35
+   }
+  ]
+ },
+ "knell": {
+  "attack": 0.002,
+  "release": 1.65,
+  "zones": [
+   {
+    "file": "knell_63.mp3",
+    "root": 63,
+    "min": 0
+   }
+  ]
+ },
+ "drumKit": {
+  "attack": 0.001,
+  "release": 0.6,
+  "oneShot": true,
+  "zones": [
+   {
+    "file": "kit-bigdrum-0-817778.mp3",
+    "root": 35,
+    "min": 0,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-0-d1d676.mp3",
+    "root": 35,
+    "min": 0,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-35-e1903d.mp3",
+    "root": 35,
+    "min": 0.35,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-35-49a133.mp3",
+    "root": 35,
+    "min": 0.35,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-60-79ae39.mp3",
+    "root": 35,
+    "min": 0.6,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-60-92be3e.mp3",
+    "root": 35,
+    "min": 0.6,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-82-2e606b.mp3",
+    "root": 35,
+    "min": 0.82,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-82-6db51d.mp3",
+    "root": 35,
+    "min": 0.82,
+    "release": 2.2
+   },
+   {
+    "file": "kit-kick-0-29567f.mp3",
+    "root": 36,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-kick-0-4fd63a.mp3",
+    "root": 36,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-kick-38-69be7d.mp3",
+    "root": 36,
+    "min": 0.38,
+    "release": 0.7
+   },
+   {
+    "file": "kit-kick-38-aa03cf.mp3",
+    "root": 36,
+    "min": 0.38,
+    "release": 0.7
+   },
+   {
+    "file": "kit-kick-60-f9c9d0.mp3",
+    "root": 36,
+    "min": 0.6,
+    "release": 0.7
+   },
+   {
+    "file": "kit-kick-60-d5e41d.mp3",
+    "root": 36,
+    "min": 0.6,
+    "release": 0.7
+   },
+   {
+    "file": "kit-kick-80-a93a18.mp3",
+    "root": 36,
+    "min": 0.8,
+    "release": 0.7
+   },
+   {
+    "file": "kit-kick-92-8424ff.mp3",
+    "root": 36,
+    "min": 0.92,
+    "release": 0.7
+   },
+   {
+    "file": "kit-stick-0-e7ccb0.mp3",
+    "root": 37,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-stick-0-b5b161.mp3",
+    "root": 37,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-snare-0-eb156e.mp3",
+    "root": 38,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-0-bd1048.mp3",
+    "root": 38,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-32-0abd86.mp3",
+    "root": 38,
+    "min": 0.32,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-32-3289e9.mp3",
+    "root": 38,
+    "min": 0.32,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-52-02e2d0.mp3",
+    "root": 38,
+    "min": 0.52,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-52-231c0e.mp3",
+    "root": 38,
+    "min": 0.52,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-70-fe3bed.mp3",
+    "root": 38,
+    "min": 0.7,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-70-7a5893.mp3",
+    "root": 38,
+    "min": 0.7,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-86-3e4802.mp3",
+    "root": 38,
+    "min": 0.86,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-86-a60f7d.mp3",
+    "root": 38,
+    "min": 0.86,
+    "release": 0.7
+   },
+   {
+    "file": "kit-clap-0-d0c346.mp3",
+    "root": 39,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-clap-0-55bb00.mp3",
+    "root": 39,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-clap-0-c2d22b.mp3",
+    "root": 39,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-clap-0-bcdd59.mp3",
+    "root": 39,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-rimshot-0-91941e.mp3",
+    "root": 40,
+    "min": 0,
+    "release": 0.9
+   },
+   {
+    "file": "kit-rimshot-0-c58457.mp3",
+    "root": 40,
+    "min": 0,
+    "release": 0.9
+   },
+   {
+    "file": "kit-rimshot-60-1b5c2a.mp3",
+    "root": 40,
+    "min": 0.6,
+    "release": 0.9
+   },
+   {
+    "file": "kit-rimshot-60-458a4d.mp3",
+    "root": 40,
+    "min": 0.6,
+    "release": 0.9
+   },
+   {
+    "file": "kit-lowtom-0-a23be1.mp3",
+    "root": 41,
+    "min": 0,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-0-eb03b1.mp3",
+    "root": 41,
+    "min": 0,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-50-ebe4cb.mp3",
+    "root": 41,
+    "min": 0.5,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-50-69c3ea.mp3",
+    "root": 41,
+    "min": 0.5,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-80-a46ddf.mp3",
+    "root": 41,
+    "min": 0.8,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-80-bf2316.mp3",
+    "root": 41,
+    "min": 0.8,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-closed-0-3ff0fb.mp3",
+    "root": 42,
+    "min": 0,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-0-c0f553.mp3",
+    "root": 42,
+    "min": 0,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-36-e70ad7.mp3",
+    "root": 42,
+    "min": 0.36,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-36-ec48f3.mp3",
+    "root": 42,
+    "min": 0.36,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-60-27225e.mp3",
+    "root": 42,
+    "min": 0.6,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-60-a97307.mp3",
+    "root": 42,
+    "min": 0.6,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-82-872d79.mp3",
+    "root": 42,
+    "min": 0.82,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-82-0a37f5.mp3",
+    "root": 42,
+    "min": 0.82,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-lowtom-0-a23be1.mp3",
+    "root": 43,
+    "min": 0,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-0-eb03b1.mp3",
+    "root": 43,
+    "min": 0,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-50-ebe4cb.mp3",
+    "root": 43,
+    "min": 0.5,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-50-69c3ea.mp3",
+    "root": 43,
+    "min": 0.5,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-80-a46ddf.mp3",
+    "root": 43,
+    "min": 0.8,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-80-bf2316.mp3",
+    "root": 43,
+    "min": 0.8,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-pedal-0-da131c.mp3",
+    "root": 44,
+    "min": 0,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-pedal-0-62c6b1.mp3",
+    "root": 44,
+    "min": 0,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-lowtom-0-a23be1.mp3",
+    "root": 45,
+    "min": 0,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-0-eb03b1.mp3",
+    "root": 45,
+    "min": 0,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-50-ebe4cb.mp3",
+    "root": 45,
+    "min": 0.5,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-50-69c3ea.mp3",
+    "root": 45,
+    "min": 0.5,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-80-a46ddf.mp3",
+    "root": 45,
+    "min": 0.8,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-80-bf2316.mp3",
+    "root": 45,
+    "min": 0.8,
+    "release": 1.4
+   },
+   {
+    "file": "kit-open-0-8ec545.mp3",
+    "root": 46,
+    "min": 0,
+    "release": 0.16,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-open-0-188852.mp3",
+    "root": 46,
+    "min": 0,
+    "release": 0.16,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-open-55-de1388.mp3",
+    "root": 46,
+    "min": 0.55,
+    "release": 0.16,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-open-55-b55f0a.mp3",
+    "root": 46,
+    "min": 0.55,
+    "release": 0.16,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-hightom-0-446892.mp3",
+    "root": 47,
+    "min": 0,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-0-05b6bc.mp3",
+    "root": 47,
+    "min": 0,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-50-e6a894.mp3",
+    "root": 47,
+    "min": 0.5,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-50-a7381d.mp3",
+    "root": 47,
+    "min": 0.5,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-80-d25bb1.mp3",
+    "root": 47,
+    "min": 0.8,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-80-cbf73b.mp3",
+    "root": 47,
+    "min": 0.8,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-0-446892.mp3",
+    "root": 48,
+    "min": 0,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-0-05b6bc.mp3",
+    "root": 48,
+    "min": 0,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-50-e6a894.mp3",
+    "root": 48,
+    "min": 0.5,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-50-a7381d.mp3",
+    "root": 48,
+    "min": 0.5,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-80-d25bb1.mp3",
+    "root": 48,
+    "min": 0.8,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-80-cbf73b.mp3",
+    "root": 48,
+    "min": 0.8,
+    "release": 1.2
+   },
+   {
+    "file": "kit-crash-0-2c7dff.mp3",
+    "root": 49,
+    "min": 0,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-0-ab27b9.mp3",
+    "root": 49,
+    "min": 0,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-60-93ddff.mp3",
+    "root": 49,
+    "min": 0.6,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-60-29ea98.mp3",
+    "root": 49,
+    "min": 0.6,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-88-aa1c79.mp3",
+    "root": 49,
+    "min": 0.88,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-88-fc6a90.mp3",
+    "root": 49,
+    "min": 0.88,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-hightom-0-446892.mp3",
+    "root": 50,
+    "min": 0,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-0-05b6bc.mp3",
+    "root": 50,
+    "min": 0,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-50-e6a894.mp3",
+    "root": 50,
+    "min": 0.5,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-50-a7381d.mp3",
+    "root": 50,
+    "min": 0.5,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-80-d25bb1.mp3",
+    "root": 50,
+    "min": 0.8,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-80-cbf73b.mp3",
+    "root": 50,
+    "min": 0.8,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-ride-0-98df8a.mp3",
+    "root": 51,
+    "min": 0,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-ride-45-8e4110.mp3",
+    "root": 51,
+    "min": 0.45,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-ride-75-0a0f42.mp3",
+    "root": 51,
+    "min": 0.75,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-dark-0-2e25fd.mp3",
+    "root": 52,
+    "min": 0,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-dark-60-b94c19.mp3",
+    "root": 52,
+    "min": 0.6,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-dark-88-ecf069.mp3",
+    "root": 52,
+    "min": 0.88,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-bell-0-6f7b5f.mp3",
+    "root": 53,
+    "min": 0,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-bell-60-7f2440.mp3",
+    "root": 53,
+    "min": 0.6,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-tambourine-0-4a9fea.mp3",
+    "root": 54,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-tambourine-60-9d8337.mp3",
+    "root": 54,
+    "min": 0.6,
+    "release": 0.6
+   },
+   {
+    "file": "kit-crash-0-2c7dff.mp3",
+    "root": 55,
+    "min": 0,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-0-ab27b9.mp3",
+    "root": 55,
+    "min": 0,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-60-93ddff.mp3",
+    "root": 55,
+    "min": 0.6,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-60-29ea98.mp3",
+    "root": 55,
+    "min": 0.6,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-88-aa1c79.mp3",
+    "root": 55,
+    "min": 0.88,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-88-fc6a90.mp3",
+    "root": 55,
+    "min": 0.88,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-cowbell-0-b0ec96.mp3",
+    "root": 56,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-cowbell-60-df2aa7.mp3",
+    "root": 56,
+    "min": 0.6,
+    "release": 0.6
+   },
+   {
+    "file": "kit-crash2-0-f8541b.mp3",
+    "root": 57,
+    "min": 0,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash2-50-824524.mp3",
+    "root": 57,
+    "min": 0.5,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash2-75-569829.mp3",
+    "root": 57,
+    "min": 0.75,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash2-90-8b8899.mp3",
+    "root": 57,
+    "min": 0.9,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-vibraslap-0-ea124a.mp3",
+    "root": 58,
+    "min": 0,
+    "release": 1.8
+   },
+   {
+    "file": "kit-vibraslap-0-170c0b.mp3",
+    "root": 58,
+    "min": 0,
+    "release": 1.8
+   },
+   {
+    "file": "kit-ride2-0-b0c986.mp3",
+    "root": 59,
+    "min": 0,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-ride2-45-3b6497.mp3",
+    "root": 59,
+    "min": 0.45,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-ride2-75-b34b48.mp3",
+    "root": 59,
+    "min": 0.75,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-highbongo-0-8de57c.mp3",
+    "root": 60,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-0-b70363.mp3",
+    "root": 60,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-45-f68899.mp3",
+    "root": 60,
+    "min": 0.45,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-45-a2f41c.mp3",
+    "root": 60,
+    "min": 0.45,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-75-65c503.mp3",
+    "root": 60,
+    "min": 0.75,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-75-6dc3fe.mp3",
+    "root": 60,
+    "min": 0.75,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-0-272441.mp3",
+    "root": 61,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-0-d9deed.mp3",
+    "root": 61,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-45-b12284.mp3",
+    "root": 61,
+    "min": 0.45,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-45-a3b4f5.mp3",
+    "root": 61,
+    "min": 0.45,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-75-042a72.mp3",
+    "root": 61,
+    "min": 0.75,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-75-b26ee8.mp3",
+    "root": 61,
+    "min": 0.75,
+    "release": 0.6
+   },
+   {
+    "file": "kit-muteconga-0-4dfe94.mp3",
+    "root": 62,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-muteconga-0-8f9c15.mp3",
+    "root": 62,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-muteconga-60-a62a37.mp3",
+    "root": 62,
+    "min": 0.6,
+    "release": 0.4
+   },
+   {
+    "file": "kit-muteconga-60-5046de.mp3",
+    "root": 62,
+    "min": 0.6,
+    "release": 0.4
+   },
+   {
+    "file": "kit-highconga-0-0ee8ef.mp3",
+    "root": 63,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-0-a13697.mp3",
+    "root": 63,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-45-9f704a.mp3",
+    "root": 63,
+    "min": 0.45,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-45-c6dfa5.mp3",
+    "root": 63,
+    "min": 0.45,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-75-bfe318.mp3",
+    "root": 63,
+    "min": 0.75,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-75-9995e5.mp3",
+    "root": 63,
+    "min": 0.75,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-0-e89be6.mp3",
+    "root": 64,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-0-242f3c.mp3",
+    "root": 64,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-35-978c32.mp3",
+    "root": 64,
+    "min": 0.35,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-35-17616b.mp3",
+    "root": 64,
+    "min": 0.35,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-60-5750f1.mp3",
+    "root": 64,
+    "min": 0.6,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-60-c4a688.mp3",
+    "root": 64,
+    "min": 0.6,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-82-b8b657.mp3",
+    "root": 64,
+    "min": 0.82,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-82-ee0028.mp3",
+    "root": 64,
+    "min": 0.82,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highagogo-0-8f3d39.mp3",
+    "root": 67,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highagogo-45-2ae9c6.mp3",
+    "root": 67,
+    "min": 0.45,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highagogo-75-0e72b6.mp3",
+    "root": 67,
+    "min": 0.75,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowagogo-0-d3df41.mp3",
+    "root": 68,
+    "min": 0,
+    "release": 1
+   },
+   {
+    "file": "kit-lowagogo-60-bd0bd3.mp3",
+    "root": 68,
+    "min": 0.6,
+    "release": 1
+   },
+   {
+    "file": "kit-cabasa-0-d838c5.mp3",
+    "root": 69,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-cabasa-0-cf498a.mp3",
+    "root": 69,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-shaker-0-34985d.mp3",
+    "root": 70,
+    "min": 0,
+    "release": 0.3
+   },
+   {
+    "file": "kit-shaker-0-518729.mp3",
+    "root": 70,
+    "min": 0,
+    "release": 0.3
+   },
+   {
+    "file": "kit-claves-0-09a551.mp3",
+    "root": 75,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-claves-45-11d19a.mp3",
+    "root": 75,
+    "min": 0.45,
+    "release": 0.5
+   },
+   {
+    "file": "kit-claves-75-4a2e8e.mp3",
+    "root": 75,
+    "min": 0.75,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-0-b5de47.mp3",
+    "root": 76,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-0-88e496.mp3",
+    "root": 76,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-40-47a42a.mp3",
+    "root": 76,
+    "min": 0.4,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-75-4498e7.mp3",
+    "root": 76,
+    "min": 0.75,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-0-b5de47.mp3",
+    "root": 77,
+    "min": 0,
+    "release": 0.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-woodblock-0-88e496.mp3",
+    "root": 77,
+    "min": 0,
+    "release": 0.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-woodblock-40-47a42a.mp3",
+    "root": 77,
+    "min": 0.4,
+    "release": 0.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-woodblock-75-4498e7.mp3",
+    "root": 77,
+    "min": 0.75,
+    "release": 0.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-mutetriangle-0-47de39.mp3",
+    "root": 80,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-mutetriangle-0-70a182.mp3",
+    "root": 80,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-triangle-0-177e70.mp3",
+    "root": 81,
+    "min": 0,
+    "release": 2.6,
+    "ring": true
+   },
+   {
+    "file": "kit-triangle-0-df0dca.mp3",
+    "root": 81,
+    "min": 0,
+    "release": 2.6,
+    "ring": true
+   },
+   {
+    "file": "kit-triangle-60-99ad66.mp3",
+    "root": 81,
+    "min": 0.6,
+    "release": 2.6,
+    "ring": true
+   },
+   {
+    "file": "kit-triangle-60-467547.mp3",
+    "root": 81,
+    "min": 0.6,
+    "release": 2.6,
+    "ring": true
+   },
+   {
+    "file": "kit-shaker2-0-4294c6.mp3",
+    "root": 82,
+    "min": 0,
+    "release": 0.3
+   },
+   {
+    "file": "kit-shaker2-0-daf613.mp3",
+    "root": 82,
+    "min": 0,
+    "release": 0.3
+   },
+   {
+    "file": "kit-sleigh-0-3f53c9.mp3",
+    "root": 83,
+    "min": 0,
+    "release": 1
+   },
+   {
+    "file": "kit-sleigh-0-f7005c.mp3",
+    "root": 83,
+    "min": 0,
+    "release": 1
+   }
+  ]
+ },
+ "Foundry Kit": {
+  "attack": 0.001,
+  "release": 0.6,
+  "oneShot": true,
+  "zones": [
+   {
+    "file": "kit-bigdrum-0-817778.mp3",
+    "root": 35,
+    "min": 0,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-0-d1d676.mp3",
+    "root": 35,
+    "min": 0,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-35-e1903d.mp3",
+    "root": 35,
+    "min": 0.35,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-35-49a133.mp3",
+    "root": 35,
+    "min": 0.35,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-60-79ae39.mp3",
+    "root": 35,
+    "min": 0.6,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-60-92be3e.mp3",
+    "root": 35,
+    "min": 0.6,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-82-2e606b.mp3",
+    "root": 35,
+    "min": 0.82,
+    "release": 2.2
+   },
+   {
+    "file": "kit-bigdrum-82-6db51d.mp3",
+    "root": 35,
+    "min": 0.82,
+    "release": 2.2
+   },
+   {
+    "file": "kit-stick-0-e7ccb0.mp3",
+    "root": 37,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-stick-0-b5b161.mp3",
+    "root": 37,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-snare-0-eb156e.mp3",
+    "root": 38,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-0-bd1048.mp3",
+    "root": 38,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-32-0abd86.mp3",
+    "root": 38,
+    "min": 0.32,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-32-3289e9.mp3",
+    "root": 38,
+    "min": 0.32,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-52-02e2d0.mp3",
+    "root": 38,
+    "min": 0.52,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-52-231c0e.mp3",
+    "root": 38,
+    "min": 0.52,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-70-fe3bed.mp3",
+    "root": 38,
+    "min": 0.7,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-70-7a5893.mp3",
+    "root": 38,
+    "min": 0.7,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-86-3e4802.mp3",
+    "root": 38,
+    "min": 0.86,
+    "release": 0.7
+   },
+   {
+    "file": "kit-snare-86-a60f7d.mp3",
+    "root": 38,
+    "min": 0.86,
+    "release": 0.7
+   },
+   {
+    "file": "kit-clap-0-d0c346.mp3",
+    "root": 39,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-clap-0-55bb00.mp3",
+    "root": 39,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-clap-0-c2d22b.mp3",
+    "root": 39,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-clap-0-bcdd59.mp3",
+    "root": 39,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-rimshot-0-91941e.mp3",
+    "root": 40,
+    "min": 0,
+    "release": 0.9
+   },
+   {
+    "file": "kit-rimshot-0-c58457.mp3",
+    "root": 40,
+    "min": 0,
+    "release": 0.9
+   },
+   {
+    "file": "kit-rimshot-60-1b5c2a.mp3",
+    "root": 40,
+    "min": 0.6,
+    "release": 0.9
+   },
+   {
+    "file": "kit-rimshot-60-458a4d.mp3",
+    "root": 40,
+    "min": 0.6,
+    "release": 0.9
+   },
+   {
+    "file": "kit-lowtom-0-a23be1.mp3",
+    "root": 41,
+    "min": 0,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-0-eb03b1.mp3",
+    "root": 41,
+    "min": 0,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-50-ebe4cb.mp3",
+    "root": 41,
+    "min": 0.5,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-50-69c3ea.mp3",
+    "root": 41,
+    "min": 0.5,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-80-a46ddf.mp3",
+    "root": 41,
+    "min": 0.8,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-lowtom-80-bf2316.mp3",
+    "root": 41,
+    "min": 0.8,
+    "release": 1.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-closed-0-3ff0fb.mp3",
+    "root": 42,
+    "min": 0,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-0-c0f553.mp3",
+    "root": 42,
+    "min": 0,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-36-e70ad7.mp3",
+    "root": 42,
+    "min": 0.36,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-36-ec48f3.mp3",
+    "root": 42,
+    "min": 0.36,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-60-27225e.mp3",
+    "root": 42,
+    "min": 0.6,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-60-a97307.mp3",
+    "root": 42,
+    "min": 0.6,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-82-872d79.mp3",
+    "root": 42,
+    "min": 0.82,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-closed-82-0a37f5.mp3",
+    "root": 42,
+    "min": 0.82,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-lowtom-0-a23be1.mp3",
+    "root": 43,
+    "min": 0,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-0-eb03b1.mp3",
+    "root": 43,
+    "min": 0,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-50-ebe4cb.mp3",
+    "root": 43,
+    "min": 0.5,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-50-69c3ea.mp3",
+    "root": 43,
+    "min": 0.5,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-80-a46ddf.mp3",
+    "root": 43,
+    "min": 0.8,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-lowtom-80-bf2316.mp3",
+    "root": 43,
+    "min": 0.8,
+    "release": 1.5,
+    "cents": -250
+   },
+   {
+    "file": "kit-pedal-0-da131c.mp3",
+    "root": 44,
+    "min": 0,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-pedal-0-62c6b1.mp3",
+    "root": 44,
+    "min": 0,
+    "release": 0.35,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-lowtom-0-a23be1.mp3",
+    "root": 45,
+    "min": 0,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-0-eb03b1.mp3",
+    "root": 45,
+    "min": 0,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-50-ebe4cb.mp3",
+    "root": 45,
+    "min": 0.5,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-50-69c3ea.mp3",
+    "root": 45,
+    "min": 0.5,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-80-a46ddf.mp3",
+    "root": 45,
+    "min": 0.8,
+    "release": 1.4
+   },
+   {
+    "file": "kit-lowtom-80-bf2316.mp3",
+    "root": 45,
+    "min": 0.8,
+    "release": 1.4
+   },
+   {
+    "file": "kit-open-0-8ec545.mp3",
+    "root": 46,
+    "min": 0,
+    "release": 0.16,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-open-0-188852.mp3",
+    "root": 46,
+    "min": 0,
+    "release": 0.16,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-open-55-de1388.mp3",
+    "root": 46,
+    "min": 0.55,
+    "release": 0.16,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-open-55-b55f0a.mp3",
+    "root": 46,
+    "min": 0.55,
+    "release": 0.16,
+    "chokeGroup": 1
+   },
+   {
+    "file": "kit-hightom-0-446892.mp3",
+    "root": 47,
+    "min": 0,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-0-05b6bc.mp3",
+    "root": 47,
+    "min": 0,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-50-e6a894.mp3",
+    "root": 47,
+    "min": 0.5,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-50-a7381d.mp3",
+    "root": 47,
+    "min": 0.5,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-80-d25bb1.mp3",
+    "root": 47,
+    "min": 0.8,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-80-cbf73b.mp3",
+    "root": 47,
+    "min": 0.8,
+    "release": 1.3,
+    "cents": -250
+   },
+   {
+    "file": "kit-hightom-0-446892.mp3",
+    "root": 48,
+    "min": 0,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-0-05b6bc.mp3",
+    "root": 48,
+    "min": 0,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-50-e6a894.mp3",
+    "root": 48,
+    "min": 0.5,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-50-a7381d.mp3",
+    "root": 48,
+    "min": 0.5,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-80-d25bb1.mp3",
+    "root": 48,
+    "min": 0.8,
+    "release": 1.2
+   },
+   {
+    "file": "kit-hightom-80-cbf73b.mp3",
+    "root": 48,
+    "min": 0.8,
+    "release": 1.2
+   },
+   {
+    "file": "kit-crash-0-2c7dff.mp3",
+    "root": 49,
+    "min": 0,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-0-ab27b9.mp3",
+    "root": 49,
+    "min": 0,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-60-93ddff.mp3",
+    "root": 49,
+    "min": 0.6,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-60-29ea98.mp3",
+    "root": 49,
+    "min": 0.6,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-88-aa1c79.mp3",
+    "root": 49,
+    "min": 0.88,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash-88-fc6a90.mp3",
+    "root": 49,
+    "min": 0.88,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-hightom-0-446892.mp3",
+    "root": 50,
+    "min": 0,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-0-05b6bc.mp3",
+    "root": 50,
+    "min": 0,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-50-e6a894.mp3",
+    "root": 50,
+    "min": 0.5,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-50-a7381d.mp3",
+    "root": 50,
+    "min": 0.5,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-80-d25bb1.mp3",
+    "root": 50,
+    "min": 0.8,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-hightom-80-cbf73b.mp3",
+    "root": 50,
+    "min": 0.8,
+    "release": 1.1,
+    "cents": 250
+   },
+   {
+    "file": "kit-ride-0-98df8a.mp3",
+    "root": 51,
+    "min": 0,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-ride-45-8e4110.mp3",
+    "root": 51,
+    "min": 0.45,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-ride-75-0a0f42.mp3",
+    "root": 51,
+    "min": 0.75,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-dark-0-2e25fd.mp3",
+    "root": 52,
+    "min": 0,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-dark-60-b94c19.mp3",
+    "root": 52,
+    "min": 0.6,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-dark-88-ecf069.mp3",
+    "root": 52,
+    "min": 0.88,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-bell-0-6f7b5f.mp3",
+    "root": 53,
+    "min": 0,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-bell-60-7f2440.mp3",
+    "root": 53,
+    "min": 0.6,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-tambourine-0-4a9fea.mp3",
+    "root": 54,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-tambourine-60-9d8337.mp3",
+    "root": 54,
+    "min": 0.6,
+    "release": 0.6
+   },
+   {
+    "file": "kit-crash-0-2c7dff.mp3",
+    "root": 55,
+    "min": 0,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-0-ab27b9.mp3",
+    "root": 55,
+    "min": 0,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-60-93ddff.mp3",
+    "root": 55,
+    "min": 0.6,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-60-29ea98.mp3",
+    "root": 55,
+    "min": 0.6,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-88-aa1c79.mp3",
+    "root": 55,
+    "min": 0.88,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-crash-88-fc6a90.mp3",
+    "root": 55,
+    "min": 0.88,
+    "release": 1.1,
+    "cents": 600
+   },
+   {
+    "file": "kit-cowbell-0-b0ec96.mp3",
+    "root": 56,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-cowbell-60-df2aa7.mp3",
+    "root": 56,
+    "min": 0.6,
+    "release": 0.6
+   },
+   {
+    "file": "kit-crash2-0-f8541b.mp3",
+    "root": 57,
+    "min": 0,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash2-50-824524.mp3",
+    "root": 57,
+    "min": 0.5,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash2-75-569829.mp3",
+    "root": 57,
+    "min": 0.75,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-crash2-90-8b8899.mp3",
+    "root": 57,
+    "min": 0.9,
+    "release": 4,
+    "ring": true
+   },
+   {
+    "file": "kit-vibraslap-0-ea124a.mp3",
+    "root": 58,
+    "min": 0,
+    "release": 1.8
+   },
+   {
+    "file": "kit-vibraslap-0-170c0b.mp3",
+    "root": 58,
+    "min": 0,
+    "release": 1.8
+   },
+   {
+    "file": "kit-ride2-0-b0c986.mp3",
+    "root": 59,
+    "min": 0,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-ride2-45-3b6497.mp3",
+    "root": 59,
+    "min": 0.45,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-ride2-75-b34b48.mp3",
+    "root": 59,
+    "min": 0.75,
+    "release": 2.8,
+    "ring": true
+   },
+   {
+    "file": "kit-highbongo-0-8de57c.mp3",
+    "root": 60,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-0-b70363.mp3",
+    "root": 60,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-45-f68899.mp3",
+    "root": 60,
+    "min": 0.45,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-45-a2f41c.mp3",
+    "root": 60,
+    "min": 0.45,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-75-65c503.mp3",
+    "root": 60,
+    "min": 0.75,
+    "release": 0.6
+   },
+   {
+    "file": "kit-highbongo-75-6dc3fe.mp3",
+    "root": 60,
+    "min": 0.75,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-0-272441.mp3",
+    "root": 61,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-0-d9deed.mp3",
+    "root": 61,
+    "min": 0,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-45-b12284.mp3",
+    "root": 61,
+    "min": 0.45,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-45-a3b4f5.mp3",
+    "root": 61,
+    "min": 0.45,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-75-042a72.mp3",
+    "root": 61,
+    "min": 0.75,
+    "release": 0.6
+   },
+   {
+    "file": "kit-lowbongo-75-b26ee8.mp3",
+    "root": 61,
+    "min": 0.75,
+    "release": 0.6
+   },
+   {
+    "file": "kit-muteconga-0-4dfe94.mp3",
+    "root": 62,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-muteconga-0-8f9c15.mp3",
+    "root": 62,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-muteconga-60-a62a37.mp3",
+    "root": 62,
+    "min": 0.6,
+    "release": 0.4
+   },
+   {
+    "file": "kit-muteconga-60-5046de.mp3",
+    "root": 62,
+    "min": 0.6,
+    "release": 0.4
+   },
+   {
+    "file": "kit-highconga-0-0ee8ef.mp3",
+    "root": 63,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-0-a13697.mp3",
+    "root": 63,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-45-9f704a.mp3",
+    "root": 63,
+    "min": 0.45,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-45-c6dfa5.mp3",
+    "root": 63,
+    "min": 0.45,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-75-bfe318.mp3",
+    "root": 63,
+    "min": 0.75,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highconga-75-9995e5.mp3",
+    "root": 63,
+    "min": 0.75,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-0-e89be6.mp3",
+    "root": 64,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-0-242f3c.mp3",
+    "root": 64,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-35-978c32.mp3",
+    "root": 64,
+    "min": 0.35,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-35-17616b.mp3",
+    "root": 64,
+    "min": 0.35,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-60-5750f1.mp3",
+    "root": 64,
+    "min": 0.6,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-60-c4a688.mp3",
+    "root": 64,
+    "min": 0.6,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-82-b8b657.mp3",
+    "root": 64,
+    "min": 0.82,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowconga-82-ee0028.mp3",
+    "root": 64,
+    "min": 0.82,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highagogo-0-8f3d39.mp3",
+    "root": 67,
+    "min": 0,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highagogo-45-2ae9c6.mp3",
+    "root": 67,
+    "min": 0.45,
+    "release": 0.7
+   },
+   {
+    "file": "kit-highagogo-75-0e72b6.mp3",
+    "root": 67,
+    "min": 0.75,
+    "release": 0.7
+   },
+   {
+    "file": "kit-lowagogo-0-d3df41.mp3",
+    "root": 68,
+    "min": 0,
+    "release": 1
+   },
+   {
+    "file": "kit-lowagogo-60-bd0bd3.mp3",
+    "root": 68,
+    "min": 0.6,
+    "release": 1
+   },
+   {
+    "file": "kit-cabasa-0-d838c5.mp3",
+    "root": 69,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-cabasa-0-cf498a.mp3",
+    "root": 69,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-shaker-0-34985d.mp3",
+    "root": 70,
+    "min": 0,
+    "release": 0.3
+   },
+   {
+    "file": "kit-shaker-0-518729.mp3",
+    "root": 70,
+    "min": 0,
+    "release": 0.3
+   },
+   {
+    "file": "kit-claves-0-09a551.mp3",
+    "root": 75,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-claves-45-11d19a.mp3",
+    "root": 75,
+    "min": 0.45,
+    "release": 0.5
+   },
+   {
+    "file": "kit-claves-75-4a2e8e.mp3",
+    "root": 75,
+    "min": 0.75,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-0-b5de47.mp3",
+    "root": 76,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-0-88e496.mp3",
+    "root": 76,
+    "min": 0,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-40-47a42a.mp3",
+    "root": 76,
+    "min": 0.4,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-75-4498e7.mp3",
+    "root": 76,
+    "min": 0.75,
+    "release": 0.5
+   },
+   {
+    "file": "kit-woodblock-0-b5de47.mp3",
+    "root": 77,
+    "min": 0,
+    "release": 0.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-woodblock-0-88e496.mp3",
+    "root": 77,
+    "min": 0,
+    "release": 0.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-woodblock-40-47a42a.mp3",
+    "root": 77,
+    "min": 0.4,
+    "release": 0.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-woodblock-75-4498e7.mp3",
+    "root": 77,
+    "min": 0.75,
+    "release": 0.6,
+    "cents": -500
+   },
+   {
+    "file": "kit-mutetriangle-0-47de39.mp3",
+    "root": 80,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-mutetriangle-0-70a182.mp3",
+    "root": 80,
+    "min": 0,
+    "release": 0.4
+   },
+   {
+    "file": "kit-triangle-0-177e70.mp3",
+    "root": 81,
+    "min": 0,
+    "release": 2.6,
+    "ring": true
+   },
+   {
+    "file": "kit-triangle-0-df0dca.mp3",
+    "root": 81,
+    "min": 0,
+    "release": 2.6,
+    "ring": true
+   },
+   {
+    "file": "kit-triangle-60-99ad66.mp3",
+    "root": 81,
+    "min": 0.6,
+    "release": 2.6,
+    "ring": true
+   },
+   {
+    "file": "kit-triangle-60-467547.mp3",
+    "root": 81,
+    "min": 0.6,
+    "release": 2.6,
+    "ring": true
+   },
+   {
+    "file": "kit-shaker2-0-4294c6.mp3",
+    "root": 82,
+    "min": 0,
+    "release": 0.3
+   },
+   {
+    "file": "kit-shaker2-0-daf613.mp3",
+    "root": 82,
+    "min": 0,
+    "release": 0.3
+   },
+   {
+    "file": "kit-sleigh-0-3f53c9.mp3",
+    "root": 83,
+    "min": 0,
+    "release": 1
+   },
+   {
+    "file": "kit-sleigh-0-f7005c.mp3",
+    "root": 83,
+    "min": 0,
+    "release": 1
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "file": "foundry-0-1-bc5da53a4a.flac",
+    "attack": 0.0001,
+    "release": 0.09
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "file": "foundry-0-2-c8922716f0.flac",
+    "attack": 0.0001,
+    "release": 0.09
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "file": "foundry-0-3-1b08379d2c.flac",
+    "attack": 0.0001,
+    "release": 0.09
+   },
+   {
+    "root": 36,
+    "min": 0.66,
+    "file": "foundry-66-1-8997b8b318.flac",
+    "attack": 0.0001,
+    "release": 0.09
+   },
+   {
+    "root": 36,
+    "min": 0.66,
+    "file": "foundry-66-2-7c02b11f6d.flac",
+    "attack": 0.0001,
+    "release": 0.09
+   },
+   {
+    "root": 36,
+    "min": 0.66,
+    "file": "foundry-66-3-8b49c3677e.flac",
+    "attack": 0.0001,
+    "release": 0.09
+   },
+   {
+    "root": 36,
+    "min": 0.91,
+    "file": "foundry-91-1-c37837b4ae.flac",
+    "attack": 0.0001,
+    "release": 0.09
+   },
+   {
+    "root": 36,
+    "min": 0.91,
+    "file": "foundry-91-2-8172c427e3.flac",
+    "attack": 0.0001,
+    "release": 0.09
+   },
+   {
+    "root": 36,
+    "min": 0.91,
+    "file": "foundry-91-3-3492bcff86.flac",
+    "attack": 0.0001,
+    "release": 0.09
+   }
+  ]
+ },
+ "Foundry Solo": {
+  "attack": 0.0016,
+  "release": 0.125,
+  "zones": [
+   {
+    "root": 64,
+    "min": 0,
+    "file": "foundry-lead-64-1-add526bdb0.flac"
+   },
+   {
+    "file": "foundry-lead-solo-64-light-2-2d1cd75a24.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-64-light-3-6f668ab116.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-64-light-4-11f0f7b39f.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-64-light-5-4e65499988.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "root": 64,
+    "min": 0.92,
+    "file": "foundry-lead-64-2-aecff1b1fe.flac"
+   },
+   {
+    "file": "foundry-lead-solo-64-hard-2-564086120e.flac",
+    "root": 64,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-64-hard-3-2304774130.flac",
+    "root": 64,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-64-hard-4-0a5b7536f9.flac",
+    "root": 64,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-64-hard-5-bfcad79161.flac",
+    "root": 64,
+    "min": 0.92
+   },
+   {
+    "root": 66,
+    "min": 0,
+    "file": "foundry-lead-66-1-026798d6f7.flac"
+   },
+   {
+    "file": "foundry-lead-solo-66-light-2-f619630748.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-66-light-3-669d82c2d5.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-66-light-4-92be640095.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-66-light-5-a7326df562.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "root": 66,
+    "min": 0.92,
+    "file": "foundry-lead-66-2-ae7b0d354b.flac"
+   },
+   {
+    "file": "foundry-lead-solo-66-hard-2-bb4135715a.flac",
+    "root": 66,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-66-hard-3-c589402f2f.flac",
+    "root": 66,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-66-hard-4-92cfa5e470.flac",
+    "root": 66,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-66-hard-5-c67d1edc42.flac",
+    "root": 66,
+    "min": 0.92
+   },
+   {
+    "root": 67,
+    "min": 0,
+    "file": "foundry-lead-67-1-b7c744cfc6.flac"
+   },
+   {
+    "file": "foundry-lead-solo-67-light-2-c60c42c3d3.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-67-light-3-d6262a9e1e.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-67-light-4-ed71d42d5b.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-67-light-5-de53bd41a2.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "root": 67,
+    "min": 0.92,
+    "file": "foundry-lead-67-2-1a9c2face8.flac"
+   },
+   {
+    "file": "foundry-lead-solo-67-hard-2-c225fceea0.flac",
+    "root": 67,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-67-hard-3-83d877e568.flac",
+    "root": 67,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-67-hard-4-5ad0819c0a.flac",
+    "root": 67,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-67-hard-5-4ae664c317.flac",
+    "root": 67,
+    "min": 0.92
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "file": "foundry-lead-69-1-498dc537e4.flac"
+   },
+   {
+    "file": "foundry-lead-solo-69-light-2-0b4c216bf4.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-69-light-3-07f4b0f92a.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-69-light-4-73a031bc9a.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-69-light-5-30f25639c2.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "root": 69,
+    "min": 0.92,
+    "file": "foundry-lead-69-2-e1c1be6751.flac"
+   },
+   {
+    "file": "foundry-lead-solo-69-hard-2-d5a31d3f37.flac",
+    "root": 69,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-69-hard-3-241fa3cf91.flac",
+    "root": 69,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-69-hard-4-3ecb619e19.flac",
+    "root": 69,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-69-hard-5-990e28fc56.flac",
+    "root": 69,
+    "min": 0.92
+   },
+   {
+    "root": 71,
+    "min": 0,
+    "file": "foundry-lead-71-1-88007d93be.flac"
+   },
+   {
+    "file": "foundry-lead-solo-71-light-2-b55a8a7631.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-71-light-3-90cc4202dd.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-71-light-4-8c1a9f46d5.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-71-light-5-200b3421f0.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "root": 71,
+    "min": 0.92,
+    "file": "foundry-lead-71-2-66126dea29.flac"
+   },
+   {
+    "file": "foundry-lead-solo-71-hard-2-4dd4e98d3b.flac",
+    "root": 71,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-71-hard-3-ab82c7d68a.flac",
+    "root": 71,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-71-hard-4-ac3c9b2df0.flac",
+    "root": 71,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-71-hard-5-3fd5b2f57c.flac",
+    "root": 71,
+    "min": 0.92
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "file": "foundry-lead-72-1-ae8612396d.flac"
+   },
+   {
+    "file": "foundry-lead-solo-72-light-2-4e4ea5da86.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-72-light-3-b432000993.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-72-light-4-056ce4ace0.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-72-light-5-d8b4d546c5.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "root": 72,
+    "min": 0.92,
+    "file": "foundry-lead-72-2-98fa348ccc.flac"
+   },
+   {
+    "file": "foundry-lead-solo-72-hard-2-ca24c2b489.flac",
+    "root": 72,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-72-hard-3-b3799183ee.flac",
+    "root": 72,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-72-hard-4-66ebdd744c.flac",
+    "root": 72,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-72-hard-5-fcd399b93f.flac",
+    "root": 72,
+    "min": 0.92
+   },
+   {
+    "root": 74,
+    "min": 0,
+    "file": "foundry-lead-74-1-712b883d4b.flac"
+   },
+   {
+    "file": "foundry-lead-solo-74-light-2-3314691e36.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-74-light-3-93089542d6.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-74-light-4-c43ff39b71.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-74-light-5-4e101ac84d.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "root": 74,
+    "min": 0.92,
+    "file": "foundry-lead-74-2-3ee56e28a7.flac"
+   },
+   {
+    "file": "foundry-lead-solo-74-hard-2-2380e6c628.flac",
+    "root": 74,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-74-hard-3-b3debe5e6c.flac",
+    "root": 74,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-74-hard-4-95c7b92530.flac",
+    "root": 74,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-74-hard-5-be202a0840.flac",
+    "root": 74,
+    "min": 0.92
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "file": "foundry-lead-76-1-25a26f4754.flac"
+   },
+   {
+    "file": "foundry-lead-solo-76-light-2-f3a2e0add5.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-76-light-3-07a727e8a2.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-76-light-4-aac3f5a48c.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-solo-76-light-5-3d5e2b27da.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "root": 76,
+    "min": 0.92,
+    "file": "foundry-lead-76-2-c1c5881670.flac"
+   },
+   {
+    "file": "foundry-lead-solo-76-hard-2-7740aba131.flac",
+    "root": 76,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-76-hard-3-3377b24ffe.flac",
+    "root": 76,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-76-hard-4-5173d89bc4.flac",
+    "root": 76,
+    "min": 0.92
+   },
+   {
+    "file": "foundry-lead-solo-76-hard-5-92a48b683e.flac",
+    "root": 76,
+    "min": 0.92
+   }
+  ]
+ },
+ "Foundry Call": {
+  "attack": 0.0016,
+  "release": 0.125,
+  "zones": [
+   {
+    "root": 69,
+    "min": 0,
+    "file": "foundry-lead-call-sustain-69-44e50b5f61.flac"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "file": "foundry-lead-call-sustain-62-093a4d4279.flac"
+   }
+  ]
+ },
+ "Foundry Bloom": {
+  "attack": 0.0016,
+  "release": 0.125,
+  "zones": [
+   {
+    "file": "foundry-lead-bloom-64-1-13654fbc9c.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-64-2-e4fd00d1f2.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-64-3-ff9b46cabf.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-64-4-5a021fcbdd.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-64-5-4b1bf6329b.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-64-6-acf5b89b88.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-64-7-daa0dec299.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-64-8-4a2a71ae10.flac",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-66-1-c5893c7596.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-66-2-38f07b90b0.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-66-3-42ecf6d21f.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-66-4-ce7483386e.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-66-5-ab34295cb1.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-66-6-32f68ece89.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-66-7-66fbd54ee4.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-66-8-0eb18b8ba4.flac",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-67-1-1dfc0743c3.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-67-2-c8be3d31d1.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-67-3-d8244784f8.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-67-4-869df905e6.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-67-5-c999378c93.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-67-6-dab91da367.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-67-7-9b8dd8d758.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-67-8-41c0097bac.flac",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-69-1-45da26bcfb.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-69-2-16d397a758.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-69-3-35813cfd7b.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-69-4-b7d737821a.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-69-5-a2bb95de0a.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-69-6-c570cbf03c.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-69-7-cc80ecf816.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-69-8-3eed6d68e9.flac",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-71-1-1d892fbcf6.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-71-2-74fc4b28d0.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-71-3-7d80560767.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-71-4-8725f551c8.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-71-5-a4b1abf69b.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-71-6-99e94a8089.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-71-7-e6fb60be20.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-71-8-64646c3ab3.flac",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-72-1-b2a65702ff.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-72-2-2aaa1c7fe9.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-72-3-3a20a309c1.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-72-4-d461077c77.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-72-5-929249c5c8.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-72-6-d5e82e8930.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-72-7-53c2c8cb4f.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-72-8-ca1615c79a.flac",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-74-1-adda214d97.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-74-2-5b99a1df56.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-74-3-d49183694b.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-74-4-e0e61286e6.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-74-5-e3e521386d.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-74-6-5fa3d4d0d3.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-74-7-f4637db7d3.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-74-8-71cd340bb2.flac",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-76-1-641f5376d0.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-76-2-1b853fbfef.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-76-3-454385c272.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-76-4-af12004076.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-76-5-5c1684acd0.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-76-6-2eaff7667b.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-76-7-ca4a6fd9ed.flac",
+    "root": 76,
+    "min": 0
+   },
+   {
+    "file": "foundry-lead-bloom-76-8-9d78b30650.flac",
+    "root": 76,
+    "min": 0
+   }
+  ]
+ },
+ "Foundry Riff DI": {
+  "attack": 0.0016,
+  "release": 0.25,
+  "zones": [
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-0-6d7e5e.mp3",
+    "offset": 0.001879
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-0-62b90e.mp3",
+    "offset": 0.013483
+   },
+   {
+    "root": 36,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-0-47e89b.mp3",
+    "offset": 0.00565
+   },
+   {
+    "root": 36,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-70-71235a.mp3",
+    "offset": 0.006417
+   },
+   {
+    "root": 36,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-70-c516b6.mp3",
+    "offset": 0.002646
+   },
+   {
+    "root": 36,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-36-70-f19f82.mp3",
+    "offset": 0.007275
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-0-f27c65.mp3",
+    "offset": 0.012858
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-0-046ee4.mp3",
+    "offset": 0.0144
+   },
+   {
+    "root": 40,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-0-9d0568.mp3",
+    "offset": 0.006192
+   },
+   {
+    "root": 40,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-70-316b6c.mp3",
+    "offset": 0
+   },
+   {
+    "root": 40,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-70-080121.mp3",
+    "offset": 0
+   },
+   {
+    "root": 40,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-40-70-2bc47a.mp3",
+    "offset": 0.006712
+   },
+   {
+    "root": 41,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-0-1fb9d1.mp3",
+    "offset": 0.005108
+   },
+   {
+    "root": 41,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-0-670104.mp3",
+    "offset": 0.007958
+   },
+   {
+    "root": 41,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-0-09c444.mp3",
+    "offset": 0.005296
+   },
+   {
+    "root": 41,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-70-c0bb0c.mp3",
+    "offset": 0.0064
+   },
+   {
+    "root": 41,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-70-80c322.mp3",
+    "offset": 0.005771
+   },
+   {
+    "root": 41,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-41-70-390394.mp3",
+    "offset": 0.01765
+   },
+   {
+    "root": 45,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-0-4a4ba6.mp3",
+    "offset": 0.00965
+   },
+   {
+    "root": 45,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-0-b540b8.mp3",
+    "offset": 0.003837
+   },
+   {
+    "root": 45,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-0-7cdae5.mp3",
+    "offset": 0.009025
+   },
+   {
+    "root": 45,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-70-0ff08f.mp3",
+    "offset": 0.001004
+   },
+   {
+    "root": 45,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-70-0fcf8b.mp3",
+    "offset": 0.004462
+   },
+   {
+    "root": 45,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-45-70-2d2cda.mp3",
+    "offset": 0.016438
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-0-58d686.mp3",
+    "offset": 0.010317
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-0-32d557.mp3",
+    "offset": 0.012604
+   },
+   {
+    "root": 48,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-0-d7789b.mp3",
+    "offset": 0.007525
+   },
+   {
+    "root": 48,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-70-f9d3ca.mp3",
+    "offset": 0.0014
+   },
+   {
+    "root": 48,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-70-4bec79.mp3",
+    "offset": 0.008942
+   },
+   {
+    "root": 48,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-48-70-9f8138.mp3",
+    "offset": 0.000504
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-0-89d37b.mp3",
+    "offset": 0.005838
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-0-8c8565.mp3",
+    "offset": 0.004104
+   },
+   {
+    "root": 50,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-0-23c82c.mp3",
+    "offset": 0.004171
+   },
+   {
+    "root": 50,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-70-dad6c1.mp3",
+    "offset": 0.000525
+   },
+   {
+    "root": 50,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-70-55024c.mp3",
+    "offset": 0.004129
+   },
+   {
+    "root": 50,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-50-70-8b028d.mp3",
+    "offset": 0.000733
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-0-f163b4.mp3",
+    "offset": 0.003837
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-0-55401f.mp3",
+    "offset": 0.002208
+   },
+   {
+    "root": 52,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-0-d9b472.mp3",
+    "offset": 0.003275
+   },
+   {
+    "root": 52,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-70-fc0165.mp3",
+    "offset": 0.013917
+   },
+   {
+    "root": 52,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-70-01f54e.mp3",
+    "offset": 0.004921
+   },
+   {
+    "root": 52,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-52-70-7bd837.mp3",
+    "offset": 0.024046
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-0-dd9cb9.mp3",
+    "offset": 0.004312
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-0-05e944.mp3",
+    "offset": 0.003917
+   },
+   {
+    "root": 55,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-0-cb50c5.mp3",
+    "offset": 0.003879
+   },
+   {
+    "root": 55,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-70-47551b.mp3",
+    "offset": 0.023604
+   },
+   {
+    "root": 55,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-70-4b48ab.mp3",
+    "offset": 0.000358
+   },
+   {
+    "root": 55,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-55-70-465b4d.mp3",
+    "offset": 0.023229
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-0-570dbb.mp3",
+    "offset": 0.003417
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-0-8f6ad4.mp3",
+    "offset": 0.004833
+   },
+   {
+    "root": 59,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-0-11694f.mp3",
+    "offset": 2.1e-05
+   },
+   {
+    "root": 59,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-70-0bf0b1.mp3",
+    "offset": 0.019958
+   },
+   {
+    "root": 59,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-70-7faf85.mp3",
+    "offset": 0.018667
+   },
+   {
+    "root": 59,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-59-70-684d39.mp3",
+    "offset": 0.006917
+   },
+   {
+    "root": 61,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-0-154b48.mp3",
+    "offset": 0.002775
+   },
+   {
+    "root": 61,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-0-6b88a8.mp3",
+    "offset": 0.007358
+   },
+   {
+    "root": 61,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-0-161c7b.mp3",
+    "offset": 0.001375
+   },
+   {
+    "root": 61,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-70-5c848d.mp3",
+    "offset": 0.010312
+   },
+   {
+    "root": 61,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-70-7a708d.mp3",
+    "offset": 0.010333
+   },
+   {
+    "root": 61,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-61-70-bf769b.mp3",
+    "offset": 0.010167
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-0-f1540e.mp3",
+    "offset": 0
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-0-2bcfef.mp3",
+    "offset": 0.00025
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-0-ac6aa8.mp3",
+    "offset": 0
+   },
+   {
+    "root": 64,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-70-c0e1e7.mp3",
+    "offset": 0
+   },
+   {
+    "root": 64,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-70-4516f3.mp3",
+    "offset": 0.013958
+   },
+   {
+    "root": 64,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-64-70-1359d8.mp3",
+    "offset": 0.005229
+   },
+   {
+    "root": 67,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-67-70-b79c47.mp3",
+    "offset": 0.00325
+   },
+   {
+    "root": 67,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-67-70-54a64c.mp3",
+    "offset": 0.003375
+   },
+   {
+    "root": 67,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-67-70-144653.mp3",
+    "offset": 0.000396
+   },
+   {
+    "root": 71,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-71-70-2aaa55.mp3",
+    "offset": 0.0015
+   },
+   {
+    "root": 71,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-71-70-b858d9.mp3",
+    "offset": 0
+   },
+   {
+    "root": 71,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-71-70-206b52.mp3",
+    "offset": 0
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-0-739342.mp3",
+    "offset": 0
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-0-a7af1a.mp3",
+    "offset": 0.000458
+   },
+   {
+    "root": 72,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-70-ddb211.mp3",
+    "offset": 0.007604
+   },
+   {
+    "root": 72,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-70-b65621.mp3",
+    "offset": 0.000292
+   },
+   {
+    "root": 72,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-72-70-f56725.mp3",
+    "offset": 0
+   },
+   {
+    "root": 74,
+    "min": 0,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-74-0-304810.mp3",
+    "offset": 0.000208
+   },
+   {
+    "root": 74,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-74-70-765925.mp3",
+    "offset": 0.00025
+   },
+   {
+    "root": 74,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-74-70-78cfd7.mp3",
+    "offset": 0
+   },
+   {
+    "root": 74,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-74-70-bba0d5.mp3",
+    "offset": 0.001479
+   },
+   {
+    "root": 77,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-77-70-bc5056.mp3",
+    "offset": 0
+   },
+   {
+    "root": 77,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-77-70-7ba581.mp3",
+    "offset": 0.001396
+   },
+   {
+    "root": 77,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-77-70-d0bf9c.mp3",
+    "offset": 0.000104
+   },
+   {
+    "root": 80,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-80-70-00e42f.mp3",
+    "offset": 0.003817
+   },
+   {
+    "root": 80,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-80-70-ec3dc1.mp3",
+    "offset": 0.000629
+   },
+   {
+    "root": 80,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-80-70-8806c3.mp3",
+    "offset": 0.005542
+   },
+   {
+    "root": 82,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-82-70-eead73.mp3",
+    "offset": 0.001187
+   },
+   {
+    "root": 82,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-82-70-5259ea.mp3",
+    "offset": 0.004708
+   },
+   {
+    "root": 82,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-82-70-547f3d.mp3",
+    "offset": 0.003167
+   },
+   {
+    "root": 85,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-85-70-108d77.mp3",
+    "offset": 0.007854
+   },
+   {
+    "root": 85,
+    "min": 0.7,
+    "loop": [
+     1.3388542,
+     3.4983125
+    ],
+    "file": "riff-85-70-6fd6ed.mp3",
+    "offset": 0.002229
+   },
+   {
+    "root": 85,
+    "min": 0.7,
+    "loop": [
+     1.395,
+     3.645
+    ],
+    "file": "riff-85-70-15a863.mp3",
+    "offset": 0.000208
+   }
+  ]
+ },
+ "Foundry Lead": {
+  "attack": 0.0016,
+  "release": 0.125,
+  "zones": [
+   {
+    "root": 60,
+    "min": 0,
+    "file": "foundry-lead-60-1-ff39d7806f.flac"
+   },
+   {
+    "root": 60,
+    "min": 0.92,
+    "file": "foundry-lead-60-2-ec93c964cf.flac"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "file": "foundry-lead-62-1-d221a5c104.flac"
+   },
+   {
+    "root": 62,
+    "min": 0.92,
+    "file": "foundry-lead-62-2-4287cd2f9c.flac"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "file": "foundry-lead-64-1-add526bdb0.flac"
+   },
+   {
+    "root": 64,
+    "min": 0.92,
+    "file": "foundry-lead-64-2-aecff1b1fe.flac"
+   },
+   {
+    "root": 66,
+    "min": 0,
+    "file": "foundry-lead-66-1-026798d6f7.flac"
+   },
+   {
+    "root": 66,
+    "min": 0.92,
+    "file": "foundry-lead-66-2-ae7b0d354b.flac"
+   },
+   {
+    "root": 67,
+    "min": 0,
+    "file": "foundry-lead-67-1-b7c744cfc6.flac"
+   },
+   {
+    "root": 67,
+    "min": 0.92,
+    "file": "foundry-lead-67-2-1a9c2face8.flac"
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "file": "foundry-lead-69-1-498dc537e4.flac"
+   },
+   {
+    "root": 69,
+    "min": 0.92,
+    "file": "foundry-lead-69-2-e1c1be6751.flac"
+   },
+   {
+    "root": 71,
+    "min": 0,
+    "file": "foundry-lead-71-1-88007d93be.flac"
+   },
+   {
+    "root": 71,
+    "min": 0.92,
+    "file": "foundry-lead-71-2-66126dea29.flac"
+   },
+   {
+    "root": 72,
+    "min": 0,
+    "file": "foundry-lead-72-1-ae8612396d.flac"
+   },
+   {
+    "root": 72,
+    "min": 0.92,
+    "file": "foundry-lead-72-2-98fa348ccc.flac"
+   },
+   {
+    "root": 74,
+    "min": 0,
+    "file": "foundry-lead-74-1-712b883d4b.flac"
+   },
+   {
+    "root": 74,
+    "min": 0.92,
+    "file": "foundry-lead-74-2-3ee56e28a7.flac"
+   },
+   {
+    "root": 76,
+    "min": 0,
+    "file": "foundry-lead-76-1-25a26f4754.flac"
+   },
+   {
+    "root": 76,
+    "min": 0.92,
+    "file": "foundry-lead-76-2-c1c5881670.flac"
+   },
+   {
+    "root": 78,
+    "min": 0,
+    "file": "foundry-lead-78-1-418491d290.flac"
+   },
+   {
+    "root": 78,
+    "min": 0.92,
+    "file": "foundry-lead-78-2-0a34e3899d.flac"
+   },
+   {
+    "root": 81,
+    "min": 0,
+    "file": "foundry-lead-81-1-0d41667c7d.flac"
+   },
+   {
+    "root": 81,
+    "min": 0.92,
+    "file": "foundry-lead-81-2-15492cc427.flac"
+   },
+   {
+    "root": 83,
+    "min": 0,
+    "file": "foundry-lead-83-1-a10df686c3.flac"
+   },
+   {
+    "root": 83,
+    "min": 0.92,
+    "file": "foundry-lead-83-2-d0e41c909e.flac"
+   },
+   {
+    "root": 86,
+    "min": 0,
+    "file": "foundry-lead-86-1-6efb5c29e0.flac"
+   },
+   {
+    "root": 86,
+    "min": 0.92,
+    "file": "foundry-lead-86-2-e38c88ea38.flac"
+   }
+  ]
+ },
+ "Foundry Bass": {
+  "attack": 0.0009,
+  "release": 0.032,
+  "zones": [
+   {
+    "file": "foundry-bass-28-1-c75e68394d.flac",
+    "root": 28,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-28-2-1add703864.flac",
+    "root": 28,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-28-3-90f595526c.flac",
+    "root": 28,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-30-1-6cf4b576d7.flac",
+    "root": 30,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-30-2-e408b9817f.flac",
+    "root": 30,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-30-3-43d9ba8283.flac",
+    "root": 30,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-33-1-98d0e9b5d7.flac",
+    "root": 33,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-33-2-2bd9c5cc3b.flac",
+    "root": 33,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-33-3-6287d945ef.flac",
+    "root": 33,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-35-1-4b858d8186.flac",
+    "root": 35,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-35-2-898e6241a8.flac",
+    "root": 35,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-35-3-0e54cfb499.flac",
+    "root": 35,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-36-1-5f226a4b8a.flac",
+    "root": 36,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-36-2-2e677b0663.flac",
+    "root": 36,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-36-3-20caf5862b.flac",
+    "root": 36,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-38-1-f0f5f4f64a.flac",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-38-2-55713df20e.flac",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-38-3-784917c555.flac",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-39-1-4e704da461.flac",
+    "root": 39,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-39-2-5932fff59d.flac",
+    "root": 39,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-39-3-20ba4176a1.flac",
+    "root": 39,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-40-1-dc39813996.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-40-2-fa1870de59.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-40-3-f74bbf5aec.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-42-1-432a2f9367.flac",
+    "root": 42,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-42-2-9b5d17dc75.flac",
+    "root": 42,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-42-3-6916af044f.flac",
+    "root": 42,
+    "min": 0
+   }
+  ]
+ },
+ "Foundry Bass Reverse": {
+  "attack": 0.0009,
+  "release": 0.032,
+  "zones": [
+   {
+    "file": "foundry-bass-40-1-rev-09c1391776.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-40-2-rev-c1bbf54d59.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-bass-40-3-rev-8e12e8df28.flac",
+    "root": 40,
+    "min": 0
+   }
+  ]
+ },
+ "Foundry Down": {
+  "attack": 0.00045,
+  "release": 0.023,
+  "zones": [
+   {
+    "file": "foundry-pick-down-38-1-39109678e3.flac",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-38-2-4ba60cce50.flac",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-38-3-fbcffa0870.flac",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-40-1-3dd738c720.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-40-2-9bbe74c26b.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-40-3-58730bae0e.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-45-1-5aa12ced75.flac",
+    "root": 45,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-45-2-880e93e86a.flac",
+    "root": 45,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-45-3-7b7ab533ca.flac",
+    "root": 45,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-47-1-5c4003bfa3.flac",
+    "root": 47,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-47-2-d8b332aa99.flac",
+    "root": 47,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-47-3-803add6487.flac",
+    "root": 47,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-48-1-bdcc911888.flac",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-48-2-4057c63674.flac",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-48-3-c15ff944d9.flac",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-50-1-5b40ecc84d.flac",
+    "root": 50,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-50-2-2f41629339.flac",
+    "root": 50,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-50-3-b5265e8007.flac",
+    "root": 50,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-52-1-47850f52ce.flac",
+    "root": 52,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-52-2-54e4314332.flac",
+    "root": 52,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-52-3-98c2a1a833.flac",
+    "root": 52,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-54-1-20ef4ef094.flac",
+    "root": 54,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-54-2-7c8ca01d6f.flac",
+    "root": 54,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-54-3-96437d74c3.flac",
+    "root": 54,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-55-1-69c048e082.flac",
+    "root": 55,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-55-2-3517336124.flac",
+    "root": 55,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-55-3-6814d5e693.flac",
+    "root": 55,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-57-1-7d28b771f6.flac",
+    "root": 57,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-57-2-030af80714.flac",
+    "root": 57,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-57-3-e4e90d4c72.flac",
+    "root": 57,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-59-1-2e0a8bb460.flac",
+    "root": 59,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-59-2-c9d0cf9592.flac",
+    "root": 59,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-59-3-c972bdb9c3.flac",
+    "root": 59,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-60-1-84b7042f38.flac",
+    "root": 60,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-60-2-d344684f24.flac",
+    "root": 60,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-down-60-3-b83a92c440.flac",
+    "root": 60,
+    "min": 0
+   }
+  ]
+ },
+ "Foundry Up": {
+  "attack": 0.00045,
+  "release": 0.023,
+  "zones": [
+   {
+    "file": "foundry-pick-up-38-1-e8d0ae8839.flac",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-38-2-e751b37ea0.flac",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-38-3-2901147dd5.flac",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-40-1-3838ad6df8.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-40-2-d0d4a7ed83.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-40-3-374fad63b5.flac",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-45-1-c0f9cdc4c8.flac",
+    "root": 45,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-45-2-e577921673.flac",
+    "root": 45,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-45-3-b7f1bdd1d6.flac",
+    "root": 45,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-47-1-1ad40d178f.flac",
+    "root": 47,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-47-2-101af7eff1.flac",
+    "root": 47,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-47-3-c46e371d59.flac",
+    "root": 47,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-48-1-7bc6617e84.flac",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-48-2-3cc0bf1843.flac",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-48-3-ee3be2ac69.flac",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-50-1-66fd845d21.flac",
+    "root": 50,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-50-2-efd97b5b6b.flac",
+    "root": 50,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-50-3-c756bde8e3.flac",
+    "root": 50,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-52-1-6ddcab9e47.flac",
+    "root": 52,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-52-2-b3643f1577.flac",
+    "root": 52,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-52-3-238c29fe76.flac",
+    "root": 52,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-54-1-8701b900f1.flac",
+    "root": 54,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-54-2-cc2c685d40.flac",
+    "root": 54,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-54-3-f5a191d000.flac",
+    "root": 54,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-55-1-8a8dc1820c.flac",
+    "root": 55,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-55-2-0586363ff9.flac",
+    "root": 55,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-55-3-50dacfbcd7.flac",
+    "root": 55,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-57-1-87c9c70323.flac",
+    "root": 57,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-57-2-1da504bb7f.flac",
+    "root": 57,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-57-3-6693fa1c6c.flac",
+    "root": 57,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-59-1-0f3746e4f5.flac",
+    "root": 59,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-59-2-884dd82d68.flac",
+    "root": 59,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-59-3-b118c4d5c8.flac",
+    "root": 59,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-60-1-222491570e.flac",
+    "root": 60,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-60-2-02349fa98a.flac",
+    "root": 60,
+    "min": 0
+   },
+   {
+    "file": "foundry-pick-up-60-3-53288ae2c0.flac",
+    "root": 60,
+    "min": 0
+   }
+  ]
+ },
+ "Foundry Neck": {
+  "attack": 0.0016,
+  "release": 0.105,
+  "zones": [
+   {
+    "root": 62,
+    "min": 0,
+    "file": "foundry-lead-neck-62-1-032c36d0a3.flac"
+   },
+   {
+    "root": 62,
+    "min": 0,
+    "file": "foundry-lead-neck-62-2-4ffa4b173c.flac"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "file": "foundry-lead-neck-64-1-ee65a51ee5.flac"
+   },
+   {
+    "root": 64,
+    "min": 0,
+    "file": "foundry-lead-neck-64-2-bd6c163036.flac"
+   },
+   {
+    "root": 66,
+    "min": 0,
+    "file": "foundry-lead-neck-66-1-71c9b88c54.flac"
+   },
+   {
+    "root": 66,
+    "min": 0,
+    "file": "foundry-lead-neck-66-2-0f06d3778a.flac"
+   },
+   {
+    "root": 67,
+    "min": 0,
+    "file": "foundry-lead-neck-67-1-8c57dae613.flac"
+   },
+   {
+    "root": 67,
+    "min": 0,
+    "file": "foundry-lead-neck-67-2-3b1768ddff.flac"
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "file": "foundry-lead-neck-69-1-2c7dfc98ef.flac"
+   },
+   {
+    "root": 69,
+    "min": 0,
+    "file": "foundry-lead-neck-69-2-b41a494853.flac"
+   }
+  ]
+ },
+ "Foundry Hold": {
+  "zones": [
+   {
+    "root": 54,
+    "min": 0,
+    "file": "foundry-hold-54-1-874f66f0f5.flac"
+   },
+   {
+    "root": 54,
+    "min": 0,
+    "file": "foundry-hold-54-2-59f3fbbeea.flac"
+   },
+   {
+    "root": 54,
+    "min": 0,
+    "file": "foundry-hold-54-3-2950d9d12d.flac"
+   }
+  ],
+  "attack": 0.0016,
+  "release": 0.25
+ },
+ "station-bass": {
+  "attack": 0.0002,
+  "release": 0.005,
+  "zones": [
+   {
+    "file": "25-station-synth-note-bass-1.opus",
+    "root": 28,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-2.opus",
+    "root": 28,
+    "min": 0.354765
+   },
+   {
+    "file": "25-station-synth-note-bass-3.opus",
+    "root": 31,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-4.opus",
+    "root": 31,
+    "min": 0.403773
+   },
+   {
+    "file": "25-station-synth-note-bass-5.opus",
+    "root": 31,
+    "min": 0.453641
+   },
+   {
+    "file": "25-station-synth-note-bass-6.opus",
+    "root": 33,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-7.opus",
+    "root": 33,
+    "min": 0.494892
+   },
+   {
+    "file": "25-station-synth-note-bass-8.opus",
+    "root": 34,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-9.opus",
+    "root": 35,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-10.opus",
+    "root": 35,
+    "min": 0.5788725
+   },
+   {
+    "file": "25-station-synth-note-bass-11.opus",
+    "root": 35,
+    "min": 0.644645
+   },
+   {
+    "file": "25-station-synth-note-bass-12.opus",
+    "root": 35,
+    "min": 0.6855695
+   },
+   {
+    "file": "25-station-synth-note-bass-13.opus",
+    "root": 36,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-14.opus",
+    "root": 36,
+    "min": 0.501181
+   },
+   {
+    "file": "25-station-synth-note-bass-15.opus",
+    "root": 36,
+    "min": 0.5137495
+   },
+   {
+    "file": "25-station-synth-note-bass-16.opus",
+    "root": 36,
+    "min": 0.5177455
+   },
+   {
+    "file": "25-station-synth-note-bass-17.opus",
+    "root": 36,
+    "min": 0.548118
+   },
+   {
+    "file": "25-station-synth-note-bass-18.opus",
+    "root": 36,
+    "min": 0.5889035
+   },
+   {
+    "file": "25-station-synth-note-bass-19.opus",
+    "root": 36,
+    "min": 0.6033435
+   },
+   {
+    "file": "25-station-synth-note-bass-20.opus",
+    "root": 36,
+    "min": 0.609092
+   },
+   {
+    "file": "25-station-synth-note-bass-21.opus",
+    "root": 36,
+    "min": 0.6119195
+   },
+   {
+    "file": "25-station-synth-note-bass-22.opus",
+    "root": 36,
+    "min": 0.6676525
+   },
+   {
+    "file": "25-station-synth-note-bass-23.opus",
+    "root": 37,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-24.opus",
+    "root": 38,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-25.opus",
+    "root": 38,
+    "min": 0.5684115
+   },
+   {
+    "file": "25-station-synth-note-bass-26.opus",
+    "root": 38,
+    "min": 0.577628
+   },
+   {
+    "file": "25-station-synth-note-bass-27.opus",
+    "root": 38,
+    "min": 0.5886705
+   },
+   {
+    "file": "25-station-synth-note-bass-28.opus",
+    "root": 38,
+    "min": 0.5954505
+   },
+   {
+    "file": "25-station-synth-note-bass-29.opus",
+    "root": 38,
+    "min": 0.610373
+   },
+   {
+    "file": "25-station-synth-note-bass-30.opus",
+    "root": 38,
+    "min": 0.6446595
+   },
+   {
+    "file": "25-station-synth-note-bass-31.opus",
+    "root": 38,
+    "min": 0.694295
+   },
+   {
+    "file": "25-station-synth-note-bass-32.opus",
+    "root": 39,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-33.opus",
+    "root": 40,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-bass-34.opus",
+    "root": 40,
+    "min": 0.307538
+   },
+   {
+    "file": "25-station-synth-note-bass-35.opus",
+    "root": 40,
+    "min": 0.4437605
+   },
+   {
+    "file": "25-station-synth-note-bass-36.opus",
+    "root": 40,
+    "min": 0.4810275
+   },
+   {
+    "file": "25-station-synth-note-bass-37.opus",
+    "root": 40,
+    "min": 0.5033945
+   },
+   {
+    "file": "25-station-synth-note-bass-38.opus",
+    "root": 40,
+    "min": 0.5158845
+   },
+   {
+    "file": "25-station-synth-note-bass-39.opus",
+    "root": 40,
+    "min": 0.5612815
+   },
+   {
+    "file": "25-station-synth-note-bass-40.opus",
+    "root": 40,
+    "min": 0.626661
+   },
+   {
+    "file": "25-station-synth-note-bass-41.opus",
+    "root": 40,
+    "min": 0.6548735
+   },
+   {
+    "file": "25-station-synth-note-bass-42.opus",
+    "root": 40,
+    "min": 0.6971075
+   },
+   {
+    "file": "25-station-synth-note-bass-43.opus",
+    "root": 40,
+    "min": 0.716103
+   },
+   {
+    "file": "25-station-synth-note-bass-44.opus",
+    "root": 40,
+    "min": 0.72338
+   },
+   {
+    "file": "25-station-synth-note-bass-45.opus",
+    "root": 40,
+    "min": 0.737181
+   },
+   {
+    "file": "25-station-synth-note-bass-46.opus",
+    "root": 40,
+    "min": 0.7582395
+   },
+   {
+    "file": "25-station-synth-note-bass-47.opus",
+    "root": 43,
+    "min": 0
+   }
+  ]
+ },
+ "station-body": {
+  "attack": 0.0002,
+  "release": 0.005,
+  "zones": [
+   {
+    "file": "25-station-synth-note-body-1.opus",
+    "root": 45,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-body-2.opus",
+    "root": 45,
+    "min": 0.3399135
+   },
+   {
+    "file": "25-station-synth-note-body-3.opus",
+    "root": 47,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-body-4.opus",
+    "root": 48,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-body-5.opus",
+    "root": 50,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-body-6.opus",
+    "root": 50,
+    "min": 0.450491
+   },
+   {
+    "file": "25-station-synth-note-body-7.opus",
+    "root": 52,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-body-8.opus",
+    "root": 52,
+    "min": 0.3317325
+   },
+   {
+    "file": "25-station-synth-note-body-9.opus",
+    "root": 54,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-body-10.opus",
+    "root": 55,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-body-11.opus",
+    "root": 55,
+    "min": 0.443886
+   },
+   {
+    "file": "25-station-synth-note-body-12.opus",
+    "root": 55,
+    "min": 0.4648885
+   },
+   {
+    "file": "25-station-synth-note-body-13.opus",
+    "root": 55,
+    "min": 0.491844
+   },
+   {
+    "file": "25-station-synth-note-body-14.opus",
+    "root": 56,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-body-15.opus",
+    "root": 57,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-body-16.opus",
+    "root": 57,
+    "min": 0.4148475
+   },
+   {
+    "file": "25-station-synth-note-body-17.opus",
+    "root": 57,
+    "min": 0.4547365
+   }
+  ]
+ },
+ "station-high": {
+  "attack": 0.0002,
+  "release": 0.005,
+  "zones": [
+   {
+    "file": "25-station-synth-note-high-1.opus",
+    "root": 71,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-high-2.opus",
+    "root": 72,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-high-3.opus",
+    "root": 74,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-high-4.opus",
+    "root": 76,
+    "min": 0
+   }
+  ]
+ },
+ "station-keys": {
+  "attack": 0.0002,
+  "release": 0.005,
+  "zones": [
+   {
+    "file": "25-station-synth-note-keys-1.opus",
+    "root": 59,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-keys-2.opus",
+    "root": 59,
+    "min": 0.3213825
+   },
+   {
+    "file": "25-station-synth-note-keys-3.opus",
+    "root": 59,
+    "min": 0.375324
+   },
+   {
+    "file": "25-station-synth-note-keys-4.opus",
+    "root": 59,
+    "min": 0.419319
+   },
+   {
+    "file": "25-station-synth-note-keys-5.opus",
+    "root": 59,
+    "min": 0.466311
+   },
+   {
+    "file": "25-station-synth-note-keys-6.opus",
+    "root": 59,
+    "min": 0.544758
+   },
+   {
+    "file": "25-station-synth-note-keys-7.opus",
+    "root": 60,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-keys-8.opus",
+    "root": 62,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-keys-9.opus",
+    "root": 62,
+    "min": 0.398004
+   },
+   {
+    "file": "25-station-synth-note-keys-10.opus",
+    "root": 62,
+    "min": 0.457159
+   },
+   {
+    "file": "25-station-synth-note-keys-11.opus",
+    "root": 64,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-keys-12.opus",
+    "root": 64,
+    "min": 0.4065385
+   },
+   {
+    "file": "25-station-synth-note-keys-13.opus",
+    "root": 64,
+    "min": 0.4117725
+   },
+   {
+    "file": "25-station-synth-note-keys-14.opus",
+    "root": 64,
+    "min": 0.4621765
+   },
+   {
+    "file": "25-station-synth-note-keys-15.opus",
+    "root": 64,
+    "min": 0.477587
+   },
+   {
+    "file": "25-station-synth-note-keys-16.opus",
+    "root": 64,
+    "min": 0.4987545
+   },
+   {
+    "file": "25-station-synth-note-keys-17.opus",
+    "root": 64,
+    "min": 0.5312025
+   },
+   {
+    "file": "25-station-synth-note-keys-18.opus",
+    "root": 64,
+    "min": 0.600796
+   },
+   {
+    "file": "25-station-synth-note-keys-19.opus",
+    "root": 66,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-keys-20.opus",
+    "root": 66,
+    "min": 0.479777
+   },
+   {
+    "file": "25-station-synth-note-keys-21.opus",
+    "root": 67,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-keys-22.opus",
+    "root": 67,
+    "min": 0.3999975
+   },
+   {
+    "file": "25-station-synth-note-keys-23.opus",
+    "root": 67,
+    "min": 0.4486965
+   },
+   {
+    "file": "25-station-synth-note-keys-24.opus",
+    "root": 67,
+    "min": 0.471704
+   },
+   {
+    "file": "25-station-synth-note-keys-25.opus",
+    "root": 67,
+    "min": 0.5085445
+   },
+   {
+    "file": "25-station-synth-note-keys-26.opus",
+    "root": 68,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-keys-27.opus",
+    "root": 69,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-keys-28.opus",
+    "root": 69,
+    "min": 0.4040465
+   }
+  ]
+ },
+ "station-tick": {
+  "attack": 0.0002,
+  "release": 0.005,
+  "zones": [
+   {
+    "file": "25-station-synth-note-tick-1.opus",
+    "root": 42,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-tick-2.opus",
+    "root": 42,
+    "min": 0
+   },
+   {
+    "file": "25-station-synth-note-tick-3.opus",
+    "root": 42,
+    "min": 0.3525875
+   },
+   {
+    "file": "25-station-synth-note-tick-4.opus",
+    "root": 42,
+    "min": 0.3525875
+   },
+   {
+    "file": "25-station-synth-note-tick-5.opus",
+    "root": 42,
+    "min": 0.3773965
+   },
+   {
+    "file": "25-station-synth-note-tick-6.opus",
+    "root": 42,
+    "min": 0.3773965
+   },
+   {
+    "file": "25-station-synth-note-tick-7.opus",
+    "root": 42,
+    "min": 0.3976105
+   },
+   {
+    "file": "25-station-synth-note-tick-8.opus",
+    "root": 42,
+    "min": 0.3976105
+   }
+  ]
+ }
+}
