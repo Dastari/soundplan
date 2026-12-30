@@ -462,3 +462,24 @@ const e = bassString({
 The first partial is the fundamental. The balance is normalized before the vibrating string decays. The higher modes lose energy faster, especially as `mute` approaches 1. The short pick noise and small changes of tone repeat for a given take. Set the sample rate on the exported WAV to match `rate`. Allow time for the note's release.
 
 The two-bar example uses two velocity-independent takes at each root. It alternates the bass strokes independently of the guitars. Use ordinary note rows for runs and pitch curves for slides. Applying the same velocity in both the generator and the note will attenuate the sound twice.
+
+### Give the pick two directions
+
+Set up two dry banks with the same roots and multiple takes per root. Render the return with its own excitation. Keep both directions on the same channel so the strings interact inside one amplifier.
+
+```js
+const grip = {
+  tuning: ['D2', 'A2', 'D3', 'G3', 'B3', 'E4'],
+  frets: [2, 2, 2], length: 21, velocity: 0.95,
+  samples: { down: 'downPick', up: 'upPick' }
+};
+const down = guitarStroke({ ...grip, step: 0, direction: 'down', rake: 1 });
+const up = guitarStroke({ ...grip, step: 24, direction: 'up', rake: 2, depth: 2, falloff: 0.82 });
+const dry = pickedString({ rate: 48000, root: 52, seconds: 1, direction: 'up', take: 2 });
+```
+
+The downstroke strikes E2, B2 and E3. The return catches E3 and B2. `depth` counts sounding strings from the side where the pick starts. The velocity multiplier `falloff` applies between successive strings. A one-string re-pick can change sample even when its pitch stays the same. Set `take` on the row to select a variation inside that bank. A player may accent either direction. Set strength, mute, distance and speed separately for the phrase.
+
+`pickedString` combines string modes with a short contact transient. The default return has a shallower release, a different pluck position and reversed string displacement. These are adjustable performance choices. Set `pluck` for the player's hand position and `contact` from zero to one for pick scrape. The output is one mono take. No chord timing or recorded phrase is embedded. The two-bar example in tools/metal.mjs demonstrates both banks.
+
+Related playing controls appear in the [AAS Strum GS-2 manual](https://www.applied-acoustics.com/strum-gs-2/manual/) and the [Evolution Engine user guide](https://www.orangetreesamples.com/download/manual/EvolutionEngine-UserGuide.pdf#page=37).

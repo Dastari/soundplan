@@ -13,6 +13,12 @@ export interface GuitarStroke {
   /** Space between picked strings, in steps. Set to zero for a simultaneous chord. */
   rake?: number;
   direction?: 'down' | 'up';
+  /** How many sounding strings to reach, starting on the pick side. */
+  depth?: number;
+  /** Per-string velocity multiplier in pick order. */
+  falloff?: number;
+  /** Dry single-note banks. Both directions retain the channel's amp and routing. */
+  samples?: { down: string; up: string };
   /** 0 for ringing notes, 1 for heavy palm pressure. */
   mute?: number;
   /** One-based alternate take. */
@@ -33,6 +39,9 @@ export function guitarStroke({
   velocity,
   rake = 1,
   direction = 'down',
+  depth,
+  falloff = 0.95,
+  samples,
   mute = 0,
   take = 1,
   cents = 0,
@@ -49,6 +58,9 @@ export function guitarStroke({
     take < 1 ||
     take > 65535 ||
     !(velocity > 0 && velocity <= 1) ||
+    (depth !== undefined && (!Number.isInteger(depth) || depth < 1)) ||
+    !(falloff > 0 && falloff <= 1) ||
+    (samples !== undefined && (!samples?.up?.trim() || !samples?.down?.trim())) ||
     !(mute >= 0 && mute <= 1) ||
     !(Math.abs(cents) <= 100) ||
     !['down', 'up'].includes(direction)
@@ -63,8 +75,12 @@ export function guitarStroke({
       throw Error('Invalid fretted pitch');
     pitches.push(NAMES[midi % 12]! + (Math.floor(midi / 12) - 1));
   }
-  if (!pitches.length || rake * (pitches.length - 1) >= length) throw Error('No time for the guitar stroke');
   if (direction === 'up') pitches.reverse();
+  if (depth !== undefined) {
+    if (depth > pitches.length) throw Error('More strokes than sounding strings');
+    pitches.length = depth;
+  }
+  if (!pitches.length || rake * (pitches.length - 1) >= length) throw Error('No time for the guitar stroke');
   return pitches.map((pitch, i) => {
     const offset = i * rake,
       gate = length - offset;
@@ -74,9 +90,10 @@ export function guitarStroke({
       step + offset,
       pitch,
       gate,
-      velocity * 0.95 ** i,
+      velocity * falloff ** i,
       {
         take,
+        ...(samples && { sample: samples[direction] }),
         damping: mute,
         releaseMs: Math.round(64 - 47 * mute),
         pitchCurve: [

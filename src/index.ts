@@ -13,3 +13,4 @@ export * from './encounter.js';
 export * from './metal.js';
 export * from './sustain.js';
 export * from './bass.js';
+export * from './pick.js';

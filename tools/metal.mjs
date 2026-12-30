@@ -1,7 +1,14 @@
 // Make a two-bar performance with a self-contained bank. Run after npm run build.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bassString, guitarRig, guitarStroke, guitarString, kickStrike } from '../dist/index.js';
+import {
+  bassString,
+  guitarRig,
+  guitarStroke,
+  guitarString,
+  pickedString,
+  kickStrike,
+} from '../dist/index.js';
 
 const folder = process.argv[2];
 if (!folder) throw Error('Pass a new directory for the example and bank');
@@ -22,6 +29,7 @@ function part(name, sample, notes, vol, pan, inserts = []) {
   song.channels.push({ patch: 'pluck', patterns: [name], sample, vol, pan, locked: true, inserts });
   song.patterns[name] = { steps: 768, notes };
 }
+const pickBanks = { down: 'downPick', up: 'upPick' };
 const kick = [],
   snare = [];
 for (let beat = 0; beat < 8; beat++) {
@@ -45,17 +53,20 @@ for (const [i, side] of ['left', 'right'].entries()) {
           step: at + step + i,
           length: mute ? 18 : 90,
           tuning: ['D2', 'A2', 'D3', 'G3', 'B3', 'E4'],
-          frets: mute ? [root] : [root, root, root],
+          frets: [root, root, root],
+          depth: mute ? 2 : 3,
           velocity: mute ? 0.89 : 0.985,
           direction: mute && step % 48 ? 'up' : 'down',
           take: 1 + ((step / 24 + i) % 3),
+          samples: pickBanks,
+          falloff: mute ? 0.86 : 0.94,
           cents: i ? 4 : -3,
           mute: mute ? 0.85 : 0,
         }),
       );
     }
   }
-  part(side, 'riff', notes, 0.9, i ? 0.86 : -0.86, guitarRig(side));
+  part(side, pickBanks.down, notes, 0.9, i ? 0.86 : -0.86, guitarRig(side));
 }
 part(
   'bend',
@@ -86,9 +97,20 @@ part(
 
 const source = JSON.parse(readFileSync('bank/instruments.json', 'utf8'));
 const head = { attack: 0.0001, release: 0.09, oneShot: true, zones: [] };
-const map = { riff: source.riff, snare: source.snare, head };
+const map = { snare: source.snare, head };
 const rate = 48000;
 const audio = new Map();
+for (const direction of ['down', 'up']) {
+  const zones = [];
+  for (const root of [38, 40, 45, 47, 50, 52]) {
+    for (let take = 1; take <= 3; take++) {
+      const file = direction + '-' + root + '-' + take + '.wav';
+      zones.push({ root, file, min: 0 });
+      audio.set(file, wav(pickedString({ root, rate, seconds: 1, direction, take })));
+    }
+  }
+  map[pickBanks[direction]] = { attack: 0.0006, release: 0.07, zones };
+}
 for (const [min, strength] of [
   [0, 0.77],
   [0.91, 1],
