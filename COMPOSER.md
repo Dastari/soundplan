@@ -447,3 +447,18 @@ const take = guitarString({
 Pluck and pickup are fractions of string length measured from the bridge (0.005 through 0.5). A centred pickup suppresses the even modes. The modal model adds loss and slight inharmonicity to the higher partials. Its controlled sustain approximates feedback by exciting a chosen mode, without modelling the physical path between the loudspeaker and guitar.
 
 Use the same rate for the returned Float32Array and the sample file. Allow for the release and for faster playback on higher keys. The two-bar example maps both sounds to one pitch. Change the bend row's velocity from 0.88 to 0.8 to hear the fundamental sustain instead of the octave. The score remains readable by 0.19.
+
+### Play a picked bass under the guitars
+
+`bassString` generates a single dry mono take for a sampler zone. For a low E with a stronger octave, keep the written pitch at E1 and adjust the relative partial amplitudes.
+
+```js
+const e = bassString({
+  rate: 48000, root: 28, seconds: 1.5, take: 2,
+  velocity: 0.95, mute: 0.08, partials: [0.4, 1, 0.52, 0.21, 0.11]
+});
+```
+
+The first partial is the fundamental. The balance is normalized before the vibrating string decays. The higher modes lose energy faster, especially as `mute` approaches 1. The short pick noise and small changes of tone repeat for a given take. Set the sample rate on the exported WAV to match `rate`. Allow time for the note's release.
+
+The two-bar example uses two velocity-independent takes at each root. It alternates the bass strokes independently of the guitars. Use ordinary note rows for runs and pitch curves for slides. Applying the same velocity in both the generator and the note will attenuate the sound twice.

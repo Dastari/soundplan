@@ -1,7 +1,7 @@
 // Make a two-bar performance with a self-contained bank. Run after npm run build.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { guitarRig, guitarStroke, guitarString, kickStrike } from '../dist/index.js';
+import { bassString, guitarRig, guitarStroke, guitarString, kickStrike } from '../dist/index.js';
 
 const folder = process.argv[2];
 if (!folder) throw Error('Pass a new directory for the example and bank');
@@ -107,6 +107,21 @@ for (const harmonic of [1, 2]) {
   lead.zones.push({ root: 69, file, min: harmonic === 1 ? 0 : 0.85 });
 }
 map.feedbackLead = lead;
+// Keep the player's re-picks separate from the two rhythm guitar gates.
+const bass = { attack: 0.001, release: 0.04, zones: [] };
+const low = [];
+for (const [bar, root] of [28, 26].entries()) {
+  for (const take of [1, 2]) {
+    const file = 'bass-' + root + '-' + take + '.wav';
+    bass.zones.push({ root, file, min: 0 });
+    audio.set(file, wav(bassString({ rate, root, seconds: 1, take, mute: 0.12 })));
+  }
+  for (let i = 0; i < 8; i++) {
+    low.push([bar * 384 + i * 48, bar ? 'D1' : 'E1', 45, i % 2 ? 0.86 : 1, { take: 1 + (i % 2) }]);
+  }
+}
+map.pickedBass = bass;
+part('bass', 'pickedBass', low, 0.38, 0);
 const used = new Set(Object.values(map).flatMap((sample) => sample.zones.map((z) => z.file)));
 mkdirSync(folder);
 for (const file of used) {
