@@ -10,6 +10,54 @@ Run `npm run review` for the Chromium listening-room and transition checks. See 
 
 The [performance recipes](COMPOSER.md#performance-recipes) compare three scores with a driven lead and muted guitar, nylon guitar and alternating bows. They keep the same note data and provide level-matched listening files. The optional [generated instrument takes](performance/ledger.json) are separate from the CC0 bank and carry no separate licence.
 
+## Optional Neural Amp Modeler processing
+
+The separate `soundplan/nam` entry point processes a dry mono or stereo stream using a caller-supplied `.nam` model. It leaves the tracker, built-in amps and default build unchanged. Choose a model you have permission to use and check whether it includes the microphone and cabinet. The model determines the appropriate input level. Start with low monitor gain and protect the output.
+
+Use Node 24, stable Rust and the WebAssembly target. From a checkout, after `npm ci` run
+
+```sh
+rustup target add wasm32-unknown-unknown
+npm run build:nam
+# Add ffmpeg, ffprobe and Playwright Chromium to run the standalone tests.
+npx playwright install chromium
+npm run test:nam
+npm run render:nam -- amp.nam dry.wav wet.wav -6
+npm run render:nam -- amp.nam dry.wav listen.mp3 -6
+```
+
+The last argument is optional post-amp trim in dB. The offline tool accepts mono or stereo WAV or MP3 input and writes 24-bit WAV or 256 kbit/s MP3. It uses a 256 MiB decoded PCM limit, refuses sample peaks at or above full scale and leaves existing outputs alone. Allow extra headroom for codec overshoot.
+
+Run `npm pack` after `npm run build:nam` to include the binary. The unpacked package works without a workspace or package manager. Run `node tools/nam-render.mjs` from it with the same arguments. A plain TypeScript build from a clean checkout leaves the WASM binary out.
+
+For a standalone browser deployment, copy `dist/soundplan_dsp.wasm`, `dist/nam-worklet.js`, `dist/nam.js`, `LICENSE` and `dsp/NOTICE`. Serve the binary as `application/wasm` and both ES modules from the same directory. Import from the URL of `nam.js` directly or use the package subpath below. Bundlers can pass an explicit `workletUrl`. The module must be your trusted Soundplan build. Compile it once and reuse it.
+
+```js
+import { createNamNode, NamProcessor } from 'soundplan/nam'
+import { protectOutput } from 'soundplan'
+
+const module = await WebAssembly.compileStreaming(fetch('/audio/soundplan_dsp.wasm'))
+const bytes = new Uint8Array(await (await fetch('/audio/amp.nam')).arrayBuffer())
+
+// Prepare the amp before starting playback in a secure context.
+const amp = await createNamNode(context, module, bytes, {
+  channels: 2,
+  workletUrl: '/audio/nam-worklet.js',
+})
+const output = await protectOutput(context, context.destination)
+drySource.connect(amp.node).connect(output.input)
+// On teardown, disconnect drySource, then call amp.dispose() and output.dispose().
+
+// Or process a mono Float32Array in place, with a separate processor per channel.
+const processor = new NamProcessor(module, bytes, context.sampleRate)
+processor.process(block)
+processor.reset() // Start a fresh stream, for example after seeking.
+```
+
+Each processor owns independent prewarmed state. The native Rust equivalents are `soundplan_dsp::NamAmp::new(bytes, rate)`, `process(&mut frames)` and `reset()`. Process 1–512 finite frames at a time at the model's exact sample rate (8–192 kHz, legacy default 48 kHz). File loading and prewarming allocate and can be expensive. Worklet setup runs in its constructor before the node is ready. Prepare while playback is stopped and measure the model on your target device before using it live. An offline pass is useful for heavier captures.
+
+The adapter accepts up to 1 MiB of model JSON, an 8 KiB config and 32,768 finite weights. Supported mono architectures are Linear (up to 4,096 taps), LSTM (up to two 32-unit layers) and classic WaveNet with string activations (up to four arrays of 32 layers, 32 channels, 16-tap kernels and 16,384 samples of history). It rejects nested models and extended WaveNet layers. There is no automatic resampling or dry fallback. No captures ship with Soundplan. Include the [MIT notices for nam-rs and its dependencies](dsp/NOTICE) with any distributed WASM build.
+
 ## Adaptive playback
 
 For a note score with a bar-aligned drum fill, extra layers and a tempo change that returns to the original pulse, see [Plan a change of pace](COMPOSER.md#plan-a-change-of-pace).
