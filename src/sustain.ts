@@ -16,6 +16,8 @@ export interface GuitarString {
   rise?: number;
   /** Strength of the short rattle as the vibrating string touches the next fret, 0 through 1. */
   rattle?: number;
+  /** One brief finger lift or brush while the same note rings. */
+  touch?: StringTouch;
   /** Optional sustain mix in place of harmonic. The first frame starts at zero seconds. */
   feedback?: readonly {
     seconds: number;
@@ -40,6 +42,7 @@ export function guitarString({
   rise = Math.min(0.5, seconds),
   rattle = 0,
   feedback,
+  touch,
 }: GuitarString): Float32Array {
   if (
     !(
@@ -100,6 +103,8 @@ export function guitarString({
   const highest = frames ? Math.max(...frames.map((f) => f.partials.length)) : harmonic;
   if (modeHz(highest) >= rate * 0.45) throw Error('Sustained harmonic above safe bandwidth');
   const count = Math.round(seconds * rate);
+  const applyTouch =
+    touch !== undefined ? prepareTouch(count, rate, root, velocity, pickup, modeHz, touch) : undefined;
   const out = new Float32Array(count);
   if (velocity === 0) return out;
 
@@ -205,9 +210,82 @@ export function guitarString({
       burst *= decay;
     }
   }
+  applyTouch?.(out);
   for (let i = 0; i < count; i++) {
     const gate = Math.min(1, i / (rate * 0.0015), (count - 1 - i) / (rate * 0.012));
     out[i] = Math.max(-1, Math.min(1, out[i]!)) * gate;
   }
   return out;
+}
+
+export interface StringTouch {
+  /** Contact starts this many seconds into the untransposed dry take. */
+  seconds: number;
+  /** Total duration in seconds, including both ramps (0.002 to 0.2). */
+  duration: number;
+  /** Temporary attenuation while the finger rests on the string, 0 to 1. */
+  damping?: number;
+  /** A mode to excite on contact, from 1 to 12. Defaults to the third. */
+  partial?: number;
+  /** Strength of that mode, 0 to 1. */
+  drive?: number;
+  /** Strength of the short friction transient, 0 to 1. */
+  scrape?: number;
+  /** Repeatable variation of the friction noise, 1 to 65535. */
+  take?: number;
+}
+
+function prepareTouch(
+  count: number,
+  rate: number,
+  root: number,
+  velocity: number,
+  pickup: number,
+  modeHz: (n: number) => number,
+  { seconds, duration, damping = 0, partial = 3, drive = 0, scrape = 0, take = 1 }: StringTouch,
+) {
+  const start = Math.round(seconds * rate);
+  const end = Math.round((seconds + duration) * rate);
+  if (
+    !Number.isFinite(seconds) ||
+    seconds < 0 ||
+    !Number.isFinite(duration) ||
+    duration < 0.002 ||
+    duration > 0.2 ||
+    end > count ||
+    !Number.isInteger(partial) ||
+    partial < 1 ||
+    partial > 12 ||
+    !Number.isInteger(take) ||
+    take < 1 ||
+    take > 65535 ||
+    [damping, drive, scrape].some((v) => !Number.isFinite(v) || v < 0 || v > 1)
+  )
+    throw Error('Invalid string touch');
+  if (drive && modeHz(partial) >= rate * 0.45) throw Error('String touch above safe bandwidth');
+  return (out: Float32Array) => {
+    // Use the same clock and stiffness as the ringing modes. The pickup sees
+    // little of a mode near a node, even with strong excitation at the fret.
+    const phase = (2 * Math.PI * modeHz(partial)) / rate;
+    const level = 0.18 * drive * Math.min(1, Math.abs(Math.sin(Math.PI * partial * pickup)) / 0.14);
+    const high = 1 - Math.exp((-2 * Math.PI * 5100) / rate);
+    const low = 1 - Math.exp((-2 * Math.PI * 2100) / rate);
+    let seed = (root + take * 12397) >>> 0;
+    let hi = 0,
+      lo = 0;
+    const length = end - start - 1;
+    const rise = Math.max(1, Math.round(0.32 * length));
+    for (let j = 0; j <= length; j++) {
+      const i = start + j;
+      const shape = j < rise ? j / rise : (length - j) / (length - rise);
+      const window = Math.sin(0.5 * Math.PI * shape) ** 2;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const noise = seed / 2147483648 - 1;
+      hi += high * (noise - hi);
+      lo += low * (noise - lo);
+      const friction = 0.52 * scrape * (hi - lo);
+      out[i] =
+        out[i]! * (1 - damping * window) + velocity * window * (level * Math.sin(phase * i) + friction);
+    }
+  };
 }

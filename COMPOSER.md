@@ -463,6 +463,21 @@ The feedback envelope replaces `harmonic`. Give it 1–64 frames in increasing s
 
 `rattle` ranges from 0 (off) to 1. It approximates brief fret contact by observing the plucked modes at the next fret. Crossings of the modelled clearance excite short, filtered bursts. A gentle pluck can stay below the threshold. This is a sound-design approximation. It does not solve two-way string and fret collision physics. Use tracker pitch curves for bends and slides. Prepare different dry takes for different touch strengths, since scaling playback volume alone cannot change the fret contact in an existing take.
 
+Use `touch` for a finger lift or a second brush on a ringing note. The following take briefly damps the E, brings out the third partial and adds a little friction. For a falling release, put the pitch change in the score's `pitchCurve` and leave the note open until the touch has passed.
+
+```js
+const lift = guitarString({
+  rate: 48000, root: 64, seconds: 1.2, velocity: 0.94,
+  touch: {
+    seconds: 0.146, duration: 0.070, damping: 0.59,
+    partial: 3, drive: 0.88, scrape: 0.26, take: 1,
+  },
+});
+```
+
+Set the start in seconds from the beginning of the dry take. A touch lasts 2–200 ms and must fit inside the take. Sampler pitch and speed changes move the touch along with the string. To place it at a particular time in the score, account for the playback rate. For example, playing the take an octave higher halves the delay and duration.
+
+`damping`, `drive` and `scrape` each range from zero (off) to one. Damping fades the underlying vibration down and back up. Drive excites one partial (1–12, default 3) with the phase and pickup sensitivity of that mode. A pickup at its node hears very little. Scrape adds a short filtered noise burst. Set `take` from 1 to 65535 to vary that burst reproducibly. A touch is an envelope on the dry string before the amplifier. It occupies a single sampler voice and introduces no new tracker event. `pickedString` accepts the same option.
 
 Use the same rate for the returned Float32Array and the sample file. Allow for the release and for faster playback on higher keys. The two-bar example maps both sounds to one pitch. Change the bend row's velocity from 0.88 to 0.8 to hear the fundamental sustain instead of the octave. The score remains readable by 0.19.
 

@@ -117,3 +117,86 @@ it('rejects invalid contact, feedback timing, strengths and unsupported modes', 
     guitarString({ ...opts, rate: 16000, root: 100, feedback: [{ seconds: 0, partials: [0, 0, 0, 1] }] }),
   ).toThrow(/bandwidth/);
 });
+
+it('limits a late finger touch to its interval and keeps both edges continuous', () => {
+  const touch = { seconds: 0.25, duration: 0.05, damping: 0.7, drive: 0.65, scrape: 0.41 };
+  for (const rate of [16000, 44100, 96000]) {
+    const note = { rate, root: 64, seconds: 0.48, rattle: 0.8 };
+    const plain = guitarString(note);
+    const played = guitarString({ ...note, touch });
+    const start = Math.round(0.25 * rate),
+      end = Math.round(0.3 * rate);
+    expect(played.length).toBe(plain.length);
+    expect(played.every((x, i) => (i > start && i < end - 1) || x === plain[i])).toBe(true);
+    expect(played.some((x, i) => Math.abs(x - plain[i]!) > 0.08)).toBe(true);
+    const idle = guitarString({ ...note, touch: { seconds: 0.25, duration: 0.05 } });
+    expect(idle.every((x, i) => x === plain[i])).toBe(true);
+    const tail = guitarString({ ...note, touch: { ...touch, seconds: 0.43 } });
+    expect(Math.abs(tail.at(-1)!)).toBe(0);
+    expect(tail.every((x) => Math.abs(x) <= 1)).toBe(true);
+  }
+});
+
+it('excites the chosen partial at different frets and respects a pickup node', () => {
+  for (const [root, f] of [
+    [57, 220],
+    [69, 440],
+  ] as const) {
+    const touch = { seconds: 0.4, duration: 0.2, partial: 3, drive: 1 };
+    function difference(pickup: number) {
+      const note = { ...opts, seconds: 0.7, root, pickup };
+      const plain = guitarString(note);
+      return guitarString({ ...note, touch }).map((x, i) => x - plain[i]!);
+    }
+    const extra = difference(0.13);
+    expect(strength(extra, 0.43, 3 * f)).toBeGreaterThan(0.09);
+    expect(strength(extra, 0.43, f)).toBeLessThan(0.002);
+    expect(strength(difference(1 / 3), 0.43, 3 * f)).toBeLessThan(1e-6);
+  }
+});
+
+it('separates damping, friction and repeatable takes on a single string', () => {
+  const note = { ...opts, seconds: 0.23, rise: 0.08 };
+  const touch = { seconds: 0.1, duration: 0.1 };
+  const plain = guitarString(note);
+  const muted = guitarString({ ...note, touch: { ...touch, damping: 1 } });
+  const peak = Math.round(opts.rate * 0.132);
+  expect(strength(muted, 0.1, 440)).toBeLessThan(strength(plain, 0.1, 440) * 0.6);
+  expect(Math.abs(muted[peak]!)).toBeLessThan(1e-6);
+  const scratch = (take: number, velocity = 1) =>
+    guitarString({ ...note, velocity, touch: { ...touch, take, scrape: 1 } });
+  const one = scratch(1);
+  expect(one).toEqual(scratch(1));
+  expect(scratch(2).some((x, i) => Math.abs(x - one[i]!) > 0.08)).toBe(true);
+  expect(scratch(2, 0).every((x) => x === 0)).toBe(true);
+  const mild = guitarString({ ...note, velocity: 0.25 });
+  expect(scratch(1, 0.25).every((x, i) => Math.abs(x - mild[i]! - (one[i]! - plain[i]!) / 4) < 1e-6)).toBe(
+    true,
+  );
+});
+
+it('rejects impossible finger touches even on silent notes', () => {
+  const touch = { seconds: 0.1, duration: 0.1 };
+  for (const change of [
+    { seconds: -1 },
+    { seconds: NaN },
+    { seconds: 1.51 },
+    { duration: 0.001 },
+    { duration: 0.201 },
+    { duration: Infinity },
+    { drive: NaN },
+    { drive: -1 },
+    { scrape: 1.1 },
+    { damping: Infinity },
+    { take: 0 },
+    { take: 65536 },
+    { take: 1.2 },
+    { partial: 0 },
+    { partial: 3.5 },
+    { partial: 13 },
+  ])
+    expect(() => guitarString({ ...opts, velocity: 0, touch: { ...touch, ...change } })).toThrow(/touch/);
+  const high = { root: 100, rate: 16000, seconds: 0.3 };
+  expect(() => guitarString({ ...high, touch: { ...touch, drive: 1, partial: 4 } })).toThrow(/bandwidth/);
+  expect(() => guitarString({ ...high, touch: { ...touch, scrape: 0.1 } })).not.toThrow();
+});
