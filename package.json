@@ -1,6 +1,6 @@
 {
   "name": "soundplan",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -31,8 +31,9 @@
   ],
   "scripts": {
     "build": "tsc",
+    "bank": "node tools/bank.mjs",
     "test": "vitest run",
-    "check": "npm run build && npm test && npm run validate -- examples/*.song.json",
+    "check": "npm run build && node --test tools/bank-test.mjs && npm test && npm run validate -- examples/*.song.json",
     "validate": "node tools/check.mjs",
     "render": "node tools/render.mjs",
     "listen": "node tools/listen.mjs",

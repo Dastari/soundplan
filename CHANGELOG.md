@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0
+
+- Build a shared instrument bank with `npm run bank`. Games and Composer can use the same string, keyboard, guitar, bass and drum takes. The runtime package remains small.
+- Play the editable Finale 29 score from JSON. The checks protect its 2,372 note selections and all of its custom instrument files.
+- Consolidate 23 repeated drum recordings in the shared bank. The original core bank is still available to existing games. See #56.
+
 ## 0.20.0
 
 - Write a fretted stroke as one note per string with `guitarStroke`. Choose pick direction, partial sweeps, separate attack banks and a common stop. Use `guitarRig` for left, right and lead amp chains (#45, #49).

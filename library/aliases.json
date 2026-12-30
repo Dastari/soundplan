@@ -1,0 +1,94 @@
+{
+ "kick-48-0-8ed553.mp3": {
+  "file": "kit-kick-0-29567f.mp3",
+  "gain": 0.9344855
+ },
+ "kick-48-0-86fee7.mp3": {
+  "file": "kit-kick-0-4fd63a.mp3",
+  "gain": 0.9109308
+ },
+ "kick-48-38-bddefd.mp3": {
+  "file": "kit-kick-38-69be7d.mp3",
+  "gain": 0.9669445
+ },
+ "kick-48-38-bc9e7a.mp3": {
+  "file": "kit-kick-38-aa03cf.mp3",
+  "gain": 0.9668795
+ },
+ "kick-48-60-339e1b.mp3": {
+  "file": "kit-kick-60-f9c9d0.mp3",
+  "gain": 1.1135625
+ },
+ "kick-48-60-623d79.mp3": {
+  "file": "kit-kick-60-d5e41d.mp3",
+  "gain": 1.0690295
+ },
+ "kick-48-80-6cb41f.mp3": {
+  "file": "kit-kick-80-a93a18.mp3",
+  "gain": 1.1778845
+ },
+ "kick-48-92-f9cba2.mp3": {
+  "file": "kit-kick-92-8424ff.mp3",
+  "gain": 1.2204659
+ },
+ "crash-48-38-f4c208.mp3": {
+  "file": "kit-crash-0-2c7dff.mp3",
+  "gain": 2.017431
+ },
+ "crash-48-38-75e415.mp3": {
+  "file": "kit-crash-0-ab27b9.mp3",
+  "gain": 1.9721783
+ },
+ "crash-48-60-bfc781.mp3": {
+  "file": "kit-crash-60-93ddff.mp3",
+  "gain": 1.8819128
+ },
+ "crash-48-60-9fb28c.mp3": {
+  "file": "kit-crash-60-29ea98.mp3",
+  "gain": 1.7393511
+ },
+ "crash-48-92-2418d0.mp3": {
+  "file": "kit-crash-88-aa1c79.mp3",
+  "gain": 2.2033241
+ },
+ "crash-48-92-0ae273.mp3": {
+  "file": "kit-crash-88-fc6a90.mp3",
+  "gain": 2.1713189
+ },
+ "hat-48-0-848636.mp3": {
+  "file": "kit-closed-0-3ff0fb.mp3",
+  "gain": 2.5263847
+ },
+ "hat-48-0-560181.mp3": {
+  "file": "kit-closed-0-c0f553.mp3",
+  "gain": 2.7033353
+ },
+ "hat-48-36-79987d.mp3": {
+  "file": "kit-closed-36-e70ad7.mp3",
+  "gain": 2.9704752
+ },
+ "hat-48-36-3cab30.mp3": {
+  "file": "kit-closed-36-ec48f3.mp3",
+  "gain": 3.1077999
+ },
+ "hat-48-60-8c672e.mp3": {
+  "file": "kit-closed-60-27225e.mp3",
+  "gain": 3.6303203
+ },
+ "hat-48-60-6b0fe1.mp3": {
+  "file": "kit-closed-60-a97307.mp3",
+  "gain": 3.6610134
+ },
+ "hat-48-82-1128d1.mp3": {
+  "file": "kit-closed-82-872d79.mp3",
+  "gain": 3.6151014
+ },
+ "hat-48-82-cd7c25.mp3": {
+  "file": "kit-closed-82-0a37f5.mp3",
+  "gain": 3.6924664
+ },
+ "drum-40-0-045cdb.mp3": {
+  "file": "kit-bigdrum-0-817778.mp3",
+  "gain": 0.77271
+ }
+}

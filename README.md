@@ -2,6 +2,26 @@
 
 A sample-based tracker for browser games. A JSON score compiles to timed notes. The sequencer schedules them on the audio clock and a deck mixes them through the game's existing Web Audio context. The TypeScript runtime has no dependencies.
 
+## Shared instrument library
+
+Run `npm run bank` in the source checkout. Serve `build/bank/` once alongside the game, and copy `library/finale-29.song.json` into the songs directory. Pass the path of a fresh output folder to `npm run bank -- path/to/bank` to choose a different destination. The static bank is separate from the engine tarball. The 0.20.0 runtime can play these scores.
+
+```js
+const map = await fetch('./bank/instruments.json').then(r => r.json())
+const bank = new SampleBank(map, file => './bank/' + file)
+const source = await fetch('./songs/finale-29.song.json').then(r => r.json())
+const score = compileSong(source)
+await bank.prepare(context, score)
+```
+
+Share this bank across songs. Each note selects a take by pitch, velocity and alternate number. A note can name its own instrument to play a different articulation. A channel’s insert chain processes all of those takes. Set `channel.inserts` to an array such as `[{ type: 'highGain', drive: 0.6 }, { type: 'cabinet' }]` on a sampled channel before compiling.
+
+The shared bank has 57 instrument names and 1,079 audio files. Its ledger records sources, credits, processing and SHA-256 hashes. Five station instruments use individual notes extracted from a performance and can contain pitch movement or spill. The bank excludes full mixes and recorded passages.
+
+The shared map uses gapless kit takes for 23 repeated drum sources. It retains the original velocity layers and take order and compensates for gain. Attack timing and decay can differ slightly from the legacy core bank. For saved custom zones with old filenames, look up the file in `aliases.json`, substitute its new file and multiply the zone gain by the alias gain. The map already includes this correction. Leave user-supplied recordings alone.
+
+The original `bank/` and `performance/` directories remain available to existing projects. The builder reads their assets and the additional files under `library/audio/`, validates every file against the ledger and writes one copy of each selected take. Run `npm run bank -- --verify` for a read-only audit.
+
 ## Listening room
 
 From a checkout use Node 24, run `npm ci && npm run check`, install Chromium with `npx playwright install chromium`, then run `npm run listen`. Open http://127.0.0.1:4179. The page lists the examples and has two render modes, mute, solo, meters, seek and score download. Select Pulse or Riff combat, play from calm and press **Attack!**. Press **Calm** to hear the release. For a full-performance comparison, set intensity to 1 before playback. Put the matching versioned MP3s listed in [the reference ledger](phrases/sources.json) in a local references directory to enable A. Both A and B run from the same position on the same audio clock.
