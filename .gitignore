@@ -6,3 +6,5 @@ dist/
 /references
 
 __pycache__/
+
+/dsp/target/

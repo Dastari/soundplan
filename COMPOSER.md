@@ -406,3 +406,113 @@ Both requests use elapsed seconds from the start of the performance. A request e
 When `strings.wav` is the remainder of a band split, try `--separate-residual` with `tools/note_bank.py`. This needs aligned bass and drum tracks too. It estimates sustained partials across adjacent frames, returns low and transient energy to bass and drums, and distributes competing partials among the other instruments. Both sides use the same masks. Check the individual tracks, especially low strings and overlapping cymbals. Leave this option off for a clean string stem.
 
 The exporter keeps a short broadband attack on one pitch of a synth or guitar chord. It uses mono lift contacts so a stereo release cannot double a hard-panned mono guitar. At overlapping pitch changes, the original taper runs to its end. The extra finite sustain is reserved for long notes at the end of a stem. Slower playback can expose gaps at internal joins.
+
+### Guitar tablature and kick strikes
+
+Use `guitarStroke` to write one row per picked string. Tuning and frets run from low to high even on an upstroke. A null fret skips the string, and the final picked string stops at the same step as the first. Set `rake` to the number of steps between attacks. At 96 steps per beat and 100 BPM, one step takes 6.25 ms.
+
+```js
+const notes = guitarStroke({
+  tuning: ['D2', 'A2', 'D3', 'G3', 'B3', 'E4'],
+  frets: [2, 2, 2], step: 0, length: 48, velocity: 0.95,
+  mute: 0.3, take: 2, cents: -3
+});
+```
+
+Route all three strings to one channel with `sample: 'riff'` and `inserts: guitarRig('left')`. The strings interact in the amp. Give the other side its own take, tuning offset and `guitarRig('right')`. Use `guitarRig('lead')` for the upper line and write its bends with `pitchCurve`. The helpers output regular notes and inserts readable by 0.19. Keep the original fret choices if an exact fingering matters, as several positions can play the same pitch.
+
+`kickStrike(sampleRate, strength, take, fundamentalHz)` returns a half-second mono Float32Array. It models one beater and a decaying drum head. Generate the takes when building the bank, put them on the same root and assign velocity thresholds with `min`. Strength colors the impact. The row velocity still sets the playing level. The default tuning is 58 Hz.
+
+Build a two-bar example with the bundled direct guitar and snare. Choose a new output directory.
+
+```sh
+npm run build
+node tools/metal.mjs /tmp/downstrokes
+npm run validate -- --bank=/tmp/downstrokes /tmp/downstrokes/metal.song.json
+npm run render -- /tmp/downstrokes/metal.song.json /tmp/downstrokes/mix.wav --bank=/tmp/downstrokes
+```
+
+### Hold a guitar note into feedback
+
+`guitarString` prepares one mono, dry take at a MIDI root. Pick the mode that continues ringing and route the resulting sample through a guitar channel. The pitch curve moves the whole string, including the sustained harmonic. A player can bend into the note and let the octave emerge without triggering another attack.
+
+```js
+const take = guitarString({
+  rate: 48000, root: 69, seconds: 3,
+  pluck: 0.19, pickup: 0.13,
+  harmonic: 2, rise: 0.48
+});
+```
+
+Pluck and pickup are fractions of string length measured from the bridge (0.005 through 0.5). A centred pickup suppresses the even modes. The modal model adds loss and slight inharmonicity to the higher partials. Its controlled sustain approximates feedback by exciting a chosen mode, without modelling the physical path between the loudspeaker and guitar.
+
+For a note that opens up as it rings, use a series of feedback levels. The following dry take starts on the octave. As the player holds the note the third and fourth modes become stronger, with no new pick.
+
+```js
+const held = guitarString({
+  rate: 48000, root: 69, seconds: 3, velocity: 0.9, rattle: 0.35, rise: 0.1,
+  feedback: [
+    { seconds: 0, partials: [0, 1] },
+    { seconds: 0.8, partials: [0, 1] },
+    { seconds: 1.7, partials: [0, 0.4, 0.32, 0.65] }
+  ]
+});
+```
+
+The feedback envelope replaces `harmonic`. Give it 1–64 frames in increasing sample order, starting at zero. Each contains absolute time in seconds and 1–8 gains between 0 and 1, beginning with the fundamental. Trailing modes default to zero. Targets interpolate linearly, settle according to `rise` and hold at the final values. Leave headroom when driving multiple modes. The pickup still rejects modes that have a node there.
+
+`rattle` ranges from 0 (off) to 1. It approximates brief fret contact by observing the plucked modes at the next fret. Crossings of the modelled clearance excite short, filtered bursts. A gentle pluck can stay below the threshold. This is a sound-design approximation. It does not solve two-way string and fret collision physics. Use tracker pitch curves for bends and slides. Prepare different dry takes for different touch strengths, since scaling playback volume alone cannot change the fret contact in an existing take.
+
+Use `touch` for a finger lift or a second brush on a ringing note. The following take briefly damps the E, brings out the third partial and adds a little friction. For a falling release, put the pitch change in the score's `pitchCurve` and leave the note open until the touch has passed.
+
+```js
+const lift = guitarString({
+  rate: 48000, root: 64, seconds: 1.2, velocity: 0.94,
+  touch: {
+    seconds: 0.146, duration: 0.070, damping: 0.59,
+    partial: 3, drive: 0.88, scrape: 0.26, take: 1,
+  },
+});
+```
+
+Set the start in seconds from the beginning of the dry take. A touch lasts 2–200 ms and must fit inside the take. Sampler pitch and speed changes move the touch along with the string. To place it at a particular time in the score, account for the playback rate. For example, playing the take an octave higher halves the delay and duration.
+
+`damping`, `drive` and `scrape` each range from zero (off) to one. Damping fades the underlying vibration down and back up. Drive excites one partial (1–12, default 3) with the phase and pickup sensitivity of that mode. A pickup at its node hears very little. Scrape adds a short filtered noise burst. Set `take` from 1 to 65535 to vary that burst reproducibly. A touch is an envelope on the dry string before the amplifier. It occupies a single sampler voice and introduces no new tracker event. `pickedString` accepts the same option.
+
+Use the same rate for the returned Float32Array and the sample file. Allow for the release and for faster playback on higher keys. The two-bar example maps both sounds to one pitch. Change the bend row's velocity from 0.88 to 0.8 to hear the fundamental sustain instead of the octave. The score remains readable by 0.19.
+
+### Play a picked bass under the guitars
+
+`bassString` generates a single dry mono take for a sampler zone. For a low E with a stronger octave, keep the written pitch at E1 and adjust the relative partial amplitudes.
+
+```js
+const e = bassString({
+  rate: 48000, root: 28, seconds: 1.5, take: 2,
+  velocity: 0.95, mute: 0.08, partials: [0.4, 1, 0.52, 0.21, 0.11]
+});
+```
+
+The first partial is the fundamental. The balance is normalized before the vibrating string decays. The higher modes lose energy faster, especially as `mute` approaches 1. The short pick noise and small changes of tone repeat for a given take. Set the sample rate on the exported WAV to match `rate`. Allow time for the note's release.
+
+The two-bar example uses two velocity-independent takes at each root. It alternates the bass strokes independently of the guitars. Use ordinary note rows for runs and pitch curves for slides. Applying the same velocity in both the generator and the note will attenuate the sound twice.
+
+### Give the pick two directions
+
+Set up two dry banks with the same roots and multiple takes per root. Render the return with its own excitation. Keep both directions on the same channel so the strings interact inside one amplifier.
+
+```js
+const grip = {
+  tuning: ['D2', 'A2', 'D3', 'G3', 'B3', 'E4'],
+  frets: [2, 2, 2], length: 21, velocity: 0.95,
+  samples: { down: 'downPick', up: 'upPick' }
+};
+const down = guitarStroke({ ...grip, step: 0, direction: 'down', rake: 1 });
+const up = guitarStroke({ ...grip, step: 24, direction: 'up', rake: 2, depth: 2, falloff: 0.82 });
+const dry = pickedString({ rate: 48000, root: 52, seconds: 1, direction: 'up', take: 2 });
+```
+
+The downstroke strikes E2, B2 and E3. The return catches E3 and B2. `depth` counts sounding strings from the side where the pick starts. The velocity multiplier `falloff` applies between successive strings. A one-string re-pick can change sample even when its pitch stays the same. Set `take` on the row to select a variation inside that bank. A player may accent either direction. Set strength, mute, distance and speed separately for the phrase.
+
+`pickedString` combines string modes with a short contact transient. The default return has a shallower release, a different pluck position and reversed string displacement. These are adjustable performance choices. Set `pluck` for the player's hand position and `contact` from zero to one for pick scrape. The output is one mono take. No chord timing or recorded phrase is embedded. The two-bar example in tools/metal.mjs demonstrates both banks.
+
+Related playing controls appear in the [AAS Strum GS-2 manual](https://www.applied-acoustics.com/strum-gs-2/manual/) and the [Evolution Engine user guide](https://www.orangetreesamples.com/download/manual/EvolutionEngine-UserGuide.pdf#page=37).

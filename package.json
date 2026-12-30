@@ -1,6 +1,6 @@
 {
   "name": "soundplan",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -10,12 +10,24 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./song.schema.json": "./song.schema.json"
+    "./song.schema.json": "./song.schema.json",
+    "./nam": {
+      "types": "./dist/nam.d.ts",
+      "import": "./dist/nam.js"
+    },
+    "./nam-worklet.js": "./dist/nam-worklet.js",
+    "./soundplan_dsp.wasm": "./dist/soundplan_dsp.wasm",
+    "./dsp/NOTICE": "./dsp/NOTICE"
   },
   "files": [
     "dist",
     "song.schema.json",
-    "COMPOSER.md"
+    "COMPOSER.md",
+    "dsp/NOTICE",
+    "dsp/Cargo.toml",
+    "dsp/Cargo.lock",
+    "dsp/src",
+    "tools/nam-render.mjs"
   ],
   "scripts": {
     "build": "tsc",
@@ -25,7 +37,10 @@
     "render": "node tools/render.mjs",
     "listen": "node tools/listen.mjs",
     "schema": "node tools/schema.mjs",
-    "review": "node tools/review.mjs && node tools/transition-test.mjs && node tools/stream-test.mjs && node tools/route.mjs && node tools/voice-test.mjs && node tools/contact-test.mjs && node tools/guitar-test.mjs && node tools/mix-test.mjs && node tools/mp3-test.mjs"
+    "review": "node tools/review.mjs && node tools/transition-test.mjs && node tools/stream-test.mjs && node tools/route.mjs && node tools/voice-test.mjs && node tools/contact-test.mjs && node tools/guitar-test.mjs && node tools/mix-test.mjs && node tools/mp3-test.mjs",
+    "build:nam": "npm run build && node tools/nam-build.mjs",
+    "test:nam": "cargo test --locked --manifest-path dsp/Cargo.toml && npm run build:nam && node --test tools/nam-test.mjs",
+    "render:nam": "node tools/nam-render.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
