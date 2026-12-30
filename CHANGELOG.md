@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0
+
+- Write a fretted stroke as one note per string with `guitarStroke`. Choose pick direction, partial sweeps, separate attack banks and a common stop. Use `guitarRig` for left, right and lead amp chains (#45, #49).
+- Generate dry takes with `guitarString` and `pickedString`. A single ringing note can move between harmonics, rattle against a fret or respond to a timed finger touch (#47, #50, #51).
+- Create picked bass takes with adjustable partials and damping using `bassString`. Build velocity layers and alternate takes for a kick with `kickStrike` (#45, #48).
+- Process mono or stereo audio with a caller-supplied Neural Amp Modeler capture via the optional `soundplan/nam` entry point. The release includes WebAssembly, an AudioWorklet, the offline WAV and MP3 tool and third-party notices (#52, #54).
+- Existing scores and built-in amps keep their playback. No model or recording is bundled.
+
 ## 0.19.0
 
 - Shape `eq` as a low or high shelf, switch `filter` to high-pass or band-pass, and give one part its own echo on the tempo with the `delay` insert (#33).
