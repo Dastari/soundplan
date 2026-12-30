@@ -10,3 +10,4 @@ export * from './player.js';
 export type { LiveVoice } from './voice.js';
 export * from './duration.js';
 export * from './encounter.js';
+export * from './metal.js';

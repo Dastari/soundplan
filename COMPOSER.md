@@ -406,3 +406,28 @@ Both requests use elapsed seconds from the start of the performance. A request e
 When `strings.wav` is the remainder of a band split, try `--separate-residual` with `tools/note_bank.py`. This needs aligned bass and drum tracks too. It estimates sustained partials across adjacent frames, returns low and transient energy to bass and drums, and distributes competing partials among the other instruments. Both sides use the same masks. Check the individual tracks, especially low strings and overlapping cymbals. Leave this option off for a clean string stem.
 
 The exporter keeps a short broadband attack on one pitch of a synth or guitar chord. It uses mono lift contacts so a stereo release cannot double a hard-panned mono guitar. At overlapping pitch changes, the original taper runs to its end. The extra finite sustain is reserved for long notes at the end of a stem. Slower playback can expose gaps at internal joins.
+
+### Guitar tablature and kick strikes
+
+Use `guitarStroke` to write one row per picked string. Tuning and frets run from low to high even on an upstroke. A null fret skips the string, and the final picked string stops at the same step as the first. Set `rake` to the number of steps between attacks. At 96 steps per beat and 100 BPM, one step takes 6.25 ms.
+
+```js
+const notes = guitarStroke({
+  tuning: ['D2', 'A2', 'D3', 'G3', 'B3', 'E4'],
+  frets: [2, 2, 2], step: 0, length: 48, velocity: 0.95,
+  mute: 0.3, take: 2, cents: -3
+});
+```
+
+Route all three strings to one channel with `sample: 'riff'` and `inserts: guitarRig('left')`. The strings interact in the amp. Give the other side its own take, tuning offset and `guitarRig('right')`. Use `guitarRig('lead')` for the upper line and write its bends with `pitchCurve`. The helpers output regular notes and inserts readable by 0.19. Keep the original fret choices if an exact fingering matters, as several positions can play the same pitch.
+
+`kickStrike(sampleRate, strength, take, fundamentalHz)` returns a half-second mono Float32Array. It models one beater and a decaying drum head. Generate the takes when building the bank, put them on the same root and assign velocity thresholds with `min`. Strength colors the impact. The row velocity still sets the playing level. The default tuning is 58 Hz.
+
+Build a two-bar example with the bundled direct guitar and snare. Choose a new output directory.
+
+```sh
+npm run build
+node tools/metal.mjs /tmp/downstrokes
+npm run validate -- --bank=/tmp/downstrokes /tmp/downstrokes/metal.song.json
+npm run render -- /tmp/downstrokes/metal.song.json /tmp/downstrokes/mix.wav --bank=/tmp/downstrokes
+```
